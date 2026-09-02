@@ -67,7 +67,16 @@ TURNS_FIXED = "fixed"
 #: variable moves and the GPU bill does not. The seat on the clock may also LISTEN,
 #: which publishes nothing and spends its own turn and nobody else's.
 TURNS_RANDOM_ACTIVE = "random-active"
-TURN_MODES = (TURNS_FIXED, TURNS_RANDOM_ACTIVE)
+#: `simultaneous` keeps the shipped ORDER and the shipped budget - seat 0 to seat
+#: n-1, every seat asked once a round - and moves WHEN a round reaches the table.
+#: Each seat answers the board as the round OPENED; the round is published
+#: together at close, in seat order. Sequential order hands every later seat what
+#: the earlier ones just said, so a table can converge on the first read without
+#: anyone deducing; here each seat commits first and the agreement, if it comes,
+#: is one the seats reached apart. It is a different axis from `random-active`:
+#: nothing about who holds the floor moves, and there is no idle action.
+TURNS_SIMULTANEOUS = "simultaneous"
+TURN_MODES = (TURNS_FIXED, TURNS_RANDOM_ACTIVE, TURNS_SIMULTANEOUS)
 
 #: How the standing frame describes the day, per turn mode. Keyed rather than
 #: branched so that adding a mode without a sentence is a KeyError at
@@ -142,6 +151,13 @@ class ChangelingReferee:
     #: ``acting_seats`` reads the schedule on every audit and a redraw there would
     #: audit one seat and ask another.
     _schedules: dict[int, tuple[int, ...]] = field(default_factory=dict,
+                                                   init=False, repr=False)
+    #: Utterances spoken in the CURRENT round under ``simultaneous``, held back
+    #: from every render until ``close_round`` publishes them in seat order. Its
+    #: own list rather than a flag on ``public_events``, because ``seat_lines``
+    #: builds a seat's record straight off ``public_events`` and the withholding
+    #: has to be true of the bytes, not of a filter a later reader could forget.
+    _pending_speech: list[tuple[str, str]] = field(default_factory=list,
                                                    init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -231,6 +247,15 @@ class ChangelingReferee:
                 ("event", f"Discussion opens: {discussion_rounds} round(s) of "
                           f"{setup.n} turns; each turn the floor goes to one "
                           f"seat, drawn at random."))
+        elif turn_mode == TURNS_SIMULTANEOUS:
+            # Stated positively, per docs/model-facing-text.md: what a seat
+            # writes against, and when it hears the rest. The order half is
+            # word-for-word the fixed line, because the order IS the fixed one.
+            ref.public_events.append(
+                ("event", f"Discussion opens: {discussion_rounds} round(s), "
+                          f"seat 0 first. Everyone speaks against the table as "
+                          f"the round opened, and the whole round reaches the "
+                          f"table together when the round closes."))
         else:
             ref.public_events.append(
                 ("event", f"Discussion opens: {discussion_rounds} round(s), "
@@ -503,7 +528,9 @@ class ChangelingReferee:
         for the model like any other, and exactly the regression that would
         otherwise go unseen."""
         if self.phase is Phase.DISCUSS:
-            if self.turn_mode == TURNS_FIXED:
+            if self.turn_mode != TURNS_RANDOM_ACTIVE:
+                # `fixed` and `simultaneous` share a schedule: every seat is
+                # asked once a round, and they are asked the same question.
                 return tuple(range(self.n))
             order = self.speaking_order()
             if self.turn_index >= len(order):
@@ -580,14 +607,16 @@ class ChangelingReferee:
     def speaking_order(self) -> list[int]:
         """The seats to be asked, in order, for the CURRENT round.
 
-        Under ``fixed`` this is every seat once. Under ``random-active`` it is
+        Under ``fixed`` and under ``simultaneous`` this is every seat once - the
+        two modes differ in when a round is published, never in who is asked.
+        Under ``random-active`` it is
         ``n`` draws WITH REPLACEMENT from the referee's own seeded stream: the
         budget is turns, not seats, so a seat can hold the floor twice in a round
         and another can go unasked. Drawn once per round and cached - the audit
         calls this on every turn, and a redraw there would audit a different seat
         from the one about to be asked.
         """
-        if self.turn_mode == TURNS_FIXED:
+        if self.turn_mode != TURNS_RANDOM_ACTIVE:
             return list(range(self.n))
         schedule = self._schedules.get(self.round_index)
         if schedule is None:
@@ -622,7 +651,15 @@ class ChangelingReferee:
                 f"seat {seat} spoke while the floor was with "
                 f"{self.on_the_clock()}")
         said = " ".join(text.split())[:MAX_UTTERANCE_CHARS]
-        self.public_events.append(("speech", f"Seat {seat}: {said}"))
+        entry = ("speech", f"Seat {seat}: {said}")
+        if self.turn_mode == TURNS_SIMULTANEOUS:
+            # Held, not published. The seat's OWN line is withheld from itself
+            # too, and that is the mode rather than an oversight: a seat that
+            # could read its line back has a record its neighbours do not, so
+            # the round would no longer be one board state.
+            self._pending_speech.append(entry)
+        else:
+            self.public_events.append(entry)
         self.turn_index += 1
         return said
 
@@ -651,6 +688,11 @@ class ChangelingReferee:
         """One full pass of the table is done."""
         if self.phase is not Phase.DISCUSS:
             raise IllegalAction("closed a discussion round outside discussion")
+        # FIRST, and before the phase event below. A round flushed afterwards
+        # would sit under "Discussion is over." in every seat's record, which
+        # reads as speech after the discussion closed.
+        self.public_events.extend(self._pending_speech)
+        self._pending_speech.clear()
         self.round_index += 1
         self.turn_index = 0
         if self.round_index >= self.discussion_rounds:

@@ -1,11 +1,20 @@
-"""The changeling turn-taking pair, scored as its criterion promised.
+"""The changeling turn-taking arms, scored as their criterion promised.
 
 ``py -3 -m eval.turns_pair_verdict [records-dir]`` reads S22's two-round ``folk``
-record as arm 1 and ``eval/runs/changeling-turns-arm.cmd``'s record as arm 2, and
-prints the read ``docs/changeling-turns-criterion.md`` pre-committed. The
-arithmetic is ``eval.skin_pair_verdict``'s, unchanged: S2's blind villager
-accuracy per arm, the difference (random-active minus fixed) under a Newcombe
-interval, a paired game bootstrap beside it, voids first.
+record as the FIXED control and ``eval/runs/changeling-turns-arm.cmd``'s two
+records as the live arms, and prints the read
+``docs/changeling-turns-criterion.md`` pre-committed. The arithmetic is
+``eval.skin_pair_verdict``'s, unchanged: S2's blind villager accuracy per arm,
+the difference under a Newcombe interval, a paired game bootstrap beside it,
+voids first.
+
+**Three arms, and the read is TWO PAIRWISE DIFFERENCES, each against the fixed
+control.** ``random-active`` minus ``fixed``, and ``simultaneous`` minus
+``fixed``. There is no arm-vs-arm comparison and none may be added afterwards:
+the two live arms move different variables - who holds the floor and whether a
+seat must fill it, against when a round is heard - so a difference between them
+is two changes at once and attributable to neither. Each pair carries its own
+interval and its own call, and neither call conditions the other.
 
 What this module adds is the SETTINGS PIN, and one rule the other pins do not
 need. **A record whose ``args`` carries no ``turns`` key is read as ``fixed``.**
@@ -34,22 +43,29 @@ from eval.skin_pair_verdict import (
     seats_in,
     verdict,
 )
-from games.changeling.referee import TURNS_FIXED, TURNS_RANDOM_ACTIVE
+from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
+                                      TURNS_SIMULTANEOUS)
 
-#: Arm name -> the record stem it is scored off. Arm 1 is S22's, reused rather
-#: than replayed: the criterion spends no new GPU on a control that already
-#: exists on the same seeds.
-STEMS = {"fixed": "cl-rounds2", "random-active": "cl-turns-random"}
+#: Arm name -> the record stem it is scored off. The control is S22's, reused
+#: rather than replayed: the criterion spends no new GPU on a control that
+#: already exists on the same seeds.
+STEMS = {"fixed": "cl-rounds2", "random-active": "cl-turns-random",
+         "simultaneous": "cl-turns-simul"}
 ARMS = tuple(STEMS)
+#: The one arm every difference is taken against.
+CONTROL = "fixed"
+#: The arms that are read AGAINST it, each on its own. Never against each other.
+LIVE_ARMS = tuple(a for a in ARMS if a != CONTROL)
 
-#: The criterion's settings, per arm. The two rows differ in `turns` and in
-#: nothing else - a test holds that, so the pair cannot quietly grow a second
-#: variable here.
+#: The criterion's settings, per arm. Every row differs from the control's in
+#: `turns` and in nothing else - a test holds that, so no pair can quietly grow
+#: a second variable here.
 _COMMON = {"arm": "llm", "theme": "folk", "seats": 5, "seed": 5000, "rounds": 2,
            "no_thinking": True, "temperature": 0.8, "model": "qwen36-35b-a3b-iq3"}
 EXPECTED = {
     "fixed": {**_COMMON, "turns": TURNS_FIXED},
     "random-active": {**_COMMON, "turns": TURNS_RANDOM_ACTIVE},
+    "simultaneous": {**_COMMON, "turns": TURNS_SIMULTANEOUS},
 }
 
 
@@ -117,23 +133,38 @@ def report(records: Path) -> int:
               f"{'clears' if holds else 'does NOT clear'} {bar:.2%} -> gate #3 "
               f"{'HOLDS' if holds else 'NOT SHOWN'}")
 
-    a, b = live[ARMS[0]], live[ARMS[1]]
-    v = verdict(a, b)
-    print(f"\n== the pair - {ARMS[1]} minus {ARMS[0]}, blind villager accuracy")
-    print(f"   difference {v.diff:+.2%}" if v.diff is not None
-          else "   difference refused")
-    print(f"   Newcombe 95%          {_ci(v.newcombe)}   <- the interval the "
-          "criterion names")
-    print(f"   paired game bootstrap {_ci(v.bootstrap)}   beside it, never deciding")
-    if v.newcombe and v.bootstrap and (_excludes_zero(v.newcombe)
-                                       != _excludes_zero(v.bootstrap)):
-        print("   the two intervals DISAGREE on zero - printed, not resolved; the "
-              "criterion named Newcombe")
-    for r in v.reasons:
-        print(f"   {r}")
-    call = v.call if pinned else f"VOID (settings) - the arithmetic read {v.call}"
-    print(f"\n   -> {call}")
-    return 0 if pinned and v.call in ("INFORMS", "NOT SHOWN") else 3
+    print(f"\n== two pairwise differences, each against {CONTROL} - and no "
+          "arm-vs-arm read")
+    print("   the live arms move different variables, so a difference between "
+          "THEM is two changes")
+    print("   at once and attributable to neither. The criterion said so before "
+          "the runs.")
+    calls = {}
+    for n in LIVE_ARMS:
+        v = verdict(live[CONTROL], live[n])
+        calls[n] = v.call
+        print(f"\n== the pair - {n} minus {CONTROL}, blind villager accuracy")
+        print(f"   difference {v.diff:+.2%}" if v.diff is not None
+              else "   difference refused")
+        print(f"   Newcombe 95%          {_ci(v.newcombe)}   <- the interval the "
+              "criterion names")
+        print(f"   paired game bootstrap {_ci(v.bootstrap)}   beside it, never "
+              "deciding")
+        if v.newcombe and v.bootstrap and (_excludes_zero(v.newcombe)
+                                           != _excludes_zero(v.bootstrap)):
+            print("   the two intervals DISAGREE on zero - printed, not "
+                  "resolved; the criterion named Newcombe")
+        for r in v.reasons:
+            print(f"   {r}")
+        call = (v.call if pinned
+                else f"VOID (settings) - the arithmetic read {v.call}")
+        print(f"   -> {call}")
+    # One exit code over both pairs. A read is only whole when every pair it
+    # promised landed: a tool that returned 0 on the half that worked would
+    # publish one difference and say nothing about the missing one.
+    return (0 if pinned and all(c in ("INFORMS", "NOT SHOWN")
+                                for c in calls.values())
+            else 3)
 
 
 def main(argv: list[str] | None = None) -> int:
