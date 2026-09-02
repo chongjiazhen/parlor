@@ -37,8 +37,13 @@ def leak_audit(ref: ChangelingReferee) -> list[tuple[int, int, str]]:
             # The ask carries no seat-card association today, and this is what
             # keeps that true tomorrow rather than a comment claiming it.
             ask = ref.ask(viewer)
-            for seat in range(ref.n):
-                for form in ref.secret_terms()[seat]:
+            # Every term, which since 2026-09-02 includes the centre slots - a
+            # negative ref rather than a seat. Iterated off the mapping rather than
+            # off ``range(ref.n)``, so a term added to ``secret_terms`` is scanned
+            # here without a second edit; the old form silently skipped anything
+            # not keyed by a seat number.
+            for seat, forms in ref.secret_terms().items():
+                for form in forms:
                     if form.lower() in ask.lower():
                         out.append((viewer, seat, form))
     return out

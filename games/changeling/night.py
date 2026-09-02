@@ -42,6 +42,14 @@ def centre_slot(ref: int) -> int:
     return -1 - ref
 
 
+#: The decline, in the same ``(kind, target)`` shape every other night choice
+#: takes. One shape means a policy handed ``legal_targets`` needs no second channel
+#: to say "nothing", and the resolver validates a decline by the same membership
+#: test that refuses an illegal target - so a pass at a step whose card MUST act is
+#: refused by the machinery already there rather than by a branch written for it.
+PASS: tuple[str, None] = ("pass", None)
+
+
 #: A deal is retried until it seats a ``pack``. The predicate is the policy; this
 #: is the structural bound beside it, because a predicate that can never be
 #: satisfied (a deck with no ``pack``) would otherwise spin forever unattended.
@@ -130,21 +138,39 @@ def deal(setup: Setup, rng: random.Random) -> tuple[dict[int, Card], list[Card]]
         f"deck ({[c.key for c in setup.deck]}) against require_seated_pack")
 
 
-def legal_targets(seat: int, act: Act, n: int, centre: int) -> list:
+def legal_targets(seat: int, act: Act, n: int, centre: int,
+                  declinable: bool = False) -> list:
     """What the acting seat may choose. Returned as plain values so a policy can be
-    handed them verbatim and a referee can validate a reply against them."""
+    handed them verbatim and a referee can validate a reply against them.
+
+    ``declinable`` appends ``PASS``, and it comes from the acting CARD rather than
+    from the act - see ``Card.declinable``. It is appended rather than prepended so
+    the option order every existing act offered is unchanged, which keeps a
+    scripted night readable against the list this returns.
+
+    ``Act.MEET`` returns the lone-wolf peek's options: one centre card. Whether the
+    seat actually woke alone depends on the DEAL, which this function does not see,
+    so the resolver asks only for a seat that did. Keeping the deal out of here is
+    what lets the option list stay a pure function of the setup.
+    """
     others = [s for s in range(n) if s != seat]
-    if act is Act.LOOK:
+    if act is Act.MEET:
+        options: list = [("centre", s) for s in range(centre)]
+    elif act is Act.LOOK:
         pairs = [(i, j) for i in range(centre) for j in range(i + 1, centre)]
-        return [("seat", s) for s in others] + [("centre", p) for p in pairs]
-    if act is Act.TAKE:
-        return [("seat", s) for s in others]
-    if act is Act.SWITCH:
-        return [("seats", (i, j))
-                for a, i in enumerate(others) for j in others[a + 1:]]
-    if act is Act.DRINK:
-        return [("centre", s) for s in range(centre)]
-    return []
+        options = [("seat", s) for s in others] + [("centre", p) for p in pairs]
+    elif act is Act.TAKE:
+        options = [("seat", s) for s in others]
+    elif act is Act.SWITCH:
+        options = [("seats", (i, j))
+                   for a, i in enumerate(others) for j in others[a + 1:]]
+    elif act is Act.DRINK:
+        options = [("centre", s) for s in range(centre)]
+    else:
+        options = []
+    if declinable and options:
+        options = options + [PASS]
+    return options
 
 
 def random_chooser(rng: random.Random):
@@ -190,8 +216,9 @@ def resolve_night(setup: Setup, rng: random.Random, choose=None,
         "deal: " + ", ".join(f"seat {s}={c.key}" for s, c in sorted(dealt.items()))
         + " | centre=" + ", ".join(c.key for c in centre)]
 
-    def pick(seat: int, act: Act):
-        options = legal_targets(seat, act, setup.n, setup.centre)
+    def pick(seat: int, act: Act, declinable: bool = False):
+        options = legal_targets(seat, act, setup.n, setup.centre,
+                                declinable=declinable)
         if not options:
             return None
         chosen = choose(seat, act, options)
@@ -214,18 +241,46 @@ def resolve_night(setup: Setup, rng: random.Random, choose=None,
             # could not have caught, because the referee would have been telling
             # each seat something the rules genuinely entitled it to.
             for seat in actors:
-                if not dealt[seat].meets_own_kind:
+                card = dealt[seat]
+                if not card.meets_own_kind:
                     continue
-                kind = dealt[seat].key
+                kind = card.key
                 fellows = [s for s in actors
                            if s != seat and dealt[s].key == kind]
                 for other in fellows:
                     knowledge[seat].append(Knowledge(other, f"fellow-{kind}"))
                 log.append(f"meet: seat {seat} ({kind}) sees {fellows or 'no one'}")
+                if fellows or not card.peeks_when_alone:
+                    continue
+                # The lone-wolf peek. Offered only to a seat this meeting left with
+                # nobody, and it reads a CENTRE card - so the reveal names a slot
+                # and never a holder, which is the whole difference between this
+                # option and the meeting it replaces. The centre is still the dealt
+                # centre here: DRINK is two steps away, so a peek can go stale
+                # exactly as the spotter's reading can.
+                chosen = pick(seat, step, declinable=card.declinable)
+                if chosen is None or chosen == PASS:
+                    log.append(f"meet: seat {seat} ({kind}) woke alone and looked "
+                               f"at nothing")
+                    continue
+                _, slot = chosen
+                knowledge[seat].append(
+                    Knowledge(centre_ref(slot), centre[slot].key))
+                log.append(f"meet: seat {seat} ({kind}) woke alone and sees "
+                           f"centre slot {slot} = {centre[slot].key}")
             continue
 
         for seat in actors:
-            chosen = pick(seat, step)
+            chosen = pick(seat, step, declinable=dealt[seat].declinable)
+
+            # A declined act is a no-op that leaves the seat with no reveal, so its
+            # class falls to `none` by the same keyed-on-the-reveal rule a MEET card
+            # that met nobody falls under. NOT folded into `chosen is None`, which
+            # means "this act offers no choice at all" - the waker looks either way,
+            # and collapsing the two would stop it looking.
+            if chosen == PASS:
+                log.append(f"{step.value}: seat {seat} declined and did nothing")
+                continue
 
             if step is Act.LOOK:
                 kind, target = chosen

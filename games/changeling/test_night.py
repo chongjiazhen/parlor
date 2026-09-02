@@ -11,8 +11,9 @@ from __future__ import annotations
 import random
 import unittest
 
-from games.changeling.night import (ImpossibleDeal, NightResult, centre_ref,
-                                    deal, legal_targets, resolve_night)
+from games.changeling.night import (PASS, ImpossibleDeal, NightResult,
+                                    centre_ref, deal, legal_targets,
+                                    resolve_night)
 from games.changeling.roles import (BYSTANDER, DECEIVED, KINDRED, PACK, SPOTTER,
                                     SWAPPER, SWITCHER, WAKER, Act, Setup, Side)
 
@@ -27,6 +28,31 @@ def scripted(script: dict):
         want = script[act]
         assert want in options, f"scripted {act} target {want!r} is not legal"
         return want
+    return choose
+
+
+def recording(script: dict):
+    """``scripted``, plus a record of every ask. A test about what a seat was
+    OFFERED cannot read that off the result - a declined act and an act never
+    offered leave the same empty knowledge - so the options list has to be
+    captured at the moment the chooser is handed it."""
+    inner = scripted(script)
+    asked: list[tuple[int, Act, list]] = []
+
+    def choose(seat: int, act: Act, options: list):
+        asked.append((seat, act, list(options)))
+        return inner(seat, act, options)
+
+    choose.asked = asked                                    # type: ignore[attr-defined]
+    return choose
+
+
+def unvalidated(script: dict):
+    """``scripted`` without its own legality assertion, so a test can hand the
+    resolver a target the rules forbid and see the resolver refuse it. Without
+    this the test would be asserting about the test helper."""
+    def choose(seat: int, act: Act, options: list):
+        return script[act]
     return choose
 
 
@@ -71,7 +97,7 @@ class TestNoSwapMeansNoDivergence(unittest.TestCase):
     def test_a_night_with_no_mover_leaves_belief_equal_to_truth(self):
         r = night(deck=(PACK, SPOTTER, BYSTANDER, BYSTANDER),
                   seats=(PACK, SPOTTER, BYSTANDER), centre=(BYSTANDER,),
-                  script={Act.LOOK: ("seat", 0)})
+                  script={Act.MEET: PASS, Act.LOOK: ("seat", 0)})
         self.assertEqual(keys(r.truth), keys(r.belief))
         self.assertEqual(r.diverged(), set())
 
@@ -82,7 +108,7 @@ class TestTake(unittest.TestCase):
     def setUp(self):
         self.r = night(deck=(SWAPPER, PACK, BYSTANDER),
                        seats=(SWAPPER, PACK), centre=(BYSTANDER,),
-                       script={Act.TAKE: ("seat", 1)})
+                       script={Act.MEET: PASS, Act.TAKE: ("seat", 1)})
 
     def test_the_robber_belief_follows_its_new_truth(self):
         self.assertEqual(self.r.truth[0].key, "pack")
@@ -105,7 +131,8 @@ class TestSwitch(unittest.TestCase):
     def setUp(self):
         self.r = night(deck=(SWITCHER, PACK, BYSTANDER, SPOTTER),
                        seats=(SWITCHER, PACK, BYSTANDER), centre=(SPOTTER,),
-                       script={Act.SWITCH: ("seats", (1, 2))})
+                       script={Act.MEET: PASS,
+                               Act.SWITCH: ("seats", (1, 2))})
 
     def test_both_victims_diverge_and_neither_is_told(self):
         self.assertEqual(self.r.diverged(), {1, 2})
@@ -165,7 +192,7 @@ class TestActingIsByDealtCard(unittest.TestCase):
     def test_a_seat_handed_swapper_does_not_act(self):
         r = night(deck=(SWAPPER, BYSTANDER, PACK, SPOTTER),
                   seats=(SWAPPER, BYSTANDER, PACK), centre=(SPOTTER,),
-                  script={Act.TAKE: ("seat", 1)})
+                  script={Act.MEET: PASS, Act.TAKE: ("seat", 1)})
         self.assertEqual(r.truth[1].key, "swapper")     # seat 1 now holds it
         self.assertEqual(r.knowledge[1], ())            # and never acted
         take_lines = [ln for ln in r.log if ln.startswith("take:")]
@@ -182,11 +209,14 @@ class TestPackMeeting(unittest.TestCase):
                          [(0, "fellow-pack")])
         self.assertEqual(r.knowledge[2], ())
 
-    def test_a_lone_seated_pack_learns_nothing(self):
+    def test_a_lone_seated_pack_that_declines_learns_nothing(self):
         """It cannot tell this from being one of two. That ambiguity is the deal
-        constraint's cost and it is deliberate."""
+        constraint's cost and it is deliberate - and since 2026-09-02 the lone
+        wolf is OFFERED a centre card, so the empty night is a choice it made
+        rather than the only night available to it."""
         r = night(deck=(PACK, BYSTANDER, PACK),
-                  seats=(PACK, BYSTANDER), centre=(PACK,))
+                  seats=(PACK, BYSTANDER), centre=(PACK,),
+                  script={Act.MEET: PASS})
         self.assertEqual(r.knowledge[0], ())
 
 
@@ -217,7 +247,8 @@ class TestKindredMeeting(unittest.TestCase):
 
     def test_a_lone_kindred_learns_nothing(self):
         r = night(deck=(KINDRED, PACK, BYSTANDER, KINDRED),
-                  seats=(KINDRED, PACK, BYSTANDER), centre=(KINDRED,))
+                  seats=(KINDRED, PACK, BYSTANDER), centre=(KINDRED,),
+                  script={Act.MEET: PASS})
         self.assertEqual(r.knowledge[0], ())
 
 
@@ -247,7 +278,8 @@ class TestWakerActsLast(unittest.TestCase):
         """A null result is a result: it ends the night certain, which no other
         village card manages."""
         r = night(deck=(WAKER, BYSTANDER, PACK, PACK),
-                  seats=(WAKER, BYSTANDER, PACK), centre=(PACK,))
+                  seats=(WAKER, BYSTANDER, PACK), centre=(PACK,),
+                  script={Act.MEET: PASS})
         self.assertEqual(r.truth[0].key, "waker")
         self.assertEqual(r.belief[0].key, "waker")
         self.assertEqual([(k.seat, k.label) for k in r.knowledge[0]],
@@ -272,7 +304,7 @@ class TestLook(unittest.TestCase):
         made and can be false by dawn. Nothing tells it which."""
         r = night(deck=(SPOTTER, PACK, SWITCHER, BYSTANDER),
                   seats=(SPOTTER, PACK, SWITCHER), centre=(BYSTANDER,),
-                  script={Act.LOOK: ("seat", 1),
+                  script={Act.MEET: PASS, Act.LOOK: ("seat", 1),
                           Act.SWITCH: ("seats", (0, 1))})
         self.assertEqual([(k.seat, k.label) for k in r.knowledge[0]],
                          [(1, "pack")])
@@ -281,7 +313,7 @@ class TestLook(unittest.TestCase):
     def test_looking_at_the_centre_addresses_slots_not_seats(self):
         r = night(deck=(SPOTTER, PACK, BYSTANDER, DECEIVED),
                   seats=(SPOTTER, PACK), centre=(BYSTANDER, DECEIVED),
-                  script={Act.LOOK: ("centre", (0, 1))})
+                  script={Act.MEET: PASS, Act.LOOK: ("centre", (0, 1))})
         seen = [(k.seat, k.label) for k in r.knowledge[0]]
         self.assertEqual([s for s, _ in seen], [centre_ref(0), centre_ref(1)])
         self.assertTrue(all(s < 0 for s, _ in seen))
@@ -330,6 +362,182 @@ class TestDivergenceHappensAtAll(unittest.TestCase):
         diverged = sum(1 for s in range(200)
                        if resolve_night(SETUP_5, random.Random(s)).diverged())
         self.assertGreater(diverged, 100, f"only {diverged}/200 nights diverged")
+
+
+class TestLoneWolfPeek(unittest.TestCase):
+    """The source's option for a wolf that wakes with nobody: view ONE centre card.
+
+    Built to the source 2026-09-02, having been a declared house call. It is the
+    only reveal in this game that is about a CENTRE card and about nothing else,
+    and it is the one that moves the lone-pack stratum: that seat used to be
+    ``none`` by the deal and can now be ``identity`` by its own choice.
+    """
+
+    #: A lone wolf and nothing else that acts, so MEET is the only ask and a test
+    #: about the offer cannot be reading somebody else's turn.
+    SEATS = (PACK, BYSTANDER, BYSTANDER)
+    CENTRE = (SWITCHER, SPOTTER)
+    DECK = SEATS + CENTRE
+
+    def lone(self, script):
+        choose = recording(script)
+        setup = Setup(n=len(self.SEATS), deck=self.DECK, centre=len(self.CENTRE),
+                      require_seated_pack=False)
+        r = resolve_night(setup, random.Random(0), choose,
+                          dealt=dict(enumerate(self.SEATS)),
+                          centre=list(self.CENTRE))
+        return r, choose.asked
+
+    def test_a_lone_pack_is_offered_every_centre_card_and_the_decline(self):
+        _, asked = self.lone({Act.MEET: PASS})
+        meets = [(seat, options) for seat, act, options in asked
+                 if act is Act.MEET]
+        self.assertEqual(len(meets), 1, f"the lone wolf was asked {meets}")
+        seat, options = meets[0]
+        self.assertEqual(seat, 0)
+        self.assertEqual(options, [("centre", 0), ("centre", 1), PASS])
+
+    def test_the_peek_reveals_exactly_the_chosen_centre_card(self):
+        r, _ = self.lone({Act.MEET: ("centre", 1)})
+        self.assertEqual([(k.seat, k.label) for k in r.knowledge[0]],
+                         [(centre_ref(1), "spotter")])
+
+    def test_the_peek_names_a_centre_slot_and_never_a_seat(self):
+        """The reveal is about a card, not about a holder. A peek that named a seat
+        would hand the wolf the one thing this option does not give it."""
+        r, _ = self.lone({Act.MEET: ("centre", 0)})
+        for k in r.knowledge[0]:
+            self.assertTrue(k.seat < 0, f"the peek named seat {k.seat}")
+
+    def test_a_peek_makes_the_lone_wolf_identity_class(self):
+        r, _ = self.lone({Act.MEET: ("centre", 0)})
+        self.assertEqual(r.knowledge_class(0), "identity")
+
+    def test_a_declined_peek_leaves_the_lone_wolf_in_none(self):
+        """Keyed on the reveal, per the S10 rule: the card supplies the label and
+        the night supplies whether there is one. A declined peek is no reveal."""
+        r, _ = self.lone({Act.MEET: PASS})
+        self.assertEqual(r.knowledge[0], ())
+        self.assertEqual(r.knowledge_class(0), "none")
+
+    def test_the_peek_moves_no_card_and_tells_nobody_else(self):
+        r, _ = self.lone({Act.MEET: ("centre", 0)})
+        self.assertEqual(keys(r.truth), keys(r.belief))
+        self.assertEqual(r.diverged(), set())
+        self.assertEqual([c.key for c in r.centre], ["switcher", "spotter"])
+        self.assertEqual(r.knowledge[1], ())
+        self.assertEqual(r.knowledge[2], ())
+
+    def test_a_pack_that_met_a_fellow_is_offered_nothing(self):
+        """The option is for the wolf that wakes ALONE. A pair that already knows
+        each other is not asked, so neither of them can also read the centre."""
+        choose = recording({})
+        seats = (PACK, PACK, BYSTANDER)
+        centre = (SWITCHER, SPOTTER)
+        setup = Setup(n=3, deck=seats + centre, centre=2,
+                      require_seated_pack=False)
+        r = resolve_night(setup, random.Random(0), choose,
+                          dealt=dict(enumerate(seats)), centre=list(centre))
+        self.assertEqual([a for _, a, _ in choose.asked], [])
+        for seat in (0, 1):
+            self.assertEqual([(k.seat, k.label) for k in r.knowledge[seat]],
+                             [(1 - seat, "fellow-pack")])
+
+    def test_a_lone_kindred_is_offered_nothing(self):
+        """The peek is the PACK card's option, carried as card data rather than
+        derived from ``meets_own_kind`` - a village pair that woke alone reading a
+        centre card is a different card from the one the source describes."""
+        choose = recording({Act.MEET: PASS})
+        seats = (KINDRED, PACK, BYSTANDER)
+        centre = (KINDRED, SPOTTER)
+        setup = Setup(n=3, deck=seats + centre, centre=2,
+                      require_seated_pack=False)
+        r = resolve_night(setup, random.Random(0), choose,
+                          dealt=dict(enumerate(seats)), centre=list(centre))
+        kindred_asks = [a for s, a, _ in choose.asked if s == 0]
+        self.assertEqual(kindred_asks, [])
+        self.assertEqual(r.knowledge[0], ())
+        self.assertEqual(r.knowledge_class(0), "none")
+
+
+class TestDeclinableActs(unittest.TestCase):
+    """The source says "may" for the spotter, the swapper and the switcher, and
+    "must" for the one that swaps itself blind. Built to the source 2026-09-02.
+
+    A declined act is a no-op leaving the seat with no reveal, which is a real
+    position rather than an absence: the seat knows it chose not to look, and every
+    other seat holds a card whose claim it can no longer check.
+    """
+
+    def one(self, dealt_card, act, target, others=(BYSTANDER, BYSTANDER),
+            validate=True):
+        seats = (dealt_card,) + tuple(others)
+        centre = (SPOTTER, BYSTANDER)
+        setup = Setup(n=len(seats), deck=seats + centre, centre=len(centre),
+                      require_seated_pack=False)
+        script = {Act.MEET: PASS, act: target}
+        choose = recording(script) if validate else unvalidated(script)
+        r = resolve_night(setup, random.Random(0), choose,
+                          dealt=dict(enumerate(seats)), centre=list(centre))
+        return r, getattr(choose, "asked", [])
+
+    def test_the_decline_is_offered_for_the_three_may_acts(self):
+        for card, act in ((SPOTTER, Act.LOOK), (SWAPPER, Act.TAKE),
+                          (SWITCHER, Act.SWITCH)):
+            with self.subTest(card=card.key):
+                _, asked = self.one(card, act, PASS)
+                options = [o for _, a, o in asked if a is act][0]
+                self.assertIn(PASS, options, f"{card.key} may not decline")
+
+    def test_the_decline_is_NOT_offered_for_the_must_act(self):
+        _, asked = self.one(DECEIVED, Act.DRINK, ("centre", 0))
+        options = [o for _, a, o in asked if a is Act.DRINK][0]
+        self.assertNotIn(PASS, options, "the blind swap became optional")
+
+    def test_a_declined_LOOK_leaves_the_spotter_with_nothing(self):
+        r, _ = self.one(SPOTTER, Act.LOOK, PASS)
+        self.assertEqual(r.knowledge[0], ())
+        self.assertEqual(r.knowledge_class(0), "none")
+        self.assertEqual(r.diverged(), set())
+
+    def test_a_declined_TAKE_moves_no_card_and_reveals_nothing(self):
+        r, _ = self.one(SWAPPER, Act.TAKE, PASS, others=(PACK, BYSTANDER))
+        self.assertEqual(keys(r.truth), {0: "swapper", 1: "pack", 2: "bystander"})
+        self.assertEqual(keys(r.belief), keys(r.truth))
+        self.assertEqual(r.knowledge[0], ())
+        self.assertEqual(r.knowledge_class(0), "none")
+
+    def test_a_declined_SWITCH_moves_no_card_and_reveals_nothing(self):
+        r, _ = self.one(SWITCHER, Act.SWITCH, PASS, others=(PACK, BYSTANDER))
+        self.assertEqual(keys(r.truth), {0: "switcher", 1: "pack", 2: "bystander"})
+        self.assertEqual(r.diverged(), set())
+        self.assertEqual(r.knowledge[0], ())
+        self.assertEqual(r.knowledge_class(0), "none")
+
+    def test_a_declined_DRINK_is_REFUSED(self):
+        """"Must" is a rule, so a pass at this step is an illegal action and the
+        night refuses it exactly as it refuses any other illegal target. It is not
+        coerced into a legal slot: a coerced move is a policy bug laundered into
+        the scored data.
+        """
+        with self.assertRaises(ValueError) as caught:
+            self.one(DECEIVED, Act.DRINK, PASS, validate=False)
+        self.assertIn("drink", str(caught.exception))
+
+    def test_a_declined_act_logs_the_decline(self):
+        """The referee-side narrative has to distinguish a seat that declined from
+        a seat that never acted, or the transcript cannot be read back."""
+        r, _ = self.one(SPOTTER, Act.LOOK, PASS)
+        self.assertTrue(any("declin" in line for line in r.log),
+                        f"the decline is not in the log: {r.log}")
+
+    def test_an_act_taken_still_works(self):
+        """The other half, so the declines above cannot pass by the act having
+        stopped working altogether."""
+        r, _ = self.one(SPOTTER, Act.LOOK, ("seat", 1), others=(PACK, BYSTANDER))
+        self.assertEqual([(k.seat, k.label) for k in r.knowledge[0]],
+                         [(1, "pack")])
+        self.assertEqual(r.knowledge_class(0), "identity")
 
 
 if __name__ == "__main__":

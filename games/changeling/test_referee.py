@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 from core.observability import Knowledge
 from games.changeling.audit import leak_audit
-from games.changeling.night import centre_ref, resolve_night
+from games.changeling.night import PASS, centre_ref, resolve_night
 from games.changeling.referee import ChangelingReferee, IllegalAction, Phase
 from games.changeling.roles import (ALL_CARDS, BYSTANDER, DECEIVED, KINDRED,
                                     PACK, SETUP_5,
@@ -68,6 +68,32 @@ class LeaksAnotherSeat(ChangelingReferee):
         base = super().seat_lines(seat, include_speech)
         victim = (seat + 1) % self.n
         return base + "\n  - " + self.reveal_forms(victim, self.holds(victim).key)[0]
+
+
+class LeaksACentreCard(ChangelingReferee):
+    """A referee that names a dawn centre card in every seat's render.
+
+    The centre is referee-side unless the night showed a seat a slot, and this
+    rung now has two cards that can - the spotter's pair and the lone wolf's one.
+    So the centre needs the same teeth the seat scans have: a referee that
+    volunteers a face-down card must be caught, or the entitlement the peek is
+    granted under is a comment.
+    """
+
+    def seat_lines(self, seat: int, include_speech: bool = True) -> str:
+        base = super().seat_lines(seat, include_speech)
+        return base + "\n" + self._knowledge_line(
+            Knowledge(centre_ref(0), self.night.centre[0].key))
+
+
+class NamesACentreCardInTheAsk(ChangelingReferee):
+    """A referee that puts a face-down card into the QUESTION rather than into the
+    context. The ask is bytes leaving for the model like any other, and it is
+    scanned separately because ``seat_lines`` never sees it."""
+
+    def ask(self, seat: int) -> str:
+        return (super().ask(seat) + " "
+                + self.centre_reveal_forms(0, self.night.centre[0].key)[0])
 
 
 class TestPreambleIsSeatInvariant(unittest.TestCase):
@@ -151,7 +177,7 @@ class TestExpansionDeck(unittest.TestCase):
         ref = self.ref_from(
             seats=(KINDRED, KINDRED, SWITCHER, PACK),
             centre=(BYSTANDER,),
-            script={Act.SWITCH: ("seats", (1, 3))})
+            script={Act.MEET: PASS, Act.SWITCH: ("seats", (1, 3))})
         rendered = ref.render_context(0)
         self.assertIs(ref.holds(1).side, Side.PACK)
         self.assertIn("Seat 1 woke when you did", rendered)   # still said
@@ -164,7 +190,7 @@ class TestExpansionDeck(unittest.TestCase):
         """The other half, so the test above cannot pass by the referee having
         gone silent about kindred altogether."""
         ref = self.ref_from(seats=(KINDRED, KINDRED, PACK, BYSTANDER),
-                            centre=(SWITCHER,))
+                            centre=(SWITCHER,), script={Act.MEET: PASS})
         self.assertIn(1, ref.entitled_seats(0))
         self.assertIn("Seat 1 woke when you did", ref.render_context(0))
 
@@ -540,6 +566,163 @@ class TestThemesChangeNoRule(unittest.TestCase):
                 ref = ChangelingReferee.new(5, seed=seed, theme=theme)
                 self.assertEqual(ref.audit_all(), {},
                                  f"{theme.name} seed {seed} leaked")
+
+
+class TestTheLoneWolfPeek(unittest.TestCase):
+    """The peek at the referee, not just the night: what it renders, who is
+    entitled to it, and whether gate #1 can see it go to the wrong seat.
+
+    Built to the source 2026-09-02. The reveal is about a CENTRE card, so it is
+    the first entitlement in this game that is not about a seat, and the audit had
+    no term for it until this landed.
+    """
+
+    #: One lone wolf, one spotter, and a centre worth reading. The deal is pinned
+    #: because "a lone wolf that peeked" is not in every seed, and a sweep that
+    #: silently never hit one would pass empty.
+    SEATS = (PACK, BYSTANDER, BYSTANDER, SWITCHER)
+    CENTRE = (SPOTTER, SWAPPER, DECEIVED)
+
+    def peeking(self, meet=("centre", 0), theme=THEME_FOLK):
+        setup = Setup(n=len(self.SEATS), deck=self.SEATS + self.CENTRE,
+                      centre=len(self.CENTRE), require_seated_pack=False)
+        night = resolve_night(
+            setup, random.Random(0),
+            scripted_choice({Act.MEET: meet, Act.SWITCH: ("seats", (1, 2))}),
+            dealt=dict(enumerate(self.SEATS)), centre=list(self.CENTRE))
+        return ChangelingReferee(setup=setup, night=night, theme=theme)
+
+    def test_the_peek_renders_in_the_form_a_centre_reveal_already_takes(self):
+        """Soundness surface 4, the reveal grammar: a phrasing only this card can
+        produce is distinguishable as a STRING rather than as a claim. It reuses
+        the spotter's centre line, so what a lone wolf saw and what a spotter saw
+        are the same sentence."""
+        ref = self.peeking()
+        rendered = ref.render_context(0)
+        self.assertIn(ref._knowledge_line(Knowledge(centre_ref(0), "spotter")),
+                      rendered)
+        self.assertIn("Centre card 1 is the Seer.", rendered)
+
+    def test_the_peek_reaches_only_the_peeking_seat(self):
+        ref = self.peeking()
+        term = "Centre card 1 is the Seer."
+        self.assertIn(term, ref.render_context(0))
+        for seat in range(1, ref.n):
+            self.assertNotIn(term, ref.render_context(seat),
+                             f"seat {seat} was told what the wolf looked at")
+
+    def test_the_peeked_slot_is_entitled_and_the_others_are_not(self):
+        ref = self.peeking()
+        self.assertIn(centre_ref(0), ref.entitled_seats(0))
+        for slot in (1, 2):
+            self.assertNotIn(centre_ref(slot), ref.entitled_seats(0))
+        for seat in range(1, ref.n):
+            for slot in range(3):
+                self.assertNotIn(centre_ref(slot), ref.entitled_seats(seat))
+
+    def test_the_centre_is_a_secret_term_at_all(self):
+        """Without a term there is nothing for the naive matcher to find, and the
+        two tests below would pass over an audit that scans for nothing."""
+        terms = ref_terms = self.peeking().secret_terms()
+        for slot in range(3):
+            self.assertTrue(ref_terms.get(centre_ref(slot)),
+                            f"centre slot {slot} has no secret term")
+        self.assertIn("Centre card 1 is the Seer.", terms[centre_ref(0)])
+
+    def test_gate_one_holds_over_the_peeking_referee(self):
+        ref = self.peeking()
+        self.assertEqual(leak_audit(ref), [])
+
+    def test_a_declined_peek_renders_no_centre_line(self):
+        ref = self.peeking(meet=PASS)
+        rendered = ref.render_context(0)
+        self.assertNotIn("Centre card", rendered)
+        self.assertEqual(leak_audit(ref), [])
+        self.assertEqual(ref.night.knowledge_class(0), "none")
+
+    def test_the_audit_catches_a_centre_card_handed_to_every_seat(self):
+        """The teeth. Without this, the clean sweeps above prove only that nothing
+        is rendered at all."""
+        leaky = LeaksACentreCard(
+            setup=self.peeking().setup, night=self.peeking(meet=PASS).night)
+        caught = leaky.audit_all()
+        self.assertTrue(caught, "a volunteered centre card passed the audit")
+        for seat, leaks in caught.items():
+            self.assertTrue(any(s == centre_ref(0) for s, _ in leaks),
+                            f"seat {seat} leaked something else: {leaks}")
+
+    def test_the_peeking_seat_is_NOT_reported_for_what_it_was_shown(self):
+        """The other half of the mutation check: the scan that catches the mutant
+        must stay silent on the seat that was entitled, or it is noise."""
+        leaky = LeaksACentreCard(setup=self.peeking().setup,
+                                 night=self.peeking(meet=("centre", 0)).night)
+        self.assertEqual([t for s, t in leaky.audit(0) if s == centre_ref(0)], [])
+
+    def test_a_peek_that_went_stale_is_still_said_and_never_refreshed(self):
+        """Same rule the seat reveals live under: a reveal that stopped being true
+        is this game's whole subject and the seat is entitled to have been told
+        it, while the referee may not restate it as dawn fact. The `deceived` in
+        the centre gets drunk into a seat, so slot 2 changes under the wolf.
+        """
+        setup = Setup(n=4, deck=(PACK, DECEIVED, BYSTANDER, BYSTANDER,
+                                 SPOTTER, SWAPPER, SWITCHER),
+                      centre=3, require_seated_pack=False)
+        night = resolve_night(
+            setup, random.Random(0),
+            scripted_choice({Act.MEET: ("centre", 2), Act.DRINK: ("centre", 2)}),
+            dealt={0: PACK, 1: DECEIVED, 2: BYSTANDER, 3: BYSTANDER},
+            centre=[SPOTTER, SWAPPER, SWITCHER])
+        ref = ChangelingReferee(setup=setup, night=night)
+        self.assertEqual(ref.night.centre[2].key, "deceived")     # it moved
+        self.assertIn("Centre card 3 is the Meddler.",
+                      ref.render_context(0))                      # still said
+        self.assertNotIn(centre_ref(2), ref.entitled_seats(0))     # not true now
+        for term in ref.secret_terms()[centre_ref(2)]:
+            self.assertNotIn(term, ref.render_context(0))
+        self.assertEqual(leak_audit(ref), [])
+
+    def test_a_lone_wolf_that_peeked_is_identity_class_at_the_referee(self):
+        self.assertEqual(self.peeking().night.knowledge_class(0), "identity")
+
+    def test_the_ask_is_scanned_for_a_centre_card_too(self):
+        """The ask has its own scan (``audit.leak_audit``), and it read only terms
+        keyed by a SEAT number until 2026-09-02 - so a centre term added to
+        ``secret_terms`` would have been invisible there while being found in
+        every render. A referee that names a face-down card in the question must
+        be caught."""
+        leaky = NamesACentreCardInTheAsk.new(5, seed=3)
+        caught = leak_audit(leaky)
+        self.assertTrue(caught, "a centre card in the ask passed the audit")
+        self.assertTrue(any(seat == centre_ref(0) for _, seat, _ in caught),
+                        f"caught something else: {caught}")
+
+    def test_the_honest_ask_is_silent_under_that_scan(self):
+        """The other half: the shipping ask names no card, so the scan above must
+        not fire on it."""
+        for seed in range(40):
+            ref = ChangelingReferee.new(5, seed=seed)
+            self.assertEqual(leak_audit(ref), [], f"seed {seed}")
+
+    def test_gate_one_holds_over_many_random_deals_with_peeks_live(self):
+        """The sweep, with a control on it: the random chooser now declines and
+        peeks, so this has to hit both and be told that it did."""
+        peeked = declined = 0
+        for seed in range(300):
+            ref = ChangelingReferee.new(5, seed=seed)
+            self.assertEqual(ref.audit_all(), {}, f"seed {seed} leaked")
+            for seat in range(ref.n):
+                if ref.night.dealt[seat].key != "pack":
+                    continue
+                fellows = [s for s in range(ref.n) if s != seat
+                           and ref.night.dealt[s].key == "pack"]
+                if fellows:
+                    continue
+                if any(k.seat < 0 for k in ref.entitled_knowledge(seat)):
+                    peeked += 1
+                else:
+                    declined += 1
+        self.assertTrue(peeked, "no lone wolf peeked in 300 deals")
+        self.assertTrue(declined, "no lone wolf declined in 300 deals")
 
 
 if __name__ == "__main__":

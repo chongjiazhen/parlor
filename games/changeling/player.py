@@ -12,6 +12,16 @@ reproducible from the seed alone, which is what makes two runs of one seed
 comparable. It also holds the game at ~15 model calls, which is the throughput this
 rung was queued for. Whether a model chooses its own night target is a variant axis
 to MEASURE later, not a default to assume; see RULES.md.
+
+**So the night's refusals reach no fallback count, and that is a gap rather than a
+design.** The source rules of 2026-09-02 gave the night an illegal move it did not
+have before: `deceived` MUST act, so a pass at its step is refused by
+`resolve_night` exactly as any illegal target is. Every other illegal action in
+this game is refused, retold and counted by ``LLMPolicy`` below, and every number
+ships beside that count - but the night is chosen by ``random_chooser``, which
+cannot propose an illegal move, so there is nothing in the loop to count. A
+model-driven night chooser is what makes the refusal reachable, and it is the same
+variant axis named above: it needs this loop, not a second one.
 """
 
 from __future__ import annotations

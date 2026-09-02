@@ -20,21 +20,51 @@ class TestCensus(unittest.TestCase):
         self.assertEqual(sum(self.c["told"].values()), self.c["seats"])
         self.assertEqual(sum(self.c["dealt"].values()), self.c["seats"])
 
-    def test_the_two_rules_move_seats_only_between_identity_and_none(self):
-        """The S10 change is one move and nothing else. A difference in
-        ``positional`` or ``false`` would mean it touched a card it had no business
-        touching."""
-        for cls in ("positional", "false"):
-            self.assertEqual(self.c["told"][cls], self.c["dealt"][cls], cls)
-        moved = self.c["dealt"]["identity"] - self.c["told"]["identity"]
-        self.assertGreater(moved, 0, "S10 relabelled nothing - the census is lying")
-        self.assertEqual(self.c["told"]["none"] - self.c["dealt"]["none"], moved)
+    def test_the_two_rules_move_seats_only_INTO_none(self):
+        """One DIRECTION, and `false` is the fixed point.
 
-    def test_the_move_is_exactly_the_MEET_seats_that_met_nobody(self):
-        """Which is the whole mechanism: a MEET card's reveal is conditional on
-        another seat's deal, and no other card can be told nothing."""
-        moved = self.c["dealt"]["identity"] - self.c["told"]["identity"]
-        self.assertEqual(moved, self.c["meet_without_fellow"])
+        **Was ``..._only_between_identity_and_none``, and that claim died on
+        2026-09-02**: S10 keyed the class on the reveal, and the source rules
+        landed that day gave three cards a way to have no reveal at all. So the
+        gap is no longer one cell to one cell - a declined switcher leaves
+        `positional`. What still holds is that nothing moves the other way, and
+        that the drinker cannot move at all: it MUST act, and is told nothing
+        either way.
+        """
+        self.assertEqual(self.c["told"]["false"], self.c["dealt"]["false"])
+        out_of = sum(self.c["dealt"][cls] - self.c["told"][cls]
+                     for cls in ("identity", "positional"))
+        for cls in ("identity", "positional"):
+            self.assertGreaterEqual(self.c["dealt"][cls], self.c["told"][cls], cls)
+        self.assertGreater(out_of, 0, "nothing was relabelled - the census is "
+                                      "lying")
+        self.assertEqual(self.c["told"]["none"] - self.c["dealt"]["none"], out_of)
+
+    def test_the_move_is_exactly_the_seats_the_night_told_nothing(self):
+        """Per class, so a miscount in one cell cannot be absorbed by another.
+
+        The mechanism used to be one thing - a MEET card's reveal is conditional
+        on another seat's deal - and is now two, since a declinable act can leave
+        its own seat with no reveal. The identity below is over both.
+        """
+        for cls in ("identity", "positional"):
+            self.assertEqual(self.c["dealt"][cls] - self.c["told"][cls],
+                             self.c["told_nothing_by_class"][cls], cls)
+
+    def test_the_MEET_mechanism_is_still_a_live_part_of_the_move(self):
+        """The S10 finding itself, kept nameable after the move stopped being only
+        this. A lone MEET seat that took the peek is NOT part of it - it was told
+        something - so the two counters are reported apart."""
+        self.assertGreater(self.c["meet_without_fellow"], 0)
+        self.assertGreater(self.c["meet_lone_peeked"], 0,
+                           "no lone wolf peeked - the census cannot see the "
+                           "source rule at all")
+        self.assertLess(self.c["meet_lone_peeked"], self.c["meet_without_fellow"],
+                        "every lone wolf peeked - the decline never happened")
+        met_nobody_and_declined = (self.c["meet_without_fellow"]
+                                   - self.c["meet_lone_peeked"])
+        self.assertLessEqual(met_nobody_and_declined,
+                             self.c["told_nothing_by_class"]["identity"])
 
     def test_the_blind_stratum_grows_and_the_report_says_by_how_much(self):
         self.assertGreater(self.c["told_nothing_but_labelled"], 0)

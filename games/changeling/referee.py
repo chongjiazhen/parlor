@@ -30,8 +30,8 @@ from pathlib import Path
 from typing import TextIO
 
 from core.observability import Knowledge, SeatView, find_leaks
-from games.changeling.night import (NightResult, is_centre, centre_slot,
-                                    resolve_night)
+from games.changeling.night import (NightResult, centre_ref, centre_slot,
+                                    is_centre, resolve_night)
 from games.changeling.roles import (CARDS, DEFAULT_THEME, NIGHT_ORDER, SETUPS,
                                     Card, Setup, Side, Theme, indefinite)
 
@@ -201,6 +201,21 @@ class ChangelingReferee:
             forms.append(CARDS[key].kin_form.format(seat=seat, name=name))
         return forms
 
+    def centre_reveal_forms(self, slot: int, key: str) -> list[str]:
+        """**Every phrasing this referee can emit that ties centre ``slot`` to
+        ``key``.** The centre's ``reveal_forms``, and here for the same reason.
+
+        Two cards can show a seat a face-down card - the spotter's pair and, since
+        2026-09-02, the lone wolf's one - and both render through this list, so the
+        two are the same sentence and neither is distinguishable as a string. A
+        centre secret is an association like a seat's: the slot NUMBER is in the
+        term, because this deck holds duplicates and a bare card name says nothing
+        about which slot is which.
+        """
+        name = self.theme.card_names[key]
+        where = self.theme.centre_name
+        return [f"{where[:1].upper()}{where[1:]} card {slot + 1} is the {name}."]
+
     def self_reveal_forms(self, key: str) -> list[str]:
         """The self-line form that would leak ``key`` if a dawn card replaced the
         dealt card. Separate from ``reveal_forms`` because the referee addresses a
@@ -213,10 +228,8 @@ class ChangelingReferee:
         if k.label == "switched":
             return f"  - Seat {k.seat} is one of the two whose cards you exchanged."
         if is_centre(k.seat):
-            name = self.theme.card_names[k.label]
-            where = self.theme.centre_name
-            return (f"  - {where[:1].upper()}{where[1:]} card "
-                    f"{centre_slot(k.seat) + 1} is the {name}.")
+            return "  - " + self.centre_reveal_forms(centre_slot(k.seat),
+                                                     k.label)[0]
         if k.label.startswith("fellow-"):
             return "  - " + self.reveal_forms(k.seat, k.label[len("fellow-"):])[1]
         return "  - " + self.reveal_forms(k.seat, k.label)[0]
@@ -470,8 +483,20 @@ class ChangelingReferee:
         as from the table. Terms are ASSOCIATIONS, not bare card names - see
         ``reveal_forms`` for why a bare name cannot be a secret in a deck that
         holds duplicates.
+
+        **The centre is in here too, addressed as a negative ref** (``centre_ref``),
+        which is why the mapping is keyed on ``int`` and not on "seat". A face-down
+        card is a referee-side fact until the night shows a seat that slot, so it
+        is a secret with an owner nobody holds, and it needed no term while the
+        spotter's pair was the only card that could see one - the audit had never
+        scanned the centre at all. The lone-wolf peek (2026-09-02) made a second
+        card able to reveal a slot, and a reveal with no term is a reveal the naive
+        matcher cannot find.
         """
-        return {s: self.reveal_forms(s, self.holds(s).key) for s in range(self.n)}
+        terms = {s: self.reveal_forms(s, self.holds(s).key) for s in range(self.n)}
+        terms.update({centre_ref(slot): self.centre_reveal_forms(slot, card.key)
+                      for slot, card in enumerate(self.night.centre)})
+        return terms
 
     def entitled_seats(self, viewer: int) -> set[int]:
         """Whose dawn card this viewer may legitimately see named in its render.
@@ -480,12 +505,17 @@ class ChangelingReferee:
 
         - seats the night named to it, where that reveal still matches dawn truth;
         - itself, **only when its belief still matches its truth**;
+        - centre slots the night showed it, on the same still-true rule: a slot the
+          ``deceived`` drank from holds a different card at dawn, so the reading is
+          history and the referee may not restate it as fact;
         - nothing else. A reveal that has since been invalidated is NOT entitlement:
           the seat may still believe it, and the referee may not restate it.
         """
         entitled = set()
         for k in self.entitled_knowledge(viewer):
             if is_centre(k.seat):
+                if k.label == self.night.centre[centre_slot(k.seat)].key:
+                    entitled.add(k.seat)
                 continue
             if k.label.startswith("fellow-"):
                 # The reveal says "one of your own", which is a claim about SIDE,
