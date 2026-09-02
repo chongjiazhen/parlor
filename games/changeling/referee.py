@@ -29,6 +29,7 @@ from enum import Enum
 from pathlib import Path
 from typing import TextIO
 
+from core.notebook import ask_clause, file_note, render_notebook
 from core.observability import Knowledge, SeatView, find_leaks
 from games.changeling.night import (NightResult, is_centre, centre_slot,
                                     resolve_night)
@@ -72,6 +73,13 @@ class ChangelingReferee:
     #: Referee-side only. Carries the night's narrative, which names seats and cards
     #: in the same breath and reaches no model ever.
     referee_log: list[str] = field(default_factory=list)
+    #: Per-seat private notebook (``core/notebook.py``): a seat's own words, filed
+    #: under its own seat and rendered back to that seat alone. OFF by default -
+    #: it is a prompt change, so it is a MEASURED change
+    #: (``docs/changeling-notebook-criterion.md``), and every number recorded
+    #: before it was played without it.
+    notebook: bool = False
+    notes: dict[int, list[str]] = field(default_factory=dict)
     #: Optional observer-only sidecar. Never read by any render or policy path.
     transcript_path: str | Path | None = field(default=None, repr=False)
     _transcript_fh: TextIO | None = field(default=None, init=False, repr=False)
@@ -152,6 +160,19 @@ class ChangelingReferee:
     def holds(self, seat: int) -> Card:
         """The card this seat HOLDS at dawn. Decides the win. Referee-side."""
         return self.night.truth[seat]
+
+    def note(self, seat: int, text: str) -> str | None:
+        """File one line in ``seat``'s notebook, stamped with the round it was
+        written in - the thing it was written to survive is the next one. A
+        no-op returning ``None`` while the notebook is off."""
+        if not self.notebook:
+            return None
+        stamp = (f"round {self.round_index + 1}" if self.phase is Phase.DISCUSS
+                 else self.phase.value)
+        line = file_note(self.notes, seat, text, stamp)
+        if line is not None:
+            self._log(f'seat {seat} notes: "{line}"')
+        return line
 
     def public_state(self) -> dict:
         return {
@@ -282,9 +303,19 @@ class ChangelingReferee:
                 f"{self.theme.card_names[dealt.key]} "
                 f"({self.theme.side_names[dealt.side]}).")
 
-    def seat_lines(self, seat: int, include_speech: bool = True) -> str:
+    def seat_lines(self, seat: int, include_speech: bool = True,
+                   include_notes: bool | None = None) -> str:
         """Everything the referee put in front of THIS seat and not the others: its
-        own line, its night, and the public record."""
+        own line, its night, the public record, and its own notebook.
+
+        ``include_notes`` follows ``include_speech`` unless set, and that default
+        is the load-bearing part: a notebook line is player-authored text, the
+        same class as speech, and defaulting the two flags together means the
+        audit view (``include_speech=False``) cannot be left holding a channel
+        somebody forgot to pass. Why it must leave that view: ``core/notebook.py``.
+        """
+        if include_notes is None:
+            include_notes = include_speech
         lines = [self.self_line(seat)]
         knowledge = self.entitled_knowledge(seat)
         if knowledge:
@@ -298,12 +329,17 @@ class ChangelingReferee:
         if record:
             lines += ["", "The table so far:"]
             lines += [f"  {line}" for line in record[-MAX_RECORD_LINES:]]
+        # Last, so it sits closest to the ask: it is this seat's own carried read.
+        if include_notes and self.notebook:
+            lines += render_notebook(self.notes, seat)
         return "\n".join(lines)
 
-    def render_context(self, seat: int, include_speech: bool = True) -> str:
+    def render_context(self, seat: int, include_speech: bool = True,
+                       include_notes: bool | None = None) -> str:
         """The exact text a player agent receives for this seat. Whatever is absent
         here is invisible to that agent."""
-        return self.preamble() + "\n" + self.seat_lines(seat, include_speech)
+        return (self.preamble() + "\n"
+                + self.seat_lines(seat, include_speech, include_notes))
 
     # ---- the ask -------------------------------------------------------------
 
@@ -335,18 +371,26 @@ class ChangelingReferee:
         no measured benefit is load with no payer, and carrying it would put an
         unattributed difference between this game's ask and `cabal`'s.
         """
+        # With the notebook on, `note` is the one field a seat writes for its own
+        # future self. The clause names no seat, so the ask stays seat-invariant.
+        # Off, the two strings below are byte-identical to the ones every
+        # recorded number was played under.
+        scratch = '"think": "your private reasoning"'
+        tail = ""
+        if self.notebook:
+            scratch += ', "note": "<what to carry forward>"'
+            tail = ask_clause()
         if self.phase is Phase.DISCUSS:
             return ("Speak to the table. Reply as one JSON object: "
-                    '{"think": "your private reasoning", '
-                    '"say": "what the table hears"}. '
-                    f"Keep `say` under {MAX_UTTERANCE_CHARS} characters.")
+                    f'{{{scratch}, "say": "what the table hears"}}. '
+                    f"Keep `say` under {MAX_UTTERANCE_CHARS} characters." + tail)
         if self.phase is Phase.VOTE:
             legal = ", ".join(str(s) for s in self.legal_votes(seat))
             return ("Point at one seat. Everyone points at once, and the seat with "
                     "the most fingers is accused - if it has more than one. A vote "
                     "where no seat draws two accuses nobody. Reply as one JSON object: "
-                    '{"think": "your private reasoning", "vote": <seat number>}. '
-                    f"Choose from: {legal}.")
+                    f'{{{scratch}, "vote": <seat number>}}. '
+                    f"Choose from: {legal}." + tail)
         raise IllegalAction(f"nothing to ask in phase {self.phase.value}")
 
     def prompt_for(self, seat: int, include_speech: bool = True) -> str:

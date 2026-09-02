@@ -30,7 +30,7 @@ from games.changeling.roles import Side
 
 
 #: Every key the referee ever asks for, for the salvage path.
-ACTION_KEYS = ("say", "vote", "think")
+ACTION_KEYS = ("say", "vote", "think", "note")
 
 
 def parse_action(reply: str, ref: ChangelingReferee, seat: int) -> dict:
@@ -41,6 +41,10 @@ def parse_action(reply: str, ref: ChangelingReferee, seat: int) -> dict:
     """
     obj = read_reply(reply, ACTION_KEYS)
     out = {"think": str(obj.get("think", ""))[:400]}
+    # Optional in every phase and never an error when absent: the referee asks
+    # for a move, and the notebook is the seat's own business.
+    if "note" in obj:
+        out["note"] = str(obj.get("note", ""))[:400]
     if ref.phase is Phase.DISCUSS:
         said = " ".join(str(obj.get("say", "")).split())
         if not said:
@@ -193,11 +197,15 @@ class Decision(callcost.CallCost):
     phase: str
     played: str
     think: str = ""
+    #: what this seat filed in its own notebook on this decision, as stored (the
+    #: referee's stamp and truncation applied), or "" if it wrote nothing or the
+    #: notebook was off. Same field, same meaning as cabal's.
+    note: str = ""
     #: why the last refused ATTEMPT on this decision was refused. Empty on a
     #: decision the model got right first time.
     #:
     #: Named ``refused`` rather than ``note`` so it means the same thing in both
-    #: games: cabal's ``note`` is a seat's NOTEBOOK entry, a different field with a
+    #: games: ``note`` is a seat's NOTEBOOK entry, a different field with a
     #: different life, and one name over two meanings is how a JSONL reader ends up
     #: counting notebook lines as refusals.
     #:
@@ -254,7 +262,7 @@ class GameRecord:
 
 
 def _record_decision(rec: GameRecord, policy, turn: int, seat: int, phase: str,
-                     played: str, action: dict) -> None:
+                     played: str, action: dict, note: str = "") -> None:
     fell_back = getattr(policy, "last_fell_back", False)
     refusals = int(getattr(policy, "last_refusals", 0) or 0)
     rule_refusals = int(getattr(policy, "last_rule_refusals", 0) or 0)
@@ -266,7 +274,7 @@ def _record_decision(rec: GameRecord, policy, turn: int, seat: int, phase: str,
     rec.rule_refused_attempts += rule_refusals
     rec.decision_log.append(Decision(
         turn=turn, seat=seat, phase=phase, played=played,
-        think=action.get("think", ""),
+        think=action.get("think", ""), note=note,
         # The refusal string that produced a fallback, carried on the DECISION, so
         # the reason is a CENSUS in the JSONL rather than a sampled trace and an
         # end-of-run report - neither of which is readable mid-run. cabal does the
@@ -298,6 +306,9 @@ def play_game(ref: ChangelingReferee, policies: dict[int, object],
                 if audit:
                     assert_no_leak(ref)
                 action = policies[seat].act(ref, seat)
+                # Filed before the move is applied, so a note written about THIS
+                # round is stamped with this round. A no-op with the notebook off.
+                note = ref.note(seat, action.get("note", "")) or ""
                 # What `speak` PUBLISHED, not what the policy proposed. speak()
                 # normalises whitespace and truncates to MAX_UTTERANCE_CHARS, so
                 # storing the raw string left the record holding text no seat ever
@@ -305,7 +316,7 @@ def play_game(ref: ChangelingReferee, policies: dict[int, object],
                 # different corpus from the one the models were shown.
                 rec.utterances.append(ref.speak(seat, action["say"]))
                 _record_decision(rec, policies[seat], turn, seat, "discuss",
-                                 "speaks", action)
+                                 "speaks", action, note)
                 turn += 1
             ref.close_round()
 
@@ -313,6 +324,7 @@ def play_game(ref: ChangelingReferee, policies: dict[int, object],
             if audit:
                 assert_no_leak(ref)
             action = policies[seat].act(ref, seat)
+            note = ref.note(seat, action.get("note", "")) or ""
             target = action["vote"]
             # NOT coerced. This used to rewrite a self-vote to the first legal seat
             # and record the rewritten target, which contradicted this module's own
@@ -327,7 +339,7 @@ def play_game(ref: ChangelingReferee, policies: dict[int, object],
             # coercion had.
             ref.cast(seat, target)
             _record_decision(rec, policies[seat], turn, seat, "vote",
-                             f"points at seat {target}", action)
+                             f"points at seat {target}", action, note)
             turn += 1
             rec.votes.append(VoteRecord(
                 seat=seat,

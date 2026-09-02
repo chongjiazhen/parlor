@@ -591,3 +591,103 @@ class TestThemesChangeNoRule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPrivateNotebook(unittest.TestCase):
+    """cabal's per-seat notebook, ported (S20). A seat's own words, shown back to
+    it and to nobody else - the one text a seat writes that it will read again.
+
+    Sharper here than in cabal: this game has ONE decision per round per seat and
+    then a vote, so a read formed in round 1 is otherwise gone by the vote.
+    """
+
+    def noted_ref(self, seed=3, rounds=2):
+        ref = ChangelingReferee.new(5, seed=seed, discussion_rounds=rounds)
+        ref.notebook = True
+        return ref
+
+    def test_off_by_default_costs_nothing(self):
+        """It rides on every call, so a run that did not ask for it must not pay
+        for it - every changeling number so far was played without it."""
+        ref = ChangelingReferee.new(5, seed=3)
+        self.assertIsNone(ref.note(0, "seat 3 dodged the question"))
+        self.assertEqual(ref.notes, {})
+        self.assertNotIn("notebook", ref.render_context(0))
+        self.assertNotIn('"note"', ref.ask(0))
+
+    def test_a_note_comes_back_to_its_author_only(self):
+        ref = self.noted_ref()
+        ref.note(2, "seat 3 dodged the question about the night")
+        self.assertIn("seat 3 dodged the question", ref.render_context(2))
+        for other in range(ref.n):
+            if other != 2:
+                self.assertNotIn("dodged the question", ref.render_context(other))
+
+    def test_it_survives_the_round_that_wrote_it(self):
+        """The whole point: the read is still there at the vote."""
+        ref = self.noted_ref()
+        ref.note(2, "seat 3 claimed a card nobody else can hold")
+        for s in range(ref.n):
+            ref.speak(s, "Nothing yet.")
+        ref.close_round()
+        ref.close_round()
+        self.assertIs(ref.phase, Phase.VOTE)
+        self.assertIn("seat 3 claimed a card", ref.prompt_for(2))
+
+    def test_the_notebook_leaves_the_audit_view(self):
+        """A notebook line is player-authored text, the same class as speech, and
+        it must leave the audit view for a sharper reason than speech does:
+        ``find_leaks`` is naive substring matching, so a seat writing down a
+        correct GUESS in the referee's own phrasing would be scored as a leak the
+        referee never made."""
+        ref = self.noted_ref()
+        guess = ref.reveal_forms(3, ref.holds(3).key)[0]
+        ref.note(2, f"my read: {guess}")
+        self.assertIn(guess, ref.render_context(2))
+        self.assertNotIn(guess, ref.render_context(2, include_speech=False))
+        self.assertEqual(leak_audit(ref), [])
+
+    def test_the_notebook_holds_only_its_last_lines(self):
+        from core.notebook import MAX_NOTEBOOK_LINES
+        ref = self.noted_ref()
+        for i in range(MAX_NOTEBOOK_LINES + 4):
+            ref.note(1, f"read number {i}")
+        self.assertEqual(len(ref.notes[1]), MAX_NOTEBOOK_LINES)
+        rendered = ref.render_context(1)
+        self.assertNotIn("read number 0", rendered)
+        self.assertIn(f"read number {MAX_NOTEBOOK_LINES + 3}", rendered)
+
+    def test_a_long_note_is_truncated_not_refused(self):
+        from core.notebook import MAX_NOTE_CHARS
+        stored = self.noted_ref().note(0, "x" * 400)
+        self.assertEqual(len(stored.split("] ", 1)[1]), MAX_NOTE_CHARS)
+
+    def test_an_empty_note_is_a_seat_choosing_not_to_write(self):
+        ref = self.noted_ref()
+        self.assertIsNone(ref.note(0, "   "))
+        self.assertNotIn(0, ref.notes)
+
+    def test_a_note_is_stamped_with_the_round_it_was_written_in(self):
+        ref = self.noted_ref()
+        self.assertTrue(ref.note(0, "early read").startswith("[round 1]"))
+        for s in range(ref.n):
+            ref.speak(s, "Nothing yet.")
+        ref.close_round()
+        self.assertTrue(ref.note(0, "later read").startswith("[round 2]"))
+        ref.close_round()
+        self.assertTrue(ref.note(0, "vote read").startswith("[vote]"))
+
+    def test_the_ask_offers_the_field_in_both_phases_when_on(self):
+        ref = self.noted_ref(rounds=1)
+        self.assertIn('"note"', ref.ask(0))
+        for s in range(ref.n):
+            ref.speak(s, "Nothing yet.")
+        ref.close_round()
+        self.assertIn('"note"', ref.ask(0))
+        self.assertEqual(leak_audit(ref), [])
+
+    def test_the_ask_is_seat_invariant_with_the_notebook_on(self):
+        """The notebook line in the ask names no seat, so it cannot carry one."""
+        ref = self.noted_ref()
+        asks = {ref.ask(s) for s in range(ref.n)}
+        self.assertEqual(len(asks), 1)

@@ -115,6 +115,11 @@ partly true is worse than none.
   the pack live vs the pack at random against the SAME live village, on S22's
   two-round record plus one `--arm llm-village` arm. Arithmetic
   `eval.gate2_pair_verdict`. UNLAUNCHED.
+- `docs/changeling-notebook-criterion.md` - S20: the per-seat notebook, ported
+  from cabal via `core/notebook.py`, as `--notebook` against S22's two-round
+  record; one new arm. Arithmetic `eval.notebook_pair_verdict`, which reads the
+  control's missing `notebook` key as off. Must run before the source-rules
+  merge. UNLAUNCHED.
 - `docs/player-counts.md` - supported vs best-play sizes per rung, Secret Hitler's
   native blind-evil at 7+, and why a bigger cabal table worsens the denominator.
 - **OFF-REPO, path in `CLAUDE.local.md`** - the neighbour list, the positioning

@@ -173,6 +173,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--theme", choices=list(THEMES), help="card skin (default: folk)")
     ap.add_argument("--rounds", type=int, default=2, help="discussion rounds")
+    ap.add_argument("--notebook", action="store_true",
+                    help="each seat keeps a private notebook it reads back on "
+                         "every later call (core/notebook.py). Off by default; "
+                         "a measured change on the eval lane.")
     ap.add_argument("--backend", choices=["local", "clean", "gray"],
                     help="run live players (default: random policy, no model)")
     ap.add_argument("--model", default="auto")
@@ -220,6 +224,7 @@ def main() -> None:
                                 discussion_rounds=args.rounds,
                                 dealt=dealt, centre=centre,
                                 transcript_path=args.referee_transcript)
+    ref.notebook = args.notebook
     policies = build_policies(ref, args, rng)
 
     print(f"=== 5-seat changeling, theme='{theme.name}' ===\n")

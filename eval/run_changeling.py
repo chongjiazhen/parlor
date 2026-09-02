@@ -121,6 +121,7 @@ def one_game(index: int, args) -> GameRecord:
     rng = random.Random(seed)
     ref = ChangelingReferee.new(args.seats, seed=seed, theme=theme,
                                 discussion_rounds=args.rounds)
+    ref.notebook = bool(getattr(args, "notebook", False))
     try:
         return play_game(ref, build_policies(ref, args, rng, seed))
     except AssertionError:
@@ -413,6 +414,12 @@ def main() -> None:
                          "SETUP_5 every recorded number was played on, 6 is the "
                          "waker deck, 7 is the kindred deck and has never been "
                          "run. A deck change re-baselines everything.")
+    ap.add_argument("--notebook", action="store_true",
+                    help="give each seat a private notebook it writes for itself "
+                         "and reads back on every later call. A prompt change, so "
+                         "a MEASURED change - docs/changeling-notebook-criterion.md; "
+                         "off by default, and every recorded number was played "
+                         "without it.")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", help="write the full per-game records here as JSON")
     args = ap.parse_args()
