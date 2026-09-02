@@ -542,3 +542,30 @@ class TestDeclinableActs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTheControlNeverDeclines(unittest.TestCase):
+    """The merge condition for the source rules (queue.md, 2026-09-02). A decline
+    is a CHOICE, and the control chooses nothing - it draws a target at random so
+    the night stays a chance figure. Drawing PASS at a fixed rate would make the
+    control decline more often than any model, and the refused `deceived` pass is
+    unreachable from it anyway. So the control skips PASS; the SLOT it peeks at
+    stays random. A decline exists only once a model chooses its night.
+    """
+
+    def test_random_chooser_never_returns_pass_when_offered(self):
+        from games.changeling.night import random_chooser
+        choose = random_chooser(random.Random(7))
+        options = [("centre", 0), ("centre", 1), PASS]
+        drawn = {choose(0, Act.MEET, options) for _ in range(400)}
+        self.assertNotIn(PASS, drawn)
+        self.assertEqual(drawn, {("centre", 0), ("centre", 1)})
+
+    def test_a_random_night_on_the_source_deck_records_no_decline(self):
+        setup = Setup(n=5, deck=(PACK, PACK, SPOTTER, SWAPPER, SWITCHER,
+                                 DECEIVED, BYSTANDER, BYSTANDER),
+                      centre=3)
+        for seed in range(300):
+            r = resolve_night(setup, random.Random(seed))
+            self.assertFalse(any("declined" in line for line in r.log),
+                             f"seed {seed}: {r.log}")

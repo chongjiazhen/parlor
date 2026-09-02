@@ -103,15 +103,21 @@ any other illegal target, counted like any other refusal.
 these axes.**
 
 - **The strata.** The lone-pack stratum MOVES: a seat that was `none` by the deal
-  is now `identity` whenever it peeks. And `positional` acquires a leak into
-  `none` for the first time, which the S10 table below could not show because
-  nothing could decline. Re-run `py -3 -m eval.strata`; the figures in §Keyed on
-  the reveal were measured under mandatory acts and no peek.
-- **The fallback rate**, which every number in this repo ships beside, now counts
-  a refused `deceived` pass. There was no such refusal before.
-- **The chance baseline.** The random control samples the legal action set, and
-  the legal action set grew: three cards may decline and a lone wolf may read the
-  centre. §The chance baseline, MEASURED prices a different game.
+  is now `identity` whenever it peeks - and under the control it ALWAYS peeks,
+  so on `SETUP_5` the S10 gap between the two rules is zero on a random arm. And
+  `positional` acquires a leak into `none` for the first time, which the S10
+  table below could not show because nothing could decline. Both moves are
+  properties of a chooser that declines; `eval.strata` takes one to show them.
+  Re-run `py -3 -m eval.strata`; the figures in §Keyed on the reveal were
+  measured under mandatory acts and no peek.
+- **The fallback rate**, which every number in this repo ships beside, now has a
+  refusal it never had - a `deceived` pass - and **the control cannot reach it**:
+  the night is chosen by `random_chooser`, which never proposes an illegal move.
+  It counts only once a model chooses its own night (`player.py`).
+- **The chance baseline.** The random control never declines - a decline is a
+  choice, and the control chooses nothing (`random_chooser`, the merge condition
+  of 2026-09-02) - but it takes the lone-wolf peek every time, at a random slot.
+  §The chance baseline, MEASURED prices a different game.
 - **Every seeded night.** The night draws differently, so a seed does not reproduce
   the night it reproduced before this commit.
 - **The preamble bytes.** Every one of the four acting cards' power clauses moved:

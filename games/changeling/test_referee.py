@@ -704,24 +704,43 @@ class TestTheLoneWolfPeek(unittest.TestCase):
             self.assertEqual(leak_audit(ref), [], f"seed {seed}")
 
     def test_gate_one_holds_over_many_random_deals_with_peeks_live(self):
-        """The sweep, with a control on it: the random chooser now declines and
-        peeks, so this has to hit both and be told that it did."""
-        peeked = declined = 0
-        for seed in range(300):
-            ref = ChangelingReferee.new(5, seed=seed)
-            self.assertEqual(ref.audit_all(), {}, f"seed {seed} leaked")
-            for seat in range(ref.n):
-                if ref.night.dealt[seat].key != "pack":
-                    continue
-                fellows = [s for s in range(ref.n) if s != seat
-                           and ref.night.dealt[s].key == "pack"]
-                if fellows:
-                    continue
-                if any(k.seat < 0 for k in ref.entitled_knowledge(seat)):
-                    peeked += 1
-                else:
-                    declined += 1
+        """The sweep, with a control on it. The random chooser never declines
+        (the merge condition, 2026-09-02), so under it every lone wolf peeks and
+        the audit is exercised on the peek every time; a second sweep under a
+        chooser that always declines exercises the other branch. Each sweep has
+        to hit its branch and be told that it did."""
+        from games.changeling.night import random_chooser
+
+        def declining(rng):
+            base = random_chooser(rng)
+
+            def choose(seat, act, options):
+                return PASS if PASS in options else base(seat, act, options)
+            return choose
+
+        def sweep(choose_for):
+            peeked = declined = 0
+            for seed in range(300):
+                ref = ChangelingReferee.new(5, seed=seed, choose=choose_for(seed))
+                self.assertEqual(ref.audit_all(), {}, f"seed {seed} leaked")
+                for seat in range(ref.n):
+                    if ref.night.dealt[seat].key != "pack":
+                        continue
+                    fellows = [s for s in range(ref.n) if s != seat
+                               and ref.night.dealt[s].key == "pack"]
+                    if fellows:
+                        continue
+                    if any(k.seat < 0 for k in ref.entitled_knowledge(seat)):
+                        peeked += 1
+                    else:
+                        declined += 1
+            return peeked, declined
+
+        peeked, declined = sweep(lambda seed: None)
         self.assertTrue(peeked, "no lone wolf peeked in 300 deals")
+        self.assertEqual(declined, 0, "a lone wolf declined under the control")
+        peeked, declined = sweep(lambda seed: declining(random.Random(seed)))
+        self.assertEqual(peeked, 0)
         self.assertTrue(declined, "no lone wolf declined in 300 deals")
 
 

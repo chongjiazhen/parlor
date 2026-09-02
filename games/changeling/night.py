@@ -176,9 +176,18 @@ def legal_targets(seat: int, act: Act, n: int, centre: int,
 def random_chooser(rng: random.Random):
     """The control policy for night choices. A night whose targets are chosen at
     random is the baseline any model-driven night has to beat, and it is the only
-    honest way to get a chance figure for this game - see RULES.md."""
+    honest way to get a chance figure for this game - see RULES.md.
+
+    **It never declines.** A decline is a choice, and the control chooses nothing;
+    drawing ``PASS`` at a fixed rate would make the control decline more often
+    than any model and would put a refused ``deceived`` pass in the control's
+    reach, where it counts for nothing. So ``PASS`` is skipped and the target is
+    drawn from what is left - the slot a lone wolf peeks at stays random. A
+    decline exists only once a model chooses its night (the variant axis in
+    ``player.py``). The merge condition for the source rules, 2026-09-02.
+    """
     def choose(seat: int, act: Act, options: list):
-        return rng.choice(options)
+        return rng.choice([o for o in options if o != PASS])
     return choose
 
 

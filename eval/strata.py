@@ -37,8 +37,12 @@ def dealt_class(night, seat: int) -> str:
     return night.dealt[seat].knowledge_class
 
 
-def census(setup: Setup, nights: int, seed: int) -> dict:
-    """Resolve ``nights`` nights and count seats by stratum under both rules."""
+def census(setup: Setup, nights: int, seed: int, choose=None) -> dict:
+    """Resolve ``nights`` nights and count seats by stratum under both rules.
+
+    ``choose`` is forwarded to ``resolve_night``; the default is the control, which
+    never declines, so a census that wants to see the declines the source rules
+    added passes a chooser that does."""
     rng = random.Random(seed)
     told: Counter = Counter()
     dealt: Counter = Counter()
@@ -58,7 +62,7 @@ def census(setup: Setup, nights: int, seed: int) -> dict:
     told_nothing_by_class: Counter = Counter()
 
     for _ in range(nights):
-        night = resolve_night(setup, rng, choose=None)
+        night = resolve_night(setup, rng, choose=choose)
         for seat in range(setup.n):
             t, d = night.knowledge_class(seat), dealt_class(night, seat)
             told[t] += 1
