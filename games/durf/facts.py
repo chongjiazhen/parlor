@@ -10,18 +10,16 @@ widen the key from a seat to a fact, of which "seat 3's role" is one case.
 **It is built here rather than in ``core/`` on purpose.** The ``core/`` invariant
 promotes on evidence that a SECOND game needs a thing, and one rung is not two.
 cabal and changeling are both seat-keyed and neither wants this. When a second
-game asks, the move is to widen ``find_leaks``' key and delete the adapter below.
+game asks, the move is to widen ``find_leaks``' key and delete the adapter.
 
-**2026-09-03: the primitive's key DID widen, and this adapter still stands.** It
-widened along the SEAT axis - a key may now be ``(seat, axis)`` so one seat's
-several secrets are entitled separately - which is not this rung's axis. A DURF
-fact belongs to no seat at all, so ``("hidden", "R2")`` is not a case of
-``(seat, axis)`` and the numbering below is still what carries it. Do not read
-the paragraph above as discharged: the adapter goes when the key becomes opaque,
-not when it merely grew a second seat-shaped form.
+**The key went opaque, and the adapter is gone.** Main first widened it along
+the SEAT axis only (``(seat, axis)``), which did not admit a fact that belongs to
+no seat, so the numbering stood. The opaque key (``docs/decisions.md``
+2026-09-03) admits ``("hidden", "R2")`` as it is, and ``find_fact_leaks`` now
+calls the primitive directly.
 
 **The matcher is not reimplemented here, and that is the whole design.**
-``find_fact_leaks`` indexes the facts and hands the work to
+``find_fact_leaks`` hands the work to
 ``core.observability.find_leaks`` unchanged, so this rung inherits the audited
 primitive's semantics rather than a second naive matcher that could drift from it.
 The repo invariant - ``find_leaks`` stays naive, a colliding term gets RENAMED -
@@ -41,12 +39,12 @@ from core.observability import find_leaks
 #: ``("hidden", "R2")``, ``("room", "R3")``, ``("npc", "barrow-wight")``.
 FactId = tuple[str, ...]
 
-#: Handed to ``find_leaks`` as the ``viewer``. The adapter numbers facts from 0,
-#: so -1 is not a key and the primitive's ``seat == viewer`` self-skip - which is
-#: about a seat reading its own secret and has no meaning over facts - can never
-#: fire. Named rather than inlined because a stray 0 here would silently exempt
-#: the first fact from every audit.
-NO_VIEWER = -1
+#: Re-exported from ``core.observability``. A world fact has no owner, so the
+#: primitive's ``key == viewer`` self-skip - which is about a seat reading its own
+#: secret - must never fire here. It used to be ``-1``, safe only because this
+#: module numbered its facts from zero; the sentinel is an object in ``core/`` now,
+#: so it cannot collide with a key of any shape.
+from core.observability import NO_VIEWER  # noqa: E402  (documented re-export)
 
 FACTS_FILE = Path(__file__).resolve().parent / "fixtures" / "facts.json"
 
@@ -128,15 +126,14 @@ def find_fact_leaks(rendered: str, secret_terms: dict[FactId, list[str]],
                     entitled) -> list[tuple[FactId, str]]:
     """Every ``(fact, term)`` this render exposes that the party is not entitled to.
 
-    A thin index over ``core.observability.find_leaks``: facts are numbered, the
-    numbers are handed to the primitive, and the answers are mapped back. The
-    matching - naive, case-folded substring - is the primitive's, unchanged.
+    Now a direct call. This used to number the facts, hand the numbers to
+    ``core.observability.find_leaks`` and map the answers back, because that
+    primitive keyed a secret to a SEAT. A second rung asked for a non-seat key -
+    one seat's several orthogonal secrets - so the key was widened there to any
+    hashable, and the numbering it existed to work around is gone. The matching -
+    naive, case-folded substring - is still the primitive's, unchanged.
     """
-    order = list(secret_terms)
-    numbered = {i: secret_terms[fid] for i, fid in enumerate(order)}
-    ent = {i for i, fid in enumerate(order) if fid in entitled}
-    return [(order[i], term)
-            for i, term in find_leaks(rendered, numbered, ent, NO_VIEWER)]
+    return find_leaks(rendered, secret_terms, set(entitled), NO_VIEWER)
 
 
 def load(path: Path | str | None = None) -> FactLedger:

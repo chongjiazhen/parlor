@@ -33,9 +33,9 @@ Everything in `core/` that is not named below stays free to move.
 
 from __future__ import annotations
 
-from typing import Protocol, Sequence, runtime_checkable
+from typing import Hashable, Protocol, Sequence, runtime_checkable
 
-from core.observability import SecretKey, SeatView, find_leaks
+from core.observability import SeatView, find_leaks
 
 
 @runtime_checkable
@@ -73,18 +73,19 @@ class Audited(Protocol):
     a GM implements both.
     """
 
-    def secret_terms(self) -> dict[SecretKey, list[str]]:
+    def secret_terms(self) -> dict[Hashable, list[str]]:
         """Every secret, mapped to the strings that would betray it.
 
-        Keyed by seat, or by `(seat, axis)` where one seat holds several
-        independent secrets. Both forms are what `find_leaks` already accepts.
+        Keyed by seat, or by any other hashable - `(axis, seat)` where one seat
+        holds several independent secrets. `find_leaks` reads nothing inside a
+        key, so a table names its own.
         """
 
-    def entitled_seats(self, viewer: int) -> set[SecretKey]:
+    def entitled_seats(self, viewer: int) -> set[Hashable]:
         """The keys this viewer was legitimately told.
 
-        A bare seat in the set grants every axis of that seat; a `(seat, axis)`
-        key grants one. Entitlement is the whole difference between a reveal and
+        Exact keys only: a bare seat grants that seat's bare key and nothing
+        else, so a table keying axes grants each axis it means. Entitlement is the whole difference between a reveal and
         a leak, so a table that returns too much here defeats the audit while
         every test still passes.
         """
@@ -149,7 +150,7 @@ SEAM: dict[str, tuple[str, ...]] = {
 
 
 def audit_render(ref: Audited, viewer: int, rendered: str
-                 ) -> list[tuple[SecretKey, str]]:
+                 ) -> list[tuple[Hashable, str]]:
     """Scan bytes about to reach ``viewer``'s model for a secret it may not hold.
 
     Empty list means gate #1 holds for these bytes. The one place a table reaches

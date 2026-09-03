@@ -10,6 +10,22 @@ job a prompt inspector does: audit the exact bytes that leave for the model.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Hashable
+
+#: A viewer that owns nothing. Facts about the world have no owner, so the
+#: self-skip below must never fire over them; this sentinel is not equal to any
+#: key a caller can build. DURF passed ``-1`` for the same job, which worked only
+#: because it numbered its facts from zero - a fragile coincidence rather than a
+#: guarantee, so the sentinel is an object now.
+NO_VIEWER: Hashable = object()
+from typing import Hashable
+
+#: A viewer that owns nothing. Facts about the world have no owner, so the
+#: self-skip below must never fire over them; this sentinel is not equal to any
+#: key a caller can build. DURF passed ``-1`` for the same job, which worked only
+#: because it numbered its facts from zero - a fragile coincidence rather than a
+#: guarantee, so the sentinel is an object now.
+NO_VIEWER: Hashable = object()
 
 
 @dataclass(frozen=True)
@@ -41,31 +57,38 @@ class SeatView:
     public: dict
 
 
-#: What a secret is keyed to. A bare seat is the original key and still the one
-#: every game in the tree passes; ``(seat, axis)`` names ONE of the several
-#: independent secrets a seat may hold, so entitlement can be granted to one
-#: without granting the rest.
-SecretKey = int | tuple[int, str]
-
-
-def subject(key: SecretKey) -> int:
-    """The seat a secret is about, whether the key names an axis or not."""
-    return key[0] if isinstance(key, tuple) else key
-
-
 def find_leaks(
     rendered: str,
-    secret_terms: dict[SecretKey, list[str]],
-    entitled: set[SecretKey],
-    viewer: int,
+    secret_terms: dict[Hashable, list[str]],
+    entitled: set[Hashable],
+    viewer: Hashable,
     self_is_secret: bool = False,
-) -> list[tuple[SecretKey, str]]:
+) -> list[tuple[Hashable, str]]:
     """Scan one seat's rendered context for a secret it is not entitled to.
 
-    Returns ``(seat, term)`` for every non-entitled seat whose secret term appears
+    Returns ``(key, term)`` for every non-entitled key whose secret term appears
     in ``viewer``'s outgoing context. Empty list means gate #1 holds for this seat.
-    ``secret_terms`` maps seat -> the strings that would betray its role (canonical
-    key and themed display name), so a leak is caught in either skin.
+    ``secret_terms`` maps a KEY -> the strings that would betray it (canonical key
+    and themed display name), so a leak is caught in either skin.
+
+    **The key is any hashable, and that is the whole generalisation.** It was a
+    seat number, because the first two games hid secrets that belong to seats.
+    Two later rungs each needed something else and neither is a seat:
+
+    - a WORLD fact nobody owns - ``("hidden", "R2")`` - which DURF adapted to by
+      numbering its facts and mapping the answers back;
+    - one seat's several ORTHOGONAL secrets - ``("faction", 5)`` beside
+      ``("flaw", 5)`` - where entitlement is per axis. Keyed on the seat this
+      is not merely coarse, it is a FALSE NEGATIVE: a viewer entitled to seat 5's
+      faction skips every term seat 5 owns, so a leaked flaw reports clean,
+      which is the direction this module's invariant forbids.
+
+    Both are the same widening, so the key is opaque here and the games name it.
+    **The primitive reads nothing inside a key.** Entitlement is set membership
+    of the exact key and the self-skip is ``key == viewer``; there is no rule
+    that a bare seat covers every axis of it, or that a viewer's own axes are
+    skipped. Both were silent skips (``docs/decisions.md`` 2026-09-03), so a game
+    keying axes grants each axis it means, the viewer's own included.
 
     ``self_is_secret`` decides whether the VIEWER'S OWN secret is audited against
     its own render, and it defaults to off because the first game in this arena
@@ -82,29 +105,13 @@ def find_leaks(
 
     The flag is here rather than in the caller because the skip it removes was
     here: a game cannot opt out of a rule the primitive applies before it is asked.
-
-    **A key may name an AXIS.** ``secret_terms`` was keyed to a seat and a seat
-    only, which makes entitlement all-or-nothing over everything that seat hides:
-    a viewer told one of seat 3's secrets was skipped on ALL of seat 3's terms,
-    and a leak of the others reported clean. That is the false-negative direction
-    the repo's first invariant forbids by name. A key may now be ``(seat, axis)``,
-    and the two rules that read a key read it through ``subject``: entitlement is
-    granted to a KEY, or to a bare seat which covers every axis of it, and the
-    self-skip is about the seat the secret is ABOUT.
-
-    Nothing in the tree passes an axis yet - six call sites, all seat-keyed, all
-    unchanged by construction, since a bare ``int`` takes both branches exactly
-    as before. What the widening buys is that a game which needs axes can adopt
-    them without the primitive reporting the viewer's own secrets at it, which is
-    the pressure that would send it back to a flat seat key.
     """
-    leaks: list[tuple[SecretKey, str]] = []
+    leaks: list[tuple[Hashable, str]] = []
     low = rendered.lower()
     for key, terms in secret_terms.items():
-        seat = subject(key)
-        if key in entitled or seat in entitled:
+        if key in entitled:
             continue
-        if seat == viewer and not self_is_secret:
+        if key == viewer and not self_is_secret:
             continue
         for term in terms:
             if term and term.lower() in low:
