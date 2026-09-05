@@ -409,3 +409,43 @@ class TestTheCallSizeIsRecorded(unittest.TestCase):
         policy.act(ref, 0)
         self.assertTrue(policy.last_fell_back)
         self.assertIsNone(policy.last_usage)
+
+
+class TestNotebookPlumbing(unittest.TestCase):
+    """The driver files a seat's ``note`` before applying its move, and the
+    stored line rides on the Decision - same shape as cabal's (S20)."""
+
+    def game(self, notebook: bool, seed: int = 7) -> GameRecord:
+        ref = ChangelingReferee.new(5, seed=seed, discussion_rounds=1)
+        ref.notebook = notebook
+        rng = random.Random(seed)
+        policies = {s: RandomPolicy(rng) for s in range(5)}
+        policies[0] = LLMPolicy(
+            backend=FakeBackend(['{"say": "hello", "note": "CARRIED-READ"}',
+                                 '{"vote": 2, "note": "still doubting 2"}']),
+            retries=0, backoff=0, fallback=RandomPolicy(rng))
+        return play_game(ref, policies)
+
+    def test_a_note_is_filed_and_rides_on_the_decision(self):
+        rec = self.game(notebook=True)
+        wrote = [d for d in rec.decision_log if d.note]
+        self.assertEqual([d.seat for d in wrote], [0, 0])
+        self.assertTrue(wrote[0].note.startswith("[round 1] CARRIED-READ"))
+        self.assertTrue(wrote[1].note.startswith("[vote] still doubting 2"))
+        self.assertEqual(rec.fallbacks, 0)
+
+    def test_the_note_is_not_speech_and_not_an_event(self):
+        rec = self.game(notebook=True)
+        self.assertNotIn("CARRIED-READ", " ".join(rec.utterances))
+        self.assertFalse(any("CARRIED-READ" in t for _, t in rec.public_events))
+
+    def test_with_the_notebook_off_a_note_is_dropped_silently(self):
+        rec = self.game(notebook=False)
+        self.assertEqual([d.note for d in rec.decision_log if d.note], [])
+        self.assertEqual(rec.fallbacks, 0)
+
+    def test_parse_reads_the_field_without_requiring_it(self):
+        ref = ChangelingReferee.new(5, seed=1)
+        self.assertEqual(parse_action('{"say": "hi"}', ref, 0).get("note", ""), "")
+        self.assertEqual(parse_action('{"say": "hi", "note": "x"}', ref, 0)["note"],
+                         "x")

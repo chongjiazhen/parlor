@@ -187,6 +187,7 @@ def one_game(index: int, args) -> GameRecord:
                                 briefing=args.briefing,
                                 turn_mode=args.turns,
                                 phrasing=PHRASINGS[args.phrasing])
+    ref.notebook = bool(getattr(args, "notebook", False))
     try:
         return play_game(ref, build_policies(ref, args, rng, seed))
     except AssertionError:
@@ -540,6 +541,13 @@ def main() -> None:
                          "draws the seat on the clock afresh each turn, and "
                          "offers it the choice to listen instead of speaking. "
                          "A MEASURED change, off by default.")
+    ap.add_argument("--notebook", action="store_true",
+                    help="give each seat a private notebook it writes for itself "
+                         "and reads back on every later call. A prompt change, so "
+                         "a MEASURED change - docs/changeling-notebook-criterion.md; "
+                         "off by default, and every recorded number was played "
+                         "without it.")
+
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", help="write the full per-game records here as JSON")
     args = ap.parse_args()
