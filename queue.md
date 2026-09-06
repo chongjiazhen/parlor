@@ -159,11 +159,6 @@ the one that goes stale.
       edit. Frozen criteria are not rewritten for this. Done when a criterion's
       Power section quotes a census of its OWN block, and a third statistic goes
       in `RULES` rather than a fork.
-- [ ] **The folk-vs-greek vocabulary read needs a criterion and fresh seeds,
-      ~10 h.** Decide first whether it is worth 10 h at all, given the skin pair
-      showed NOT SHOWN on the name-form axis. Done when decided no (row deleted)
-      or a criterion exists. Argument and the general lesson: `docs/open-arms.md`
-      2026-09-03.
 - [ ] **`slice/transport-retry` is not on the merge list, and its keying
       question is now DECIDED.** Four commits, 971 insertions, named nowhere in
       this file until the 2026-09-03 triage. The `core/` collision is settled:

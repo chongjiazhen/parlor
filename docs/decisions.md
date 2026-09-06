@@ -956,3 +956,44 @@ from the row:
 The arm itself is NOT SHOWN (`docs/measurements.md` 2026-09-05), which does not
 touch this: where the bytes render decides whether gate #1 can SEE them, and that
 is independent of whether they help a seat deduce.
+
+## The folk-vs-greek vocabulary read is NOT BOUGHT, 2026-09-06
+
+Decided no. The queue row is struck; the argument and the general lesson stay in
+`docs/open-arms.md` 2026-09-03, which is where the row pointed.
+
+**What it would have cost and bought.** The same-seeds read lapsed when the greek
+arms printed on 09-02 without a criterion in the tree, so the zero-cost version is
+gone: it is a fresh `folk` arm and a fresh `greek` arm on new seeds, ~10 h of card,
+for one gate #3 comparison.
+
+**The reason is the power argument, not the skin pair.** The design resolves
+roughly nine-to-ten-point effects at 200 games and the observed prompt-sized
+effects cluster at one to three (`docs/open-arms.md` 2026-09-03). Nothing in the
+tree states an expected effect for the vocabulary axis, and the row that would
+require one - no criterion states the effect it EXPECTS - is itself still open. A
+criterion written now would price an MDE it has no argument for clearing, which is
+a NOT SHOWN bought with GPU hours and knowable before launch.
+
+**The skin pair does NOT settle this axis, and the row's own framing said so.**
+`greek`/`greek-named` moves eight strings and tests NAME FORM; folk-vs-greek swaps
+the corpus the vocabulary is drawn from. +1.20% [-7.37%, +9.73%] on the first
+bounds nothing about the second, so the deletion rests on power and direction, and
+a later pass must not cite the skin pair as the finding.
+
+**Direction agrees.** `queue.md` §Direction 2026-08-27: gates #2 and #3 measure a
+MODEL and decay with the next checkpoint, and every frozen changeling arm is gate
+#2/#3 work. Ten hours of decaying read is the wrong spend while the adjudicator is
+the named next spike.
+
+**The legibility need is already met and was never this row's.** `folk` is the
+default theme and is public-domain werewolf vocabulary; shipping it is a theme and
+a README paragraph, not a measurement (`docs/open-arms.md` §Ship a
+werewolf-vocabulary theme).
+
+**What would revive it.** One argument, not curiosity: a stated expected effect
+above the design's resolution, on the mechanism that the model holds real Mafia
+strategy priors a folk skin can invoke and a greek one cannot - the same shape as
+`_night_against_the_table` moving +7% to +63% and then INVERTING on q36. That is
+a policy-sized mechanism wearing a prompt-sized edit, and it is the only version
+of this arm worth ten hours. Absent that argument, the answer stays no.

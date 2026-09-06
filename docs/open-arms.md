@@ -835,7 +835,10 @@ asks stay in `queue.md`; the argument is here, unrewritten.
       Keep the `PASS` block, keep main's comment. Kindred re-bars AFTER the merge
       (`docs/decisions.md` 2026-09-02); nothing here needs a decision.
 
-- [ ] **The same-seeds folk-vs-greek vocabulary read lapsed on 2026-09-03, and
+- [x] **DECIDED NO 2026-09-06 - not bought** (`docs/decisions.md`). The entry
+      below is the argument it was decided against, kept verbatim for the
+      general lesson at its end. **The same-seeds folk-vs-greek vocabulary read
+      lapsed on 2026-09-03, and
       needs fresh seeds now.** Two criteria built the door and neither walked
       through it: the skin pair's §"What this does NOT compare" says a folk-vs-greek
       read "needs its own folk arm on these seeds under HEAD - a separate row, a
