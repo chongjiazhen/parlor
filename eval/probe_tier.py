@@ -17,7 +17,7 @@ Usage::
 
     python -m eval.probe_tier --backend gray --model gpt-oss-120b
     python -m eval.probe_tier --backend gray --model auto -n 20
-    python -m eval.probe_tier --backend local --model hexis-active
+    python -m eval.probe_tier --backend local --model local-active
 
 Exit status is 0 when the tier carried the burst, 1 when it did not, so this can
 gate a run script.
