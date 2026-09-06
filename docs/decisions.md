@@ -998,43 +998,28 @@ strategy priors a folk skin can invoke and a greek one cannot - the same shape a
 a policy-sized mechanism wearing a prompt-sized edit, and it is the only version
 of this arm worth ten hours. Absent that argument, the answer stays no.
 
-## The frozen changeling arms are RANKED, 2026-09-06
+## Phrasing is the next changeling arm, 2026-09-06
 
-Phrasing, then notebook, then turns `random-active`. All three pair against S22's
-`cl-rounds2.json` and every one of them is VOID if `slice/changeling-source-rules`
-merges first, so this is an order, not a shortlist - the merge sits behind all
-three by their own criteria.
+Only the next one. The three frozen arms all pair against S22's `cl-rounds2.json`
+and each is VOID if `slice/changeling-source-rules` merges first, so the merge
+sits behind all of them - but that makes an ORDER obligatory, not a schedule
+written days out. What an arm reads changes what is worth running after it, and a
+rank assigned before the read is a guess wearing a decision's clothes.
 
-**The ranking rule is what the design can SEE**, which is the discipline the
-folk-vs-greek call was decided on the same day. Resolution is ~8.5-9 points on a
-paired accuracy difference at 200 games and observed prompt effects cluster at one
-to three, so an arm whose only statistic is that difference is buying a NOT SHOWN
-unless something argues its effect is large.
+**The rule, which is the durable half.** Rank on what the design can SEE, the same
+discipline the folk-vs-greek call was decided on the same day. Resolution is ~8.5-9
+points on a paired accuracy difference at 200 games and observed prompt effects
+cluster at one to three, so an arm whose only statistic is that difference is
+buying a NOT SHOWN unless something argues its effect is large.
 
-**Phrasing first.** Its PRIMARY figure is the fallback rate, not accuracy
-(`docs/changeling-phrasing-criterion.md`), and the criterion says a rate above 10%
-is the finding rather than a void. It is the one frozen arm whose headline read is
-not hostage to the accuracy half-width, and the replies branch is already on main,
-so it needs no merge and cannot collide with a frozen checkout. ~5.0 h, priced off
-`cl-rounds2`'s own `elapsed=17900s` at identical settings and call count.
+**Phrasing wins on that rule.** Its PRIMARY figure is the fallback rate, not
+accuracy (`docs/changeling-phrasing-criterion.md`), and the criterion says a rate
+above 10% is the finding rather than a void - the one frozen arm whose headline
+read is not hostage to the accuracy half-width. The replies branch is already on
+main, so it needs no merge and cannot collide with a frozen checkout. ~5.0 h,
+priced off `cl-rounds2`'s own `elapsed=17900s` at identical settings and call
+count.
 
-**Notebook second.** Its criterion is the ONLY one in the tree that argues its own
-effect should clear the MDE - "the largest prompt change on the shelf", with a
-recorded sharper hypothesis that it moves blind deduction more than the win rate.
-It is still accuracy-primary, which is why it is not first. It needs
-`slice/notebook-reconcile` merged, and that fits the morning the card frees; the
-merge does not re-baseline the other two, since byte-identity across it is checked
-(`dd93cb30` over both phrasings x both turn modes x four seeds). ~5.2 h, the
-notebook render's ~1.1 kB costing a few percent by the pace method.
-
-**Turns random-active third.** Accuracy-primary, direction explicitly not
-pre-committed, two named mechanisms pointing opposite ways, and no expected effect
-stated anywhere. By the rule above that is the shape that returns NOT SHOWN. It is
-still worth running before the merge rather than losing the pair, because its free
-reads are COUNTS the design can see regardless: how often a seat chooses to listen,
-whether unasked seats are the ones holding night facts, transcript length per game.
-A pure turn-order arm - a model that never listens - is itself readable from those.
-
-**Not ranked here: the card is not free tonight.** `parlor-kin-gate2-0100` is
-queued for 2026-09-07T01:00 and main is frozen until its record lands (~06:15),
-which is `queue.local.md`'s to hold, not this file's.
+Not ranked, deliberately: notebook and turns `random-active`. Both are
+accuracy-primary; the reasons that would order them are in their own criteria and
+cost nothing to re-derive when the card is next free.

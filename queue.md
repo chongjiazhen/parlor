@@ -122,16 +122,12 @@ took HEAD, which is the criteria class block doing what it was built for.
 
 **Order is forced by the controls:** every prompt arm pairs against S22's
 `cl-rounds2.json`, so it must merge AND RUN before the source-rules merge
-re-baselines the rung, or its pair is void. **RANKED 2026-09-06, on what the
-design can SEE**: phrasing, then notebook, then turns random-active. Priced off
-`cl-rounds2`'s own 17900 s, not a guess. Phrasing leads because its PRIMARY
-statistic is the fallback RATE, the one frozen arm not hostage to the ~8.5-point
-accuracy half-width, and it needs no merge. Notebook is second on the largest
-manipulation - its criterion is the only one that argues its own effect should
-clear the MDE - and its merge fits the morning the card frees. Turns is third:
-accuracy-primary, direction uncommitted, two opposing mechanisms and no expected
-effect stated, so its yield is the free counts. Argument: `docs/decisions.md`
-2026-09-06.
+re-baselines the rung, or its pair is void. **NEXT IS PHRASING, called
+2026-09-06** - its PRIMARY statistic is the fallback RATE, the one frozen arm not
+hostage to the ~8.5-point accuracy half-width, and it needs no merge. ~5.0 h,
+priced off `cl-rounds2`'s own 17900 s at identical settings. The rest stay
+unranked until it reads, because what it reads changes what is worth running
+next. Rule: `docs/decisions.md` 2026-09-06.
 
 **GPU order and its 09-03 re-rank are `docs/decisions.md` §GPU order.** The
 2026-09-04 card cleared that set: partner, both mixed arms and briefing are RUN
