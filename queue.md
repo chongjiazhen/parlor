@@ -43,7 +43,7 @@ second copy is the one that goes stale. `GLOSSARY.md` defines rung, arm and void
 | rung | engine | model in a seat | what it owes |
 |---|---|---|---|
 | **cabal** | done | yes | nothing runnable. Its GPU program stopped at gate #3b and its live arms re-homed to changeling, so what it holds is parked, not work: **over-sabotage (b), naming the partner, is measured to HURT** and is an arm of its own if ever tried (`docs/open-arms.md`); **6/7p is dealt and baselined**, and what is left is a model (`docs/measurements.md`) |
-| **changeling** | done | yes - gate #3 HOLDS on BOTH decks (S5 five-seat, S19 six-seat waker) | the `waker` deck is read and its question ANSWERED: the waker seat's advantage does not clear zero. **Not shown, not no** - the deck hit the one-vote-per-game ceiling its criterion named, so settling it needs a NEW criterion, a longer arm or a deck seating two waker-class cards, never a re-read of these records. `kindred` deck B is FROZEN and unlaunched - its row below |
+| **changeling** | done | yes - gate #3 HOLDS on BOTH decks (S5 five-seat, S19 six-seat waker) | the `waker` deck is read and its question ANSWERED: the waker seat's advantage does not clear zero. **Not shown, not no** - the deck hit the one-vote-per-game ceiling its criterion named, so settling it needs a NEW criterion, a longer arm or a deck seating two waker-class cards, never a re-read of these records. `kindred` deck B is RUN 2026-09-06 and gate #3 HOLDS on it too, writeup owed - its row below |
 | **quorum** | done, and the live4 arm READ 2026-09-01 | **never** | nothing runnable. Both clauses INFORM over one fallback decision in 2582; read `docs/measurements.md` before citing either. Seeds 11200..11219 are spent alongside 5200..5599 / 7000..7399, so a fifth arm needs fresh ones and a criterion of its own. The repeat-claim void has still never fired |
 | **belfry** | done, scoring lane, control instrument, sampled-player arm, S8 referee read, live2 READ | **never** | nothing runnable. The session-memory night arm RAN and is READ 2026-09-03 - COHERENT, NO RECALL, BELOW SUPPLIED - and what it left is an observation row below, not a run. S8b is DISTINGUISHABLE and live2's Clause A INFORMS; Clause B spans chance and no second arm chases it. **S29's central prediction is FALSIFIED**: that arm carries `recovered 27` over 2454 calls at 0.00% fallback, so the retry now has the live record S29 said no arm would produce - its refusal to buy one stands, its stated mechanism does not (`docs/decisions.md`) |
 | **DURF** | done | yes, and gate #1 held under the topology edits | a term decision and two questions that are not code, all three in §The three DURF questions. The adjacency question is DECIDED, its edits APPLIED, its campaign LANDED |
@@ -288,14 +288,29 @@ unlaunched, and waits on the merge list above:
 
 Runs that are frozen and want card - and one that is already in the chain:
 
-- [ ] **Run `kindred` deck B - FROZEN 2026-09-02, NEVER RUN.** `SETUP_7_KIN`
-      with `require_seated_kin`, `--seats 7`. Bar measured (blind 25.39% over
-      5376 random votes, `eval/records/kin-chance.json`) and the criterion is
-      `docs/changeling-kindred-criterion.md`; recipe
-      `eval/runs/changeling-kindred.cmd kin1 200 14000 qwen36-35b-a3b-iq3`, ~7 h.
-      **Entry condition MET 2026-09-03** - nothing is in flight. It still runs
-      after the source-rules merge and re-bars first (`docs/decisions.md`). A new
-      deck re-baselines everything under it.
+- [ ] **`kindred` deck B is RUN and CLEAN, 2026-09-06 - the WRITEUP is what is
+      owed.** `kin1`, 200/200 games, 24000 s, `SETUP_7_KIN`. Blind accuracy
+      **41.22%** (n=262), Wilson [35.43%, 47.27%]; own random arm 31.30%
+      (n=262), Wilson [25.99%, 37.15%]. The criterion's bar is 25.39%, the own
+      arm is 5.9 points off it, so the **own-arm clause moves the bar to 31.30%**
+      and the Wilson floor clears it - gate #3 HOLDS on deck B. Nothing voids:
+      fallback 0.29% (bar 10%), recovered 6.14% (bar 25%), 262 blind votes (floor
+      150), no leak. Gate #2 is now readable and reads BACKWARDS - pack 56.35%
+      [49.36%, 63.08%] against its own random arm's 65.99% [59.12%, 72.24%], so
+      the model pack deceives LESS than random play, which the criterion gives no
+      verdict for. Owed: the clause-by-clause writeup, the kindred split, the
+      `false`-vs-`none` read and the `changeling_audit` kindred-vote rate - none
+      of them run.
+- [ ] **`eval.gate3_bar` hardcodes SETUP_5's chance and the runner prints it
+      against ANY deck.** `REFERENCE_CHANCE = 0.3584` is the five-seat sweep;
+      `kin1`'s log therefore printed "35.84% the criterion's bar ... does NOT
+      clear it" for a deck whose frozen criterion names 25.39%, and applied the
+      own-arm clause against the wrong reference too. The same log then says the
+      floor it printed is a bootstrap while "the criterion's word is WILSON", so
+      the shown line is the wrong statistic against the wrong number - a run that
+      HOLDS reads as not shown. Measured only on `kin1`; the waker deck's read
+      predates the module. The fix is a per-deck bar, not a per-run argument, and
+      it must not edit a frozen criterion's figure.
 - [ ] **The own-transcript arm sits BELOW the withheld arm, and no criterion has
       a verdict for that.** READ 2026-09-03 (`docs/measurements.md`): COHERENT,
       NO RECALL, BELOW SUPPLIED, all three pre-committed and clean. The unheld
