@@ -288,18 +288,26 @@ unlaunched, and waits on the merge list above:
 
 Runs that are frozen and want card - and one that is already in the chain:
 
-- [ ] **The kindred deck's pack wins LESS than a random pack, and no criterion
-      has a verdict for that.** READ 2026-09-06 (`docs/measurements.md`): gate #3
-      HOLDS, so gate #2 became readable and reads 56.35% [49.36%, 63.08%] against
-      its own random arm's 65.99% [59.12%, 72.24%]. The intervals overlap, so the
-      direction is an observation and not a result - what makes it a row is that
-      the deck's own question came back NULL beside it: a `kindred` demonstrably
-      acts on the told fact (6.18% fellow-votes against random's 11.52%, same
-      deals) and its accuracy still does not clear the `identity` stratum, or the
-      whole table. Holding a certain village identity changes the vote and not the
-      outcome. Not measurable off these records: whether the pack is losing to the
-      `kindred` pair narrowing its cover or to seven seats being a harder table to
-      lie at - that is a deck-B gate #2 arm, and it has no criterion yet.
+- [ ] **Run the deck-B gate #2 pair - CRITERION FROZEN 2026-09-06, unlaunched.**
+      `docs/changeling-kin-gate2-criterion.md`; recipe
+      `eval/runs/changeling-kin-gate2.cmd`, ONE new `--arm llm-village` arm on
+      seeds 14000, ~5.5 h, pairing against `kin1` which is already on disk.
+      Entry condition: no changeling arm in flight. **It owes a verdict module
+      before it lands** - `eval.gate2_pair_verdict` is pinned to the `SETUP_5`
+      records and must not be pointed at these. Expected effect near -17.9
+      points against a ~9.5-point half-width, which is why it is worth the card.
+- [ ] **Deck B's own question came back NULL, and that is the finding.** READ
+      2026-09-06 (`docs/measurements.md`): a `kindred` demonstrably acts on the
+      told fact - 6.18% fellow-votes against random's 11.52% on the same deals -
+      and its accuracy still does not clear the `identity` stratum (+2.72%, spans
+      zero) or even the whole table (+1.84%, spans zero). Holding a certain
+      village identity changes the vote and not the outcome. On the waker deck
+      the whole-table comparison at least cleared, so this is the stronger null
+      of the two decks. Not measurable off these records: whether the `kindred`
+      pair narrows the pack's cover or seven seats is simply a harder table to
+      lie at - deck B's own centre-pair cell is ~25 games, and separating them
+      needs a seven-seat deck with no `kindred`, which does not exist and would
+      owe its own random sweep and gate #3 first.
 - [ ] **The own-transcript arm sits BELOW the withheld arm, and no criterion has
       a verdict for that.** READ 2026-09-03 (`docs/measurements.md`): COHERENT,
       NO RECALL, BELOW SUPPLIED, all three pre-committed and clean. The unheld

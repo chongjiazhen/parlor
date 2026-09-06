@@ -400,12 +400,22 @@ working as written, not a defect, and the criterion pre-committed to no second
 campaign chasing a marginal landing.
 
 **Gate #2 is read and given NO VERDICT**, per the criterion, which declared no bar
-for it: pack win rate **56.35%** [49.36%, 63.08%] over 197 scored games, read
-against **this run's own random arm at 65.99%** [59.12%, 72.24%] and never against
-the 67.31% reference. **The model pack wins LESS than a random pack**, on
-non-overlapping-at-the-point-estimate but overlapping intervals. The criterion has
-no verdict for that direction and none is invented here; it is the observation the
-next deck-B arm would be designed around.
+for it: pack win rate **56.35%** [49.36%, 63.08%] over 197 scored games against
+this run's own random arm at 65.99% [59.12%, 72.24%], never against the 67.31%
+reference. The criterion has no verdict for that direction and none is invented
+here.
+
+**And that pair of numbers moves BOTH populations, so read it as a reference and
+not a control.** A live pack against a live village versus a random pack against a
+random village cannot say whether the pack got worse or the village got better -
+it is the all-random row the `SETUP_5` gate #2 pair already refuses as a control
+for exactly that reason. The unconfounded version of this comparison is that pair,
+and it READ on the five-seat deck 2026-09-03: holding the live village fixed, the
+live pack costs itself **-17.86%** [-27.10%, -8.15%]. **So "the pack does worse
+than random" is an established `SETUP_5` finding, not a deck B one**, and what
+deck B has not said is whether it changes the size of it. That is the arm
+`docs/changeling-kin-gate2-criterion.md` pre-commits: one new `--arm llm-village`
+record on these seeds, pairing against `kin1`.
 
 **The kindred split, an observation with no bar.** Both seated 178 games / 230
 blind votes / **43.04%** [36.81%, 49.51%]; both in the centre 19 games / 32 votes /
