@@ -122,8 +122,16 @@ took HEAD, which is the criteria class block doing what it was built for.
 
 **Order is forced by the controls:** every prompt arm pairs against S22's
 `cl-rounds2.json`, so it must merge AND RUN before the source-rules merge
-re-baselines the rung, or its pair is void. Which arm earns its ~7 h of card
-first is the operator's ranking; the criteria are frozen and wait.
+re-baselines the rung, or its pair is void. **RANKED 2026-09-06, on what the
+design can SEE**: phrasing, then notebook, then turns random-active. Priced off
+`cl-rounds2`'s own 17900 s, not a guess. Phrasing leads because its PRIMARY
+statistic is the fallback RATE, the one frozen arm not hostage to the ~8.5-point
+accuracy half-width, and it needs no merge. Notebook is second on the largest
+manipulation - its criterion is the only one that argues its own effect should
+clear the MDE - and its merge fits the morning the card frees. Turns is third:
+accuracy-primary, direction uncommitted, two opposing mechanisms and no expected
+effect stated, so its yield is the free counts. Argument: `docs/decisions.md`
+2026-09-06.
 
 **GPU order and its 09-03 re-rank are `docs/decisions.md` §GPU order.** The
 2026-09-04 card cleared that set: partner, both mixed arms and briefing are RUN
@@ -262,6 +270,18 @@ unlaunched, and waits on the merge list above:
       stays built and unmeasured - two rungs, two criteria, never one. Free with
       this row: **the salience line has no measured benefit anywhere and is a
       removal candidate**, on cabal, its own arm.
+- [ ] **`--turns simultaneous` has NO criterion and cannot pair against
+      `cl-rounds2` as the row above assumes.** Found 2026-09-06 while ranking.
+      `docs/changeling-turns-criterion.md` is `fixed` vs `random-active` ONLY -
+      it names simul nowhere - and it voids any pair run after the source-rules
+      merge. The merge list puts simul AFTER that merge by its own conflict
+      resolution (merge source-rules first, then rebase simul), so the shared
+      `cl-rounds2` control the turns row claims for both halves is available to
+      random-active and not to simul. Not a blocker on anything queued: it means
+      simul owes a criterion of its own written against a POST-merge control that
+      does not exist yet, and the turns row's "a void on `cl-rounds2` takes both"
+      describes a pairing only one half can have. Done when simul has its own
+      criterion naming its own control, or the row stops claiming a shared one.
 - [ ] **The pack side is where a changeling arm has room to move.** The closed
       mixed pair measures a live model 20.92 points WORSE than the hand-written
       pack it replaced, and par on the village (`docs/measurements.md`
