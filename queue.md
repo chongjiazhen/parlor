@@ -300,14 +300,6 @@ Runs that are frozen and want card - and one that is already in the chain:
       outcome. Not measurable off these records: whether the pack is losing to the
       `kindred` pair narrowing its cover or to seven seats being a harder table to
       lie at - that is a deck-B gate #2 arm, and it has no criterion yet.
-- [ ] **The run log's floor is a BOOTSTRAP where every criterion says WILSON.**
-      The log confesses this in its own last line and prints the bootstrap
-      anyway, so a reader who trusts the printed comparison is reading the wrong
-      statistic - on `kin1` both floors clear, so nothing has been mis-read yet.
-      What it costs to close: `score()` records `blind_accuracy` and
-      `blind_votes` but not the hit COUNT, so a Wilson floor needs a new key in
-      the scored dict and every record already written lacks it. The deck half of
-      this defect is fixed and settled (`docs/decisions.md` 2026-09-06).
 - [ ] **The own-transcript arm sits BELOW the withheld arm, and no criterion has
       a verdict for that.** READ 2026-09-03 (`docs/measurements.md`): COHERENT,
       NO RECALL, BELOW SUPPLIED, all three pre-committed and clean. The unheld

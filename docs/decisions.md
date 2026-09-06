@@ -33,6 +33,18 @@ opened the Claude one. The decision is unchanged; only the file holding it is.
   whole point, and nothing writes the marker for a process killed outright. The
   `.cmd` echo stays for the one case python cannot cover: a crash before the driver
   runs at all.
+- **A run log prints a WILSON floor beside its bootstrap, and the scorer records
+  the blind NUMERATOR, 2026-09-06.** The log published a bootstrap over games and
+  then said in its own last line that the floor it had just printed was the wrong
+  statistic - true, unhelpful, and left standing because `score()` wrote
+  `blind_accuracy` and `blind_votes` without the hit count a Wilson interval
+  needs. `blind_hits` is now a scored key; a record written before it
+  reconstructs the count from rate x denominator, which is exact at any N a run
+  reaches, so nothing on disk lost its floor. Cross-check: `kin1` re-rendered
+  through the fixed log prints 35.43%, the figure `eval.kin_verdict` computes
+  independently. **The log still calls no gate**, and the reason is no longer a
+  statistic - it holds no paired random arm, so the own-arm clause has nothing to
+  fire on.
 - **The gate #3 reference is PER DECK, and a deck with no sweep gets no bar,
   2026-09-06.** `eval/gate3_bar.py` held the five-seat 35.84% as a bare constant
   and `eval.run_changeling` printed it against whatever had just been dealt, so

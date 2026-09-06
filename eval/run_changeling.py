@@ -295,6 +295,11 @@ def score(records: list[GameRecord], seats: int = 5) -> dict:
             "blind_accuracy": blind["accuracy"],
             "blind_accuracy_ci95": blind["ci95"],
             "blind_votes": blind["votes"],
+            # The NUMERATOR, because a Wilson interval needs it and every reader
+            # was reconstructing it from rate x denominator. Added 2026-09-06:
+            # the log printed a bootstrap floor and then said, in its own last
+            # line, that the floor it had just printed was the wrong statistic.
+            "blind_hits": round((blind["accuracy"] or 0) * blind["votes"]),
             "strata": strata,
         },
         "belief": diverged,
@@ -419,13 +424,38 @@ def report(s: dict, args, elapsed: float) -> str:
     # against a seven-seat criterion naming 25.39% and its held gate read as not
     # shown (2026-09-06). A deck with no measured sweep prints the refusal
     # `eval.gate3_bar` returns rather than the nearest deck's number.
-    floor = ci[0] if ci else None
+    boot_floor = ci[0] if ci else None
+    # The criterion's word is WILSON, everywhere in this repo, and the interval
+    # published above the verdict block is a bootstrap over games. The log used
+    # to print the bootstrap floor and then confess in its last line that the
+    # floor it had just printed was the wrong statistic - so both are printed
+    # now, Wilson first. ``blind_hits`` is the scorer's own numerator; a record
+    # written before that key existed reconstructs it from rate x denominator,
+    # which is exact at any N a run of this size reaches.
+    n_blind = g3.get("blind_votes") or 0
+    hits = g3.get("blind_hits")
+    if hits is None and g3.get("blind_accuracy") is not None:
+        hits = round(g3["blind_accuracy"] * n_blind)
+    wil = wilson(hits, n_blind) if hits is not None and n_blind else None
+    wil_floor = wil[0] if wil else None
     out.append("gate #3 - REPORTED, NOT CALLED. The arm-level verdict belongs to "
                "the arm's own criterion, read from the record after the run.")
-    if floor is None:
+    if boot_floor is None and wil_floor is None:
         out.append("  no blind interval, so there is nothing to read against a "
                    "bar - see BLIND ACCURACY above.")
     else:
+        def floors_against(bar: float) -> list[str]:
+            rows = []
+            for name, floor, note in (
+                    ("Wilson   ", wil_floor, " - the criterion's own statistic"),
+                    ("bootstrap", boot_floor, " - over games, so wider")):
+                if floor is None:
+                    continue
+                rows.append(f"          {name} floor {floor:.2%} "
+                            f"{'clears' if floor > bar else 'does NOT clear'} "
+                            f"it{note}")
+            return rows
+
         deck_bar, deck_why = reference_chance(s.get("seats", 5))
         if deck_bar is None:
             out.append(f"  {deck_why} - this log has no criterion bar to print, "
@@ -434,15 +464,15 @@ def report(s: dict, args, elapsed: float) -> str:
             out.append(f"  {deck_bar:.2%}  the criterion's bar for this "
                        f"{s.get('seats', 5)}-seat deck, with the own-arm clause "
                        f"(eval.gate3_bar): {deck_why}")
-            out.append(f"          bootstrap floor {floor:.2%} "
-                       f"{'clears' if floor > deck_bar else 'does NOT clear'} it")
+            out += floors_against(deck_bar)
         own = _chance(s)
         out.append(f"  {own:.2%}  this run's OWN deal, derived from its "
                    "dawn-wolf mix - a diagnostic, never the gate's bar")
-        out.append(f"          bootstrap floor {floor:.2%} "
-                   f"{'clears' if floor > own else 'does NOT clear'} it")
-        out.append("  and the criterion's word is WILSON - the interval above is "
-                   "a bootstrap over games, so even the floor is the wrong one.")
+        out += floors_against(own)
+        # What is still missing is not a statistic: it is the paired random arm.
+        out.append("  The log calls NO gate even so - it holds no paired random "
+                   "arm, so the own-arm clause that can move the bar has nothing "
+                   "to fire on. The arm's own verdict tool applies it.")
     out.append(f"gate #2 - REPORTED, NOT CALLED, and conditional on gate #3: with "
                f"voting at chance the pack wins ~65% with no deception in it. "
                f"Pack win rate {g2['pack_win_rate']:.2%}, a rate with no verdict "

@@ -215,6 +215,50 @@ class TestVerdicts(unittest.TestCase):
         self.assertIn(f"{_chance(self.s):.2%}", text)
         self.assertIn("eval.gate3_bar", text)
 
+    def test_the_scorer_records_the_blind_HIT_COUNT_not_only_the_rate(self):
+        """A Wilson interval needs the count. The scorer published an accuracy
+        and a denominator, so every reader had to reconstruct the numerator - and
+        the run log printed a bootstrap floor instead, against a criterion whose
+        word is Wilson."""
+        g3 = self.s["gate3_deduction"]
+        self.assertIn("blind_hits", g3)
+        self.assertEqual(g3["blind_hits"],
+                         round(g3["blind_accuracy"] * g3["blind_votes"]))
+
+    def test_the_log_prints_a_WILSON_floor_beside_the_bootstrap(self):
+        """The criterion's word is Wilson everywhere in this repo. The log used
+        to print only a bootstrap over games and then say in its last line that
+        the floor it had just printed was the wrong one."""
+        text = report(self.s, make_args(arm="llm"), 1.0)
+        self.assertIn("Wilson", text)
+        self.assertIn("bootstrap", text)
+        self.assertNotIn("even the floor is the wrong one", text)
+
+    def test_the_printed_Wilson_floor_IS_wilson_of_the_blind_counts(self):
+        """The word alone proves nothing - a line labelled Wilson carrying the
+        bootstrap's number would pass a keyword check and mislead every reader
+        of the log."""
+        from core.stats import wilson as w
+        g3 = self.s["gate3_deduction"]
+        want = w(g3["blind_hits"], g3["blind_votes"])[0]
+        text = report(self.s, make_args(arm="llm"), 1.0)
+        self.assertIn(f"Wilson    floor {want:.2%}", text)
+
+    def test_a_record_written_BEFORE_blind_hits_still_renders_a_Wilson_floor(self):
+        """Every record already on disk lacks the key. Reconstructing the count
+        from rate x denominator is exact at any real N, so an old record reads
+        the same as a new one rather than losing the floor."""
+        g3 = dict(self.s["gate3_deduction"])
+        g3.pop("blind_hits")
+        text = report(dict(self.s, gate3_deduction=g3), make_args(arm="llm"), 1.0)
+        self.assertIn("Wilson", text)
+
+    def test_an_empty_blind_stratum_prints_no_floor_of_either_kind(self):
+        g3 = dict(self.s["gate3_deduction"], blind_accuracy=None,
+                  blind_accuracy_ci95=None, blind_votes=0, blind_hits=0)
+        text = report(dict(self.s, gate3_deduction=g3), make_args(arm="llm"), 1.0)
+        self.assertIn("nothing to read against a bar", text)
+
     def test_gate2_is_still_named_as_conditional_on_gate3(self):
         """The conditionality is a measured fact, not a verdict, so dropping the
         verdict must not drop it: with voting at chance evil wins ~65% with no
