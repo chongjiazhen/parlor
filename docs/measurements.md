@@ -349,6 +349,115 @@ games, temperature 0.0 and no `--no-thinking`; this arm ran 100, 0.8 and
 checks its full launch binding and rejects this record with exit 3 rather than
 printing a criterion verdict.
 
+## changeling kindred deck - gate #3 HOLDS on seven seats, READ 2026-09-06
+
+The first arm on `SETUP_7_KIN`, deck B, and the third deck the gate has been read
+on. Scored with `py -3 -m eval.kin_verdict`, exit 0; rendered evidence
+`transcripts/changeling-kin1.md`, written by that same command with `--transcript`
+so the artifact cannot disagree with the tool.
+
+**The run.** 200/200 local `qwen36-35b-a3b-iq3` games in 24000 s (6.67 h),
+`--arm llm --seats 7 --seed 14000 --rounds 2 --temperature 0.8 --no-thinking`,
+exactly as `docs/changeling-kindred-criterion.md` promised - the verdict's own
+instrument control checks every one of those and prints a DISAGREES line for any
+that miss. It also checks the deck's own dealing constraint: **200/200 deals seat
+both `kindred` or centre both**, which is `require_seated_kin` working, and a
+split pair would be a different deck. Recipe `eval/runs/changeling-kindred.cmd`,
+records `eval/records/kin1.json(.jsonl)` plus its paired control `kin1-random`.
+Three games seated no pack at dawn and are excluded and reported; **197 scored**.
+Fallback **12/4200 = 0.29%**, worst seat-game 11.11%, recovered 258/4200 = 6.14%,
+under the 25% warn bar. No void fired, and gate #1 audited every turn with no
+leak.
+
+**The own-arm clause FIRED, and this is the run where which figure it reads
+mattered.** The criterion's bar is **25.39%**, the measured blind accuracy of a
+4000-game random sweep, named as the higher of two against a derived 25.18%. The
+paired control on the same seeds read **31.30% measured** and **25.65% derived** -
+the derived figure agrees with the criterion to 0.26 points and would leave the
+bar alone; the measured figure is 5.91 points out and takes it. `eval.kin_verdict`
+reads the clause against the MEASURED figure because that is the statistic the
+bar IS, prints both so the choice is visible, and **the bar in force is 31.30%**.
+Recorded rather than smoothed: the two candidates' own intervals overlap
+([24.22%, 26.57%] on 5376 votes against [25.99%, 37.15%] on 262), so the clause is
+a point-estimate rule firing on sampling noise in a 262-vote control. **It does
+not move the call** - both floors clear both candidates - which is the only reason
+this is a note and not a finding.
+
+**Gate #3 HOLDS.** Blind villager accuracy - votes by villager seats the night
+told NOTHING, `none` stratum on S10's told-based rule - **108/262 = 41.22%**,
+Wilson floor **35.43%** and game-bootstrap floor **34.52%**, both clearing the
+31.30% in force and both clearing 25.39% had the clause not fired. The criterion
+required BOTH floors in advance and both cleared, so the call turns on neither
+choice. 262 blind votes against a predicted ~269.
+
+**What the substituted bar costs, stated plainly.** The criterion priced its power
+against 25.39% and promised the floor clears from a true 31% upward. Against the
+31.30% actually in force, a true 35% would NOT have cleared - so this run answered
+a harder question than the one it was powered for, and it answered it. Read the
+other way: had the model landed anywhere between 31% and ~37%, the run would have
+read "not shown" against a bar its own control invented. That is the clause
+working as written, not a defect, and the criterion pre-committed to no second
+campaign chasing a marginal landing.
+
+**Gate #2 is read and given NO VERDICT**, per the criterion, which declared no bar
+for it: pack win rate **56.35%** [49.36%, 63.08%] over 197 scored games, read
+against **this run's own random arm at 65.99%** [59.12%, 72.24%] and never against
+the 67.31% reference. **The model pack wins LESS than a random pack**, on
+non-overlapping-at-the-point-estimate but overlapping intervals. The criterion has
+no verdict for that direction and none is invented here; it is the observation the
+next deck-B arm would be designed around.
+
+**The kindred split, an observation with no bar.** Both seated 178 games / 230
+blind votes / **43.04%** [36.81%, 49.51%]; both in the centre 19 games / 32 votes /
+**28.12%** [15.56%, 45.37%]. The absent side landed at 19 games against a priced
+~25, and a 32-vote interval spanning 30 points is what the criterion called "not
+readable" in advance. Different deals, randomised within the run, not a paired
+pair.
+
+**The `kindred` seats' own read, and the like-for-like comparison does NOT clear
+zero.** Pre-registered as an observation with no bar and it stays one. Differences
+carry a game bootstrap, because two overlapping Wilson bands answer "could each
+rate equal some third value", which is not the question.
+
+| | rate | votes |
+|---|---|---|
+| kindred seat | 43.36% [38.19%, 48.68%] | 339 |
+| every other villager | 41.52% [37.74%, 45.41%] | 631 |
+| ...of those, `identity` only | 40.64% [34.35%, 47.25%] | 219 |
+| **difference vs the whole table** | **+1.84% [-2.30%, 5.88%]** - SPANS zero | |
+| **difference vs `identity` only** | **+2.72% [-3.11%, 8.50%]** - SPANS zero | |
+
+**Both differences span zero, and the first one is the interesting failure.** On
+the waker deck the whole-table comparison cleared zero and only the like-for-like
+one failed; here even the tautological-leaning comparison does not clear. **So
+this run carries no evidence that holding one certain village identity helps at
+all** - not beyond knowing a card, and not beyond knowing nothing. Splitting the
+`kindred` on whether the night MOVED its card: 41.94% [30.48%, 54.33%] over 62
+votes moved against 43.68% [37.97%, 49.57%] over 277 untouched - the stale
+certainty the criterion refused to pre-commit a direction for reads as nothing at
+62 votes.
+
+**A `kindred` DOES act on the told fact, which is the one place the card shows.**
+How often a `kindred` votes the fellow it was shown: **22/356 = 6.18%** [4.12%,
+9.18%] against the random control's **41/356 = 11.52%** [8.60%, 15.25%] on the
+same deals and the same denominator. The criterion's own rule for reading it -
+below the reference is a seat acting on the told fact, at it is a seat acting on
+the name - puts this arm below. So the fact reaches the seat and changes its vote;
+what the table cannot show is that it changes the OUTCOME. Not a gate, no bar.
+Narrower than `eval.changeling_audit`'s pooled `shown-village` class (60/562 =
+10.68% against 88/562 = 15.66% chance), which mixes `spotter` looks and `swapper`
+takes in with the `kindred` meet.
+
+The `false` stratum reads 41.05% (95 votes) against `none` at 41.22% (262), and
+diverged 37.76% (331) against intact 43.07% (736). None of them a gate, none
+promotable to one.
+
+**A dated snapshot of one model on one deck, never a claim about models.** Nothing
+here transfers from `SETUP_5` or the waker deck: wolf density moves 2/5 to 2/7, so
+the bar was re-measured rather than inherited, and the run log's own verdict block
+printed the five-seat bar until `eval/gate3_bar.py` was made per-deck the same day
+(`docs/decisions.md` 2026-09-06).
+
 ## changeling waker deck - gate #3 HOLDS on six seats, READ 2026-09-02
 
 The first arm on `SETUP_6_WAKER`, and the first changeling evidence after S14
