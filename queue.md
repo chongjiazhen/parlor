@@ -292,10 +292,11 @@ Runs that are frozen and want card - and one that is already in the chain:
       `docs/changeling-kin-gate2-criterion.md`; recipe
       `eval/runs/changeling-kin-gate2.cmd`, ONE new `--arm llm-village` arm on
       seeds 14000, ~5.5 h, pairing against `kin1` which is already on disk.
-      Entry condition: no changeling arm in flight. **It owes a verdict module
-      before it lands** - `eval.gate2_pair_verdict` is pinned to the `SETUP_5`
-      records and must not be pointed at these. Expected effect near -17.9
-      points against a ~9.5-point half-width, which is why it is worth the card.
+      Entry condition: no changeling arm in flight. Verdict module
+      `eval.kin_gate2_verdict` is BUILT and pinned against synthetic records
+      2026-09-06, before the arm exists, so the arithmetic cannot be edited to
+      agree with a result. Expected effect near -17.9 points against a
+      ~9.5-point half-width, which is why it is worth the card.
 - [ ] **Deck B's own question came back NULL, and that is the finding.** READ
       2026-09-06 (`docs/measurements.md`): a `kindred` demonstrably acts on the
       told fact - 6.18% fellow-votes against random's 11.52% on the same deals -

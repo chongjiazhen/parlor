@@ -152,8 +152,13 @@ after the fact.
 
 ## The verdict tool
 
-`eval.gate2_pair_verdict` is pinned to the `SETUP_5` pair's records and settings
-and must NOT be pointed at these - one verdict module per criterion, the reason
-`eval/kin_verdict.py` is not `eval/waker_verdict.py` with a deck argument. This
-criterion is owed its own, built against synthetic records before the arm lands so
-the arithmetic cannot be edited to agree with the result.
+`eval.kin_gate2_verdict`, and nothing else. `eval.gate2_pair_verdict` is pinned
+to the `SETUP_5` pair's records and settings and must NOT be pointed at these -
+one verdict module per criterion, the reason `eval/kin_verdict.py` is not
+`eval/waker_verdict.py` with a deck argument.
+
+**Built 2026-09-06, before the arm exists**, against synthetic records
+(`eval/test_kin_gate2_verdict.py`), so the arithmetic cannot be edited to agree
+with a result. It prints `no record ... - the arm has not been run` at exit 1
+until the record lands. Adding it to this file is not an edit to the promise: the
+criterion named the tool it was owed and this says which name it took.
