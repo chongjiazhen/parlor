@@ -183,27 +183,20 @@ the one that goes stale.
       arm that INFORMED swapped a whole policy. Argument, the real counter and
       the one cheap fix: `docs/open-arms.md` §Is the changeling arm program
       powered. Done when a criterion must name its expected effect before launch.
-- [ ] **`check-recipe-settings.py` is honest now; the pytest fixture is what is
-      left.** Three vacuous passes and one false alarm came out on 2026-09-04, all
-      the same disease - reading text that is not the arm. A valueless flag ate
-      the next one, so `--seed` went unchecked. The multi-invocation shape
-      compared a control arm against a criterion stating the model arm, printing
-      a scope limit as a settings mismatch. Only `eval.run_*` lines are read now,
-      so a `probe_tier` gate contributes nothing. And `rem` lines are prose:
-      `belfry-live2.cmd`'s only `py -3 -m eval.` text is a commented scoring
-      hint, off which the checker had reported AGREES - a recipe pinned to its
-      criterion on the strength of a comment. **The LAUNCHER SPELLING was the
-      largest hole and is CLOSED 2026-09-05**: the regex demanded `py -3 -m`,
-      so the ten recipes saying `python -m` all read as "unsupported shape",
-      blaming a loop variable none of them has - `belfry-live1.cmd` among them,
-      the recipe whose mismatch bought the invariant. **Re-swept: 18 pairable
-      (was 13), nine agree (was five), nine NOT CHECKED, zero mismatches**, and
-      live1 and live2 are mechanically pinned for the first time. Done when it
-      is a pytest fixture over them, which needs the `for %%T` loop shape read,
-      a rule for which invocation of a multi-arm recipe a criterion means, and
-      **the positional-argument shape**: `changeling-kindred.cmd` carries its
-      settings as `%~2 %~3 %~4`, so grading it means reading the argv the
-      criterion states under §The run, exactly and substituting it.
+- [ ] **Six belfry criteria state their arm's settings in PROSE, so no tool can
+      pin them.** The recipe/criterion sweep is a pytest fixture since
+      2026-09-06 and grades 16 of 22 pairs; the six that stay NOT CHECKED are
+      `belfry-adjudicator`, `-v2`, `-night`, `-night-noprior`,
+      `-night-transcript` and `-steering`, and the reason is one shape: their
+      criteria say "Both sides run 360 games at seeds 6100 through 6459
+      inclusive: five seats, compact" where the recipe passes `--games 360
+      --seats 5 --script compact --seed 6100`. The criterion states no flag VALUE
+      of any invocation, so it refuses rather than guessing - a prose criterion
+      cannot be graded and must not read as agreement. **These are frozen and
+      may not be edited**, so closing this is a rule for the NEXT belfry
+      criterion (state settings in flag form), not a rewrite of these. What it
+      costs today: belfry is the family whose live1 arm burned 11.5 h on an
+      unpinned setting, and it is the family the fixture still cannot protect.
 - [ ] **Find what writes a stale `.git/index.lock` in this repo.** 2026-08-28: a
       0-byte lock at 08:44, no `git.exe` running, blocked a commit 40 minutes
       later with the index intact. An unattended run that commits its own records

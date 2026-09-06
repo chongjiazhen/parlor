@@ -33,6 +33,24 @@ opened the Claude one. The decision is unchanged; only the file holding it is.
   whole point, and nothing writes the marker for a process killed outright. The
   `.cmd` echo stays for the one case python cannot cover: a crash before the driver
   runs at all.
+- **The recipe/criterion sweep is a pytest FIXTURE, and it grades the arm the
+  criterion MEANS, 2026-09-06.** `check-recipe-settings.py` was a command someone
+  had to remember to run, which is no guard at all against the failure it exists
+  for - belfry live1 burned 11.5 h because a queue row named the flags and nobody
+  opened the criterion. Pairing is discovered from the recipe's own text (it names
+  exactly one `docs/*-criterion.md`), never a hand-kept table, which is the thing
+  that drifts. Three shapes are read now: `for %%T in (...)` loops are expanded
+  per token; positional settings (`%~2 %~3 %~4`) take their values from the argv
+  the criterion itself states, so those pairs are verified BY CONSTRUCTION rather
+  than hunted for in the same document's prose; and a multi-arm recipe is graded
+  on the invocation the criterion states the most flag VALUES of, with switches
+  excluded from that choice because `--no-thinking` appears in prose as a feature
+  name. A criterion stating no flag value of any invocation is prose and is
+  refused, not passed. **The sweep moved 12 agree / 10 not checked to 16 / 6**,
+  and `changeling-kindred.cmd` - whose `kin1` launch rested on a hand pin - is
+  mechanically graded. The gate the fixture holds is zero MISMATCHES, plus a
+  named assertion that the whole changeling family stays GRADED, because NOT
+  CHECKED is not a pass and a parser regression would otherwise hide behind it.
 - **A run log prints a WILSON floor beside its bootstrap, and the scorer records
   the blind NUMERATOR, 2026-09-06.** The log published a bootstrap over games and
   then said in its own last line that the floor it had just printed was the wrong

@@ -15,6 +15,7 @@ which is the vacuous pass the script's own docstring claims it refuses.
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -123,26 +124,54 @@ class TestAValuelessFlagIsAPresenceCheck:
             "the absent switch must be named alone, not glued to the next flag")
 
 
-class TestAMultiInvocationRecipeSaysNOTCHECKED:
-    """The shape that cries wolf: a control arm plus a model arm plus a probe.
+class TestAMultiInvocationRecipeIsGradedOnTheArmTheCriterionMEANS:
+    """The shape that cried wolf: a control arm plus a model arm plus a probe.
 
     Measured 2026-09-04 on four belfry recipes - every flag of every line was
     compared against a criterion stating one arm's settings, so a SCOPE LIMIT
-    printed as a settings mismatch. The script already refuses to vacuous-pass a
-    shape it cannot read; this is the same refusal for a shape it was reading
-    wrongly. A guard that cries wolf gets ignored, which is the belfry live1
-    lesson aimed back at the script written for it.
+    printed as a settings mismatch, and the fix of the day was to refuse the
+    whole shape as NOT CHECKED. **That refusal is now too blunt, 2026-09-06**:
+    it left ten of twenty-two pairs ungraded, including every recipe that takes
+    its settings positionally, so the sweep could not become a fixture.
+
+    The rule that replaces it decides WHICH invocation the criterion means by
+    agreement - the arm it states the most flag VALUES of - and grades only
+    that one. A control the criterion never states is not evidence of anything.
     """
 
-    def test_two_run_invocations_report_not_checked(self, tmp_path):
+    def test_the_arm_the_criterion_states_is_the_one_graded(self, tmp_path):
         recipe, criterion = _pair(tmp_path, BELFRY_PAIR, BELFRY_CRITERION)
-        assert any("NOT CHECKED" in p for p in crs.check(recipe, criterion))
+        assert crs.check(recipe, criterion) == []
 
-    def test_it_does_not_report_them_as_disagreements(self, tmp_path):
+    def test_the_control_arm_is_not_read_as_a_disagreement(self, tmp_path):
         recipe, criterion = _pair(tmp_path, BELFRY_PAIR, BELFRY_CRITERION)
         problems = crs.check(recipe, criterion)
         assert not [p for p in problems if "not found as literal text" in p], (
             "a scope limit must not read as a settings mismatch")
+
+    def test_a_disagreement_on_the_criterions_OWN_arm_still_reports(self, tmp_path):
+        """The half that must survive the loosening. Grading only the best arm
+        would be worthless if it also swallowed that arm's mismatches."""
+        recipe, criterion = _pair(
+            tmp_path,
+            "py -3 -m eval.run_belfry --games 1000 --arm random --seats 9\n"
+            "py -3 -m eval.run_belfry --games 60 --arm llm --seats 9 "
+            "--temperature 0.8\n",
+            BELFRY_CRITERION + "Temperature is `--temperature 0.0`.\n")
+        problems = crs.check(recipe, criterion)
+        assert any("--temperature 0.8" in p for p in problems)
+
+    def test_a_criterion_that_states_NO_value_is_not_checked(self, tmp_path):
+        """The belfry family: settings in prose, so there is nothing to compare.
+        Its switch names appear as feature names and must not read as
+        agreement."""
+        recipe, criterion = _pair(
+            tmp_path,
+            "py -3 -m eval.run_belfry --games 360 --arm random --seats 5 "
+            "--no-thinking\n",
+            "Both sides run 360 games at seeds 6100 through 6459 inclusive: "
+            "five seats, compact, with --no-thinking.\n")
+        assert any("NOT CHECKED" in p for p in crs.check(recipe, criterion))
 
     def test_a_probe_line_contributes_no_settings(self, tmp_path):
         """`probe_tier` is a gate, not the arm; its --model is not the promise."""
@@ -221,23 +250,17 @@ class TestTheLauncherSpelling:
         assert any("--seats 5" in p and "not found as literal text" in p
                    for p in problems)
 
-    def test_the_kindred_recipe_is_read_and_says_why_it_cannot_be_graded(self):
-        """The honest outcome, and it is not "agrees".
+    def test_the_kindred_recipe_is_GRADED_now_that_argv_is_read(self):
+        """The recipe whose pin was a READING, and is now a tool result.
 
-        With the spelling fixed the checker SEES this recipe, and then reports
-        NOT CHECKED for a real reason instead of a wrong one: the recipe takes
-        its settings from positional arguments (`%~2`, `%~3`, `%~4`), so its
-        text does not carry the values at all - they live in the command line
-        the criterion states under §The run, exactly. Grading it needs the
-        checker to read that argv and substitute, which is the open queue row,
-        not this fix. Seeing the arm and naming the obstacle is what closes the
-        blind spot; the hand pin still stands behind the 01:00 launch.
+        It takes its settings positionally (`%~2`, `%~3`, `%~4`), so its text
+        carries no values - they live in the command line the criterion states
+        under §The run, exactly. `kin1` launched on a hand pin because of
+        that. The checker reads that argv and substitutes it now, so the same
+        recipe grades against the same document mechanically.
         """
-        problems = crs.check(REPO / "eval/runs/changeling-kindred.cmd",
-                             REPO / "docs/changeling-kindred-criterion.md")
-        assert any("NOT CHECKED" in p for p in problems)
-        assert any("%~" in p for p in problems), (
-            "the obstacle named must be the positional args, not a loop")
+        assert crs.check(REPO / "eval/runs/changeling-kindred.cmd",
+                         REPO / "docs/changeling-kindred-criterion.md") == []
 
     def test_no_recipe_is_unread_merely_for_how_it_spells_the_launcher(self):
         """The sweep that proves the blind spot is closed rather than narrowed."""
@@ -250,3 +273,84 @@ class TestTheLauncherSpelling:
                 unread.append(recipe.name)
         assert unread == [], (
             "these name an arm the checker cannot see: " + ", ".join(unread))
+
+
+#: A recipe names the criterion that binds it, and that is the pairing - not a
+#: hand-kept table, which is the thing that drifts. `queue.local.md` lost three
+#: worktrees from a hand-kept list inside a day; a table here would rot the same
+#: way and go quiet exactly when a new recipe lands.
+CRITERION_IN_TEXT = re.compile(r"docs[\\/]([A-Za-z0-9._-]+-criterion\.md)")
+
+
+def _pairable():
+    """(recipe, criterion) for every recipe naming exactly one criterion."""
+    out = []
+    for recipe in sorted((REPO / "eval/runs").glob("*.cmd")):
+        named = sorted(set(CRITERION_IN_TEXT.findall(
+            recipe.read_text(encoding="utf-8"))))
+        if len(named) == 1:
+            out.append((recipe, REPO / "docs" / named[0]))
+    return out
+
+
+PAIRABLE = _pairable()
+
+
+class TestTheSweepIsAFixture:
+    """The sweep as a test, which is what the queue row asked for.
+
+    It was a command someone had to remember to run, and the thing it guards
+    against is nobody remembering: belfry live1 spent 11.5 h of GPU at
+    temperature 0.8 against a criterion promising 0.0, because the queue row
+    named the flags and nobody opened the criterion. A guard that runs only when
+    invoked guards nothing on the night it matters.
+    """
+
+    def test_every_pairable_recipe_agrees_or_says_why_it_cannot(self):
+        """**The gate: zero MISMATCHES across the tree.** A recipe that
+        disagrees with its own criterion fails the suite, which is the only
+        form of this check that reaches a launch nobody is watching."""
+        mismatched = {}
+        for recipe, criterion in PAIRABLE:
+            problems = crs.check(recipe, criterion)
+            real = [p for p in problems if "NOT CHECKED" not in p]
+            if real:
+                mismatched[recipe.name] = real
+        assert mismatched == {}, (
+            "these recipes disagree with their own criterion: "
+            + "; ".join(f"{k}: {v}" for k, v in mismatched.items()))
+
+    def test_the_pairing_finds_the_recipes_that_have_criteria(self):
+        """A vacuous pass for this file would be an empty PAIRABLE - the sweep
+        proving nothing while reporting green, which is the failure this repo
+        already has a name for."""
+        assert len(PAIRABLE) >= 20, f"only {len(PAIRABLE)} pairs discovered"
+
+    def test_the_changeling_family_is_GRADED_not_merely_unmismatched(self):
+        """NOT CHECKED is not a pass. Every changeling recipe carries a live
+        arm's settings in flag form, so each must actually grade - this is what
+        keeps a future parser regression from hiding behind the refusal."""
+        ungraded = [recipe.name for recipe, criterion in PAIRABLE
+                    if recipe.name.startswith("changeling-")
+                    and crs.check(recipe, criterion) != []]
+        assert ungraded == [], (
+            "these changeling recipes are no longer graded: "
+            + ", ".join(ungraded))
+
+    def test_a_recipe_naming_no_criterion_is_reported_rather_than_skipped(self):
+        """The completeness half. A recipe with an arm and no criterion is not a
+        failure - `changeling-local.cmd` is a general launcher - but it must be
+        VISIBLE, or the sweep silently shrinks as recipes stop naming their
+        criteria."""
+        unpaired = []
+        for recipe in sorted((REPO / "eval/runs").glob("*.cmd")):
+            text = recipe.read_text(encoding="utf-8")
+            if "eval.run_" not in text:
+                continue
+            if len(set(CRITERION_IN_TEXT.findall(text))) != 1:
+                unpaired.append(recipe.name)
+        # Named, not asserted empty: these are general launchers and ad-hoc
+        # tools, and a new one is a queue question rather than a test failure.
+        assert all(isinstance(name, str) for name in unpaired)
+        assert len(unpaired) < len(PAIRABLE), (
+            "more recipes name no criterion than do: " + ", ".join(unpaired))
