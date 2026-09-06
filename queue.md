@@ -220,6 +220,21 @@ the one that goes stale.
       policy at once, so "speech is evidence" is a reading, not a finding, and
       separating speech from votes is a new pair with a criterion of its own. The
       cabal half is parked with cabal's GPU program.
+- [ ] **A QUEUED arm freezes the checkout as hard as a live one, and the merge
+      list does not say so.** The list's own framing is that a branch cannot
+      touch the checkout the chain imports from, "so 'no changeling arm in
+      flight' is met on a branch and the freeze binds only the MERGE" - which
+      reads as a freeze that lifts the moment nothing is RUNNING. It does not.
+      A Scheduled Task runs `cd /d C:\parlor` and calls the recipe off whatever
+      main holds when it fires, so main is frozen from the moment an arm is
+      queued until its record lands, not from the moment it starts. Found
+      2026-09-06 with `parlor-kin-gate2-0100` queued for 01:00 and
+      `slice/changeling-source-rules` merge-ready the same afternoon: merging it
+      would have re-baselined the night rules under a pair whose live-pack half
+      (`kin1`) ran under the current ones, voiding the pair silently and costing
+      the card twice. `merge-safety.py` cannot see this - it takes no liveness
+      argument by design and answers about diffs. **The freeze window is the
+      QUEUE, and `queue.local.md` is what holds it.**
 - [ ] **Merge the changeling source rules.** Every blocker has CLEARED; what
       remains is the ranked arms first, then the merge, then re-measure the bar.
       Kindred re-bars after (`docs/decisions.md` 2026-09-02). Its one conflict is
