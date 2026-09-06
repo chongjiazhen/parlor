@@ -20,6 +20,29 @@ a criterion is not editable after launch: "the measured per-vote chance from
 `--arm random`, n=4000", plus the clause below. A run's own deal is a diagnostic
 beside it and never the thing the gate is cut on.
 
+**And there is one per DECK, which is the second defect this module was cut out
+of.** The value below was the five-seat sweep and nothing keyed it to a deck, so
+`eval.run_changeling` printed it against whatever it had just run. Cost, 2026-09-06:
+`kin1` played 200 games on the seven-seat `SETUP_7_KIN`, whose frozen criterion
+names 25.39%, and its log printed "35.84% the criterion's bar ... does NOT clear
+it" - a gate that HOLDS, read as not shown, against a deck it was never measured
+on. Wolf density is what moves it (2/5, 2/6, 2/7), so no deck's bar is derivable
+from another's and every one of them is a MEASUREMENT with a record behind it.
+
+Each deck's criterion picks its own bar from two honest estimators and each says
+it takes THE HIGHER, so the estimator that wins differs by deck and the table
+records which: five seats is the measured per-vote accuracy, the waker deck is the
+derived per-vote chance (30.14% over a measured 28.82%), the kindred deck is the
+measured blind accuracy (25.39% over a derived 25.18%). A number here is the
+criterion's, not this module's judgment, and moves only when that deck's sweep is
+re-run against a criterion that is not yet frozen.
+
+**A deck with no measured sweep gets NO bar** - `reference_chance` returns
+``None``, and `own_bar` falls back to the run's own random arm or to nothing.
+Returning the nearest deck's number is exactly the defect, and `seats` is a
+REQUIRED argument for the same reason: a default is that defect waiting for the
+next deck.
+
 **`eval.s5_verdict.blind_chance` is NOT a candidate and must not be promoted** -
 restricting the arithmetic to the blind stratum's own dawn-wolf mix is choosing
 the statistic with the numbers in view, and `s5_verdict` already refuses it in
@@ -36,7 +59,29 @@ from __future__ import annotations
 
 #: Per-vote villager chance under `plurality-min2`, `--arm random` n=4000
 #: (`games/changeling/RULES.md` §The chance baseline, re-measured 2026-09-02).
+#: Kept as a module constant because three tools import it by name; it is the
+#: five-seat entry of `BARS` and `test_gate3_bar` pins the two together.
 REFERENCE_CHANCE = 0.3584
+
+#: The bar each registered deck's frozen criterion names, keyed by seats, with
+#: the record it was measured on. The reason each entry reads the way it does is
+#: in the docstring above - the estimator that wins is the criterion's call, not
+#: this module's.
+BARS: dict[int, tuple[float, str]] = {
+    5: (REFERENCE_CHANCE,
+        "measured per-vote accuracy, --arm random n=4000 under plurality-min2 "
+        "(RULES.md, The chance baseline, re-measured 2026-09-02); the record "
+        "is the sweep behind that table, not a records/*.json in this tree - "
+        "the deck's later paired controls are eval/records/skin-*.json"),
+    6: (0.3014,
+        "derived per-vote chance from the arm's own dawn-wolf mix, the HIGHER of "
+        "two against a measured blind 28.82% - eval/records/waker-chance.json, "
+        "n=4000, docs/changeling-waker-criterion.md, The bar"),
+    7: (0.2539,
+        "measured blind accuracy over 5376 blind votes, the HIGHER of two "
+        "against a derived 25.18% - eval/records/kin-chance.json, n=4000, "
+        "docs/changeling-kindred-criterion.md, The bar"),
+}
 
 #: The own-arm clause, in the gate #3 criterion's own words: "the run must also
 #: report its own random arm; if that arm disagrees with the reference by more
@@ -52,18 +97,42 @@ OWN_ARM_TOLERANCE = 0.01
 _BOUNDARY_SLACK = 1e-9
 
 
-def own_bar(control_rate: float | None) -> tuple[float, str]:
+def reference_chance(seats: int) -> tuple[float | None, str]:
+    """This deck's measured bar, or a refusal saying there is none.
+
+    The refusal is the point. A deck this table does not hold has never had an
+    `--arm random` sweep, so nothing here is its chance baseline, and the
+    nearest entry is a plausible number wrong by up to ten points.
+    """
+    if seats not in BARS:
+        return None, (f"no measured reference for a {seats}-seat deck - no "
+                      "--arm random sweep has been run on it")
+    bar, why = BARS[seats]
+    return bar, why
+
+
+def own_bar(control_rate: float | None, *, seats: int) -> tuple[float | None, str]:
     """The criterion's own-arm clause, applied as written, with its reason.
 
     Returns the bar and the sentence saying why it is the bar - the sentence is
     not decoration. A tool that printed only the number would leave a reader
     unable to tell a reference bar from a substituted one, which is the same
     ambiguity between two chance figures that this module exists to end.
+
+    ``seats`` is keyword-only and has no default: the caller states which deck it
+    ran, or it does not get a bar.
     """
+    reference, _ = reference_chance(seats)
+    if reference is None:
+        if control_rate is None:
+            return None, (f"no reference bar for a {seats}-seat deck and no "
+                          "control read - there is no bar")
+        return control_rate, (f"no reference bar for a {seats}-seat deck - the "
+                              f"run's own arm {control_rate:.2%} is the only bar")
     if control_rate is None:
-        return REFERENCE_CHANCE, "no control read - reference bar stands"
-    if abs(control_rate - REFERENCE_CHANCE) > OWN_ARM_TOLERANCE + _BOUNDARY_SLACK:
+        return reference, "no control read - reference bar stands"
+    if abs(control_rate - reference) > OWN_ARM_TOLERANCE + _BOUNDARY_SLACK:
         return control_rate, (f"own arm {control_rate:.2%} is more than a point "
-                              f"from {REFERENCE_CHANCE:.2%} - the own arm is the bar")
-    return REFERENCE_CHANCE, (f"own arm {control_rate:.2%} agrees with "
-                              f"{REFERENCE_CHANCE:.2%} - the reference is the bar")
+                              f"from {reference:.2%} - the own arm is the bar")
+    return reference, (f"own arm {control_rate:.2%} agrees with "
+                       f"{reference:.2%} - the reference is the bar")

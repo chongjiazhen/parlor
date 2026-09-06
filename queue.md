@@ -301,16 +301,14 @@ Runs that are frozen and want card - and one that is already in the chain:
       verdict for. Owed: the clause-by-clause writeup, the kindred split, the
       `false`-vs-`none` read and the `changeling_audit` kindred-vote rate - none
       of them run.
-- [ ] **`eval.gate3_bar` hardcodes SETUP_5's chance and the runner prints it
-      against ANY deck.** `REFERENCE_CHANCE = 0.3584` is the five-seat sweep;
-      `kin1`'s log therefore printed "35.84% the criterion's bar ... does NOT
-      clear it" for a deck whose frozen criterion names 25.39%, and applied the
-      own-arm clause against the wrong reference too. The same log then says the
-      floor it printed is a bootstrap while "the criterion's word is WILSON", so
-      the shown line is the wrong statistic against the wrong number - a run that
-      HOLDS reads as not shown. Measured only on `kin1`; the waker deck's read
-      predates the module. The fix is a per-deck bar, not a per-run argument, and
-      it must not edit a frozen criterion's figure.
+- [ ] **The run log's floor is a BOOTSTRAP where every criterion says WILSON.**
+      The log confesses this in its own last line and prints the bootstrap
+      anyway, so a reader who trusts the printed comparison is reading the wrong
+      statistic - on `kin1` both floors clear, so nothing has been mis-read yet.
+      What it costs to close: `score()` records `blind_accuracy` and
+      `blind_votes` but not the hit COUNT, so a Wilson floor needs a new key in
+      the scored dict and every record already written lacks it. The deck half of
+      this defect is fixed and settled (`docs/decisions.md` 2026-09-06).
 - [ ] **The own-transcript arm sits BELOW the withheld arm, and no criterion has
       a verdict for that.** READ 2026-09-03 (`docs/measurements.md`): COHERENT,
       NO RECALL, BELOW SUPPLIED, all three pre-committed and clean. The unheld

@@ -70,11 +70,11 @@ class TestPairedBootstrap(unittest.TestCase):
 
 class TestOwnBar(unittest.TestCase):
     def test_a_control_within_a_point_leaves_the_reference_as_the_bar(self):
-        bar, note = own_bar(REFERENCE_CHANCE + 0.005)
+        bar, note = own_bar(REFERENCE_CHANCE + 0.005, seats=5)
         self.assertEqual(bar, REFERENCE_CHANCE)
 
     def test_a_control_more_than_a_point_off_becomes_the_bar(self):
-        bar, note = own_bar(REFERENCE_CHANCE + 0.02)
+        bar, note = own_bar(REFERENCE_CHANCE + 0.02, seats=5)
         self.assertAlmostEqual(bar, REFERENCE_CHANCE + 0.02)
 
 

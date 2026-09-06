@@ -769,9 +769,13 @@ construction, `vote_rule` recorded on every game:
 | dawn wolves: 0 / 1 / 2 seats | 107 / 1908 / 1985 | 112 / 1908 / 1980 |
 | village wins by dawn-wolf count | 0.0% / 28.2% / 50.6% | 6.3% / 23.85% / 46.57% |
 
-The per-vote **35.84%** is the figure the arm-level gate #3 is called against, and
-`eval/gate3_bar.py` is the one place code holds it, with the criterion's own-arm
-clause beside it. A run log prints its own deal's derived chance next to it as a
+The per-vote **35.84%** is the figure the arm-level gate #3 is called against ON
+THIS DECK, and `eval/gate3_bar.py` is the one place code holds it, with the
+criterion's own-arm clause beside it. It holds one bar per deck and refuses for a
+deck with no sweep - wolf density moves the bar (35.84% at 2/5, 30.14% at the
+waker deck's 2/6, 25.39% at the kindred deck's 2/7), so no deck's figure is
+derivable from another's and returning the nearest one is a plausible number
+wrong by up to ten points. A run log prints its own deal's derived chance next to it as a
 diagnostic and calls no gate: the two disagreed by 0.63 points on the skin pair's
 seed-identical deals, which was enough to flip an arm-level verdict.
 

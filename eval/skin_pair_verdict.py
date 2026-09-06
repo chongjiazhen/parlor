@@ -29,6 +29,7 @@ from eval.gate3_bar import OWN_ARM_TOLERANCE, REFERENCE_CHANCE, own_bar
 from eval.s5_verdict import (
     BLIND_FLOOR_VOTES,
     accuracy,
+    seats_in,
     stratum,
     villager_votes,
     votes,
@@ -172,7 +173,11 @@ def report(records: Path) -> int:
     for t in ARMS:
         arm, c = live[t], ctrl[t]
         hits, n = arm.blind
-        bar, note = own_bar(c.blind_rate)
+        # The DECK is read off the control's own records, never assumed. This
+        # pair is a five-seat criterion, so the table below is SETUP_5's - but
+        # a record pointed at the wrong file now changes the bar instead of
+        # being scored against a deck it was not played on.
+        bar, note = own_bar(c.blind_rate, seats=seats_in(c.games[0]))
         wil = wilson(hits, n)
         boot = bootstrap_ci(arm.scored, lambda s: accuracy(s, BLIND))
         holds = wil is not None and wil[0] > bar

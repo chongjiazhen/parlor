@@ -33,6 +33,19 @@ opened the Claude one. The decision is unchanged; only the file holding it is.
   whole point, and nothing writes the marker for a process killed outright. The
   `.cmd` echo stays for the one case python cannot cover: a crash before the driver
   runs at all.
+- **The gate #3 reference is PER DECK, and a deck with no sweep gets no bar,
+  2026-09-06.** `eval/gate3_bar.py` held the five-seat 35.84% as a bare constant
+  and `eval.run_changeling` printed it against whatever had just been dealt, so
+  `kin1`'s 200 games on the seven-seat `SETUP_7_KIN` were read against a bar
+  measured on a deck with 40% more wolf density: its log printed "does NOT clear
+  it" for a gate that clears the criterion's real 25.39% by nine points. The
+  table is now keyed by seats, carries the record each figure was frozen against,
+  and `seats` is a required keyword argument at every call - a default is the
+  same defect waiting for deck four. A deck the table does not hold returns
+  ``None`` and the caller falls back to the run's own random arm or to no bar at
+  all. The five-seat reads do not move: `rounds_pair_verdict` prints
+  byte-identically, and the three tools that import `REFERENCE_CHANCE` still get
+  the five-seat entry.
 - **The arm-level gate #3 is called against the MEASURED reference, and a run log
   calls nothing, 2026-09-03.** Two estimators of one quantity, both honest:
   `eval.run_changeling._chance` derives a per-vote chance from the run's own

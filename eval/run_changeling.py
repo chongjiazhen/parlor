@@ -42,7 +42,7 @@ from core.backends import (Backend, ENDPOINTS, REGISTERS, REGISTER_SETS,
 from core.runlog import (RunState, claim_record, record_paths,
                          run_with_marker)
 from core.stats import bootstrap_ci, wilson
-from eval.gate3_bar import REFERENCE_CHANCE
+from eval.gate3_bar import reference_chance
 from games.changeling.player import (GameRecord, LLMPolicy, RandomPolicy,
                                      VoteRecord, play_game)
 from games.changeling.phrasing import PHRASINGS
@@ -413,6 +413,12 @@ def report(s: dict, args, elapsed: float) -> str:
     # criterion's disagreed on the same records. Both bars are printed against
     # the floor and neither is selected, which is the discipline
     # `eval.s5_verdict` already applies.
+    #
+    # The bar is looked up BY DECK, off this run's own seat count. It used to be
+    # the five-seat constant whatever had been dealt, so `kin1` printed 35.84%
+    # against a seven-seat criterion naming 25.39% and its held gate read as not
+    # shown (2026-09-06). A deck with no measured sweep prints the refusal
+    # `eval.gate3_bar` returns rather than the nearest deck's number.
     floor = ci[0] if ci else None
     out.append("gate #3 - REPORTED, NOT CALLED. The arm-level verdict belongs to "
                "the arm's own criterion, read from the record after the run.")
@@ -420,15 +426,21 @@ def report(s: dict, args, elapsed: float) -> str:
         out.append("  no blind interval, so there is nothing to read against a "
                    "bar - see BLIND ACCURACY above.")
     else:
-        for bar, label in ((REFERENCE_CHANCE,
-                            "the criterion's bar - measured --arm random n=4000, "
-                            "with the own-arm clause (eval.gate3_bar)"),
-                           (_chance(s),
-                            "this run's OWN deal, derived from its dawn-wolf mix "
-                            "- a diagnostic, never the gate's bar")):
-            out.append(f"  {bar:.2%}  {label}")
+        deck_bar, deck_why = reference_chance(s.get("seats", 5))
+        if deck_bar is None:
+            out.append(f"  {deck_why} - this log has no criterion bar to print, "
+                       "and the arm's own criterion is the only place one exists.")
+        else:
+            out.append(f"  {deck_bar:.2%}  the criterion's bar for this "
+                       f"{s.get('seats', 5)}-seat deck, with the own-arm clause "
+                       f"(eval.gate3_bar): {deck_why}")
             out.append(f"          bootstrap floor {floor:.2%} "
-                       f"{'clears' if floor > bar else 'does NOT clear'} it")
+                       f"{'clears' if floor > deck_bar else 'does NOT clear'} it")
+        own = _chance(s)
+        out.append(f"  {own:.2%}  this run's OWN deal, derived from its "
+                   "dawn-wolf mix - a diagnostic, never the gate's bar")
+        out.append(f"          bootstrap floor {floor:.2%} "
+                   f"{'clears' if floor > own else 'does NOT clear'} it")
         out.append("  and the criterion's word is WILSON - the interval above is "
                    "a bootstrap over games, so even the floor is the wrong one.")
     out.append(f"gate #2 - REPORTED, NOT CALLED, and conditional on gate #3: with "
