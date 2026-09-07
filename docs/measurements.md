@@ -1300,9 +1300,37 @@ not. This is a free read on a pair whose own gate #2 condition is carried by
 on the same deals: `llm` 6.18% [4.12%, 9.18%], `llm-village` **10.11%** [7.39%,
 13.68%], all-random control 11.52% [8.60%, 15.25%]. A `kindred` facing an
 unreadable pack votes its shown fellow at close to the random rate. The two live
-intervals overlap between 7.39% and 9.18%, so this is **suggestive and not
-settled** - overlapping Wilson intervals are not a paired test, and the criterion
-declared this read a free one with no verdict line. It is carried as a queue row.
+Wilson bands overlap between 7.39% and 9.18%, so the read was carried as a queue
+row rather than a finding - **and the paired difference, computed the same day,
+settles it**: see the section below.
+
+## the kindred fellow-vote difference, PAIRED - the overlap was an artefact, 2026-09-07
+
+`py -3 -m eval.kin_fellow_pair`, exit 0, off `kin1` and `kin-gate2-village`
+already on disk - an instrument, no card, and it outranked the runs it reads.
+**No criterion and no bar**: the gate #2 criterion declared this read free, and
+one written after the numbers exist may not invent a bar for them.
+
+197 pairs matched on the record index. `llm` 22/356 = 6.18%, `llm-village`
+36/356 = 10.11%, on the same deals. **The difference is -3.93%, paired game
+bootstrap [-7.42%, -0.82%], which EXCLUDES zero.** Newcombe 95% is [-8.06%,
++0.12%] beside it and includes zero - and that gap is the whole point of the
+instrument. Newcombe treats the arms as independent; they are the same deals
+played twice, so it discards the pairing that the design paid for. The unit is
+the pair of games dealt from one seed, never the vote: a `kindred`'s two votes in
+one game share a deal, a night and a table.
+
+**So a `kindred` does act on the told fact, and stops when the pack is
+unreadable.** Against a live pack it votes its shown fellow 3.93 points less
+often than the same seats do against a random one. Read with `kin1`'s own
+6.18%-against-11.52% control, the told fact is only actionable when the pack's
+play gives it something to attach to.
+
+**What it does NOT show.** The effect is small and its interval reaches to
+-0.82%, so the SIZE is unsettled; nothing here says the `kindred` votes better,
+only differently, and deck B's own null still stands - holding a certain village
+identity changes the vote and not the outcome (2026-09-06, above). This is one
+free read closed, not the deck's question reopened.
 
 **The `kindred` split stays NOT READABLE, pre-registered as such.** `llm` seated
 98/178 = 55.06% [47.72%, 62.18%] and centred 13/19 = 68.42% [46.01%, 84.64%];
