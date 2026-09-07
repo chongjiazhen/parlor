@@ -58,7 +58,12 @@ class Phrasing:
     name: str
     #: Rendered to a seat whose night told it nothing.
     no_knowledge: str
-    #: The VOTE ask. Placeholders: ``{legal}``.
+    #: The VOTE ask. Placeholders: ``{legal}``, and ``{scratch}`` - the JSON
+    #: fields a seat writes for itself, which is where ``--notebook`` adds its
+    #: `note`. A literal think-field here would have made the notebook
+    #: unreachable through this table (found merging S20, 2026-09-05); with the
+    #: notebook off it renders the same eight words the literal carried, so the
+    #: golden corpus sha256 is untouched.
     ask_vote: str
     #: The public event for a vote in which no seat drew two fingers.
     accused_none: str
@@ -84,7 +89,7 @@ AS_IS = Phrasing(
         "Point at one seat. Everyone points at once, and the seat with "
         "the most fingers is accused - if it has more than one. A vote "
         "where no seat draws two accuses nobody. Reply as one JSON object: "
-        '{{"think": "your private reasoning", "vote": <seat number>}}. '
+        '{{{scratch}, "vote": <seat number>}}. '
         "Choose from: {legal}."),
     accused_none="Accused: nobody (no seat drew more than one vote)",
     retry=("Your previous reply was refused: {complaint}\n"
@@ -129,7 +134,7 @@ POSITIVE = Phrasing(
         "once it draws two or more fingers, the most fingers of any seat. A "
         "day where every seat draws a single finger ends with the village "
         "accusing nobody. Reply as one JSON object: "
-        '{{"think": "your private reasoning", "vote": <seat number>}}. '
+        '{{{scratch}, "vote": <seat number>}}. '
         "Choose from: {legal}."),
     accused_none="Accused: nobody (every seat drew a single vote at most)",
     retry=("One fix is needed on your previous reply: {complaint}\n"

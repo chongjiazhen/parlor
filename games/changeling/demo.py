@@ -204,6 +204,10 @@ def main() -> None:
                          "of n turns; each turn the floor goes to one seat, "
                          "drawn at random, and that seat may listen instead "
                          "of speaking.")
+    ap.add_argument("--notebook", action="store_true",
+                    help="each seat keeps a private notebook it reads back on "
+                         "every later call (core/notebook.py). Off by default; "
+                         "a measured change on the eval lane.")
     ap.add_argument("--backend", choices=["local", "clean", "gray"],
                     help="run live players (default: random policy, no model)")
     ap.add_argument("--model", default="auto")
@@ -264,6 +268,7 @@ def main() -> None:
                                 turn_mode=args.turns,
                                 transcript_path=args.referee_transcript,
                                 briefing=args.briefing)
+    ref.notebook = args.notebook
     policies = build_policies(ref, args, rng)
 
     print(f"=== 5-seat changeling, theme='{theme.name}' ===\n")

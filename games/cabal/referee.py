@@ -54,15 +54,11 @@ class IllegalAction(Exception):
 #: Hard cap on one utterance. A player that rambles pays for everyone's context.
 MAX_UTTERANCE_CHARS = 280
 
-#: Hard cap on one notebook line, and how many lines a seat's notebook keeps.
-#:
-#: The notebook is not ``think``. ``think`` is written once and dropped, so it
-#: costs one reply; a notebook line is re-sent to its author on EVERY later call,
-#: so it is a standing bill that grows with the game unless something bounds it.
-#: A rolling window of the last few lines is also the honest model of what it is
-#: for - a human carries a handful of reads into the next round, not a ledger.
-MAX_NOTE_CHARS = 160
-MAX_NOTEBOOK_LINES = 6
+#: The notebook's caps live in ``core/notebook.py`` since S20 promoted it; they
+#: are re-exported here because every reader of this game imports them from
+#: the referee, and the values are unchanged.
+from core.notebook import (MAX_NOTE_CHARS, MAX_NOTEBOOK_LINES,  # noqa: E402
+                           ask_clause, file_note, render_notebook)
 
 #: How many lines of public record a seat sees. A 5-seat game never reaches this,
 #: but the record is re-sent on EVERY call, so an unbounded one turns a long game
@@ -211,14 +207,10 @@ class CabalReferee:
         """
         if not self.notebook:
             return None
-        said = " ".join(str(text).split())[:MAX_NOTE_CHARS]
-        if not said:
+        line = file_note(self.notes, seat, text, f"mission {self.mission_index + 1}")
+        if line is None:
             return None
-        line = f"[mission {self.mission_index + 1}] {said}"
-        kept = self.notes.setdefault(seat, [])
-        kept.append(line)
-        del kept[:-MAX_NOTEBOOK_LINES]
-        self._private_log(f'seat {seat} notes: "{said}"')
+        self._private_log(f'seat {seat} notes: "{line.split("] ", 1)[1]}"')
         return line
 
     def public_state(self) -> dict:
@@ -338,9 +330,8 @@ class CabalReferee:
                 lines.append(f"  {'(you) ' if mine else ''}{rendered}")
         # Last, so it sits closest to the ask: it is this seat's own carried read,
         # and the thing it was written to survive is the next decision.
-        if include_notes and self.notebook and self.notes.get(seat):
-            lines.append("Your private notebook (you wrote this; only you read it):")
-            lines += [f"  {text}" for text in self.notes[seat]]
+        if include_notes and self.notebook:
+            lines += render_notebook(self.notes, seat)
         return "\n".join(lines)
 
     def _trim(self, record: list[tuple[bool, str]]) -> tuple[list[str], int]:
@@ -656,15 +647,7 @@ class CabalReferee:
         )
         scratch = '"think": "..."'
         if self.notebook:
-            head += (
-                ' You also keep a private notebook. Whatever you put in "note" is '
-                "filed under your seat and shown back to you, and only you, on every "
-                "later turn - the table never reads it. Write down the read you want "
-                "to still have next round: who you doubt and what they did to earn "
-                f"it, who you have decided to trust. Keep it under {MAX_NOTE_CHARS} "
-                f"characters; the notebook shows your most recent "
-                f"{MAX_NOTEBOOK_LINES} lines."
-            )
+            head += ask_clause()
             scratch += ', "note": "<what to carry forward>"'
         if p is Phase.PROPOSE:
             size = self.setup.team_sizes[self.mission_index]
