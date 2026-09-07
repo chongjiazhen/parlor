@@ -126,10 +126,11 @@ No head sha: a copied sha is what goes stale, and a merge takes a name.
 | branch | what it carries |
 |---|---|
 | `slice/changeling-source-rules` | the night rules - merge condition MET on the branch |
-| `slice/notebook-reconcile` | `--notebook`, RESOLVED 2026-09-05 - merge THIS, not `slice/changeling-notebook`, which it contains. The conflict was a design call: the arm names its `note` field by substituting `scratch`, and every ask written after it froze hardcoded the think field instead (`phrasing.ask_vote` in both tables, the `random-active` DISCUSS ask), so a naive merge gives a seat a notebook and nowhere to write in half its turns. `ask_vote` now takes a `{scratch}` placeholder. **The two frozen criteria never actually collided** - the phrasing pin is a sha256 over RENDERED prompts with the notebook off, and it holds. Byte-identity across the merge is checked, not argued: both phrasings x both turn modes x four seeds render to `dd93cb30` on branch and main alike. **Merge only when no changeling arm is live** - UNSAFE against `eval.run_changeling`, four files in its closure |
 | `slice/fanout-simul` | `--turns simultaneous` - waits on source-rules by the order below, not on card. **Owes a `_BRIEFING_DAY_LINE` entry**: adding a mode without one now RAISES at construction under `--briefing`, and `test_every_turn_mode_has_a_sentence_the_frame_can_say` is what the merge meets |
 
-**MERGED 2026-09-04, freeze lifted:** `fanout-print`, `fanout-wolf`,
+**MERGED 2026-09-07:** `notebook-reconcile` - suite 2165 passed, 14
+skipped, 721 subtests, phrasing pin intact. **MERGED 2026-09-04, freeze
+lifted:** `fanout-print`, `fanout-wolf`,
 `fanout-s27` + `-demo`, `fanout-replies` (carrying `fanout-neg`). Suite 1970.
 Nearly every conflict was additive - `briefing=`, `turn_mode=`, `phrasing=`
 reaching one constructor - and `docs/README.md` collided on all three until each
