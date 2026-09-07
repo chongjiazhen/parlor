@@ -307,15 +307,6 @@ unlaunched, and waits on the merge list above:
 
 Runs that are frozen and want card - and one that is already in the chain:
 
-- [ ] **Run the deck-B gate #2 pair - CRITERION FROZEN 2026-09-06, unlaunched.**
-      `docs/changeling-kin-gate2-criterion.md`; recipe
-      `eval/runs/changeling-kin-gate2.cmd`, ONE new `--arm llm-village` arm on
-      seeds 14000, ~5.5 h, pairing against `kin1` which is already on disk.
-      Entry condition: no changeling arm in flight. Verdict module
-      `eval.kin_gate2_verdict` is BUILT and pinned against synthetic records
-      2026-09-06, before the arm exists, so the arithmetic cannot be edited to
-      agree with a result. Expected effect near -17.9 points against a
-      ~9.5-point half-width, which is why it is worth the card.
 - [ ] **Deck B's own question came back NULL, and that is the finding.** READ
       2026-09-06 (`docs/measurements.md`): a `kindred` demonstrably acts on the
       told fact - 6.18% fellow-votes against random's 11.52% on the same deals -
@@ -328,6 +319,19 @@ Runs that are frozen and want card - and one that is already in the chain:
       lie at - deck B's own centre-pair cell is ~25 games, and separating them
       needs a seven-seat deck with no `kindred`, which does not exist and would
       owe its own random sweep and gate #3 first.
+- [ ] **Does a `kindred` stop using the told fact when the pack is unreadable?**
+      Deck B's gate #2 pair READ 2026-09-07 (`docs/measurements.md`) leaves this
+      as its one live loose end. Fellow-vote rate on the same 356 decisions and
+      the same deals: 6.18% [4.12%, 9.18%] against a live pack, 10.11% [7.39%,
+      13.68%] against a random one, 11.52% against the all-random control. The
+      reading it invites - the told fact is only actionable when the pack's play
+      gives it something to attach to - is NOT settled by these numbers: the two
+      live intervals overlap between 7.39% and 9.18%, and overlapping Wilson
+      intervals are not a paired test. **What is owed is arithmetic, not card**:
+      both records are on disk, the deals are confirmed identical, so a paired
+      difference with its own interval is an instrument that can outrank the runs
+      it reads. If it clears zero, the free read becomes a finding; if it does
+      not, that is the answer and no second pair chases it.
 - [ ] **The own-transcript arm sits BELOW the withheld arm, and no criterion has
       a verdict for that.** READ 2026-09-03 (`docs/measurements.md`): COHERENT,
       NO RECALL, BELOW SUPPLIED, all three pre-committed and clean. The unheld

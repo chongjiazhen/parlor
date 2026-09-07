@@ -1240,6 +1240,84 @@ policy at once, not its speech. Nor does it say a live pack is worse at the game
 only that against THIS village, on this model, at these settings, its play is
 worth -17.9 points against playing at random.
 
+## changeling gate #2 on deck B - the live pack costs itself 25.9 points, READ 2026-09-07
+
+`docs/changeling-kin-gate2-criterion.md`, frozen 2026-09-06T03:25:58Z and unedited
+since. `py -3 -m eval.kin_gate2_verdict`, exit 0. Records `eval/records/kin1.json`
+(the live-pack arm, cited not chosen - it IS deck B's gate #3 record) and
+`eval/records/kin-gate2-village.json` (`--arm llm-village`, village seats live by
+dawn truth, pack seats `RandomPolicy`), 200 games each on seed 14000,
+`--seats 7 --rounds 2 --temperature 0.8 --no-thinking`, no `--theme`. The new arm
+ran 200/200 in 24361 s (6.77 h) off Scheduled Task `parlor-kin-gate2-0100`.
+
+**Fallback first, per arm.** `llm` 0.29% fallback, 6.14% recovered; `llm-village`
+0.26% fallback, 4.74% recovered - far under the 10% void and the 25% recovered
+flag, and the village arm put no seat-game over the bar at all. 197 scored on each
+arm, above the 190 floor that would have REFUSED the pair. The settings pin
+matched both records against their own `args`. **Pairing is counted, not assumed:
+200/200 pairs share their dawn truth**, which is `require_seated_kin`'s seeded
+retry loop dealing the same table twice.
+
+| arm | pack behind the pack seats | pack win rate, scored | Wilson 95% |
+|---|---|---|---|
+| `llm` | live | **56.35%** (111/197) | [49.36%, 63.08%] |
+| `llm-village` | random | **82.23%** (162/197) | [76.29%, 86.94%] |
+| all-random reference | random, and a random village too | 65.99% (130/197) | [59.12%, 72.24%] |
+
+**The pair: -25.89%, Newcombe 95% [-34.31%, -16.91%], excludes zero -> INFORMS.**
+Paired game bootstrap [-34.52%, -17.77%] beside it, never deciding. The all-random
+row is a REFERENCE and never decides - it moves both populations at once. The
+criterion pre-committed the reading in both directions, so below zero reads **"the
+pack's play costs it against this village"**, a finding about the model and not a
+failure of the instrument. The effect is well outside the pair's ~9.5-point
+half-width.
+
+**The cross-deck contrast - the question that RAISED this arm, and it came back
+NOT READABLE.** `SETUP_5` read -17.86% [-27.10%, -8.15%] (2026-09-03, above).
+Deck B minus `SETUP_5` is **-8.03% against a 12.86-point half-width**, the two
+pairs' standard errors added in quadrature - inside the noise the criterion priced
+at ~13.5 points before launch, so it is reported with no bar and may not be
+promoted to one. It is also **CONFOUNDED by construction**: deck B differs from
+`SETUP_5` in table size AND in the `kindred` pair, and nothing here separates
+them. Seven seats with no `kindred` is a deck that does not exist. So the arm
+settled that deck B's effect is real and large, and did NOT settle that it is
+larger than `SETUP_5`'s.
+
+**The named free read says what changed for the village, and it is the same
+mechanism `SETUP_5` found.** Blind villager accuracy, same village population on
+both arms, 262 blind votes each: **41.22%** [35.43%, 47.27%] with a live pack,
+**20.99%** [16.50%, 26.33%] with a random one. The village deduces WORSE when the
+pack is unreadable. Read against the bar in force under
+`docs/changeling-kindred-criterion.md`'s own-arm clause: the village arm carries no
+paired random control, so the clause has nothing to fire on and the bar stays the
+criterion's **25.39%**. The village arm's blind accuracy does not reach it -
+point estimate below the bar, Wilson floor 16.50%, bootstrap floor 15.41% - so
+**that arm does not hold gate #3**, exactly as `SETUP_5`'s random-pack arm did
+not. This is a free read on a pair whose own gate #2 condition is carried by
+`kin1`, which does hold it.
+
+**The `kindred` fellow-vote rate, the deck's own free read**, same 356 denominators
+on the same deals: `llm` 6.18% [4.12%, 9.18%], `llm-village` **10.11%** [7.39%,
+13.68%], all-random control 11.52% [8.60%, 15.25%]. A `kindred` facing an
+unreadable pack votes its shown fellow at close to the random rate. The two live
+intervals overlap between 7.39% and 9.18%, so this is **suggestive and not
+settled** - overlapping Wilson intervals are not a paired test, and the criterion
+declared this read a free one with no verdict line. It is carried as a queue row.
+
+**The `kindred` split stays NOT READABLE, pre-registered as such.** `llm` seated
+98/178 = 55.06% [47.72%, 62.18%] and centred 13/19 = 68.42% [46.01%, 84.64%];
+`llm-village` seated 145/178 = 81.46% [75.11%, 86.48%] and centred 17/19 = 89.47%
+[68.61%, 97.06%]. ~19 scored games in the centred cell against a criterion that
+priced it at ~25 and named the ~40-point interval in advance. Powering it needs
+~1500 games an arm. Not promotable after the fact.
+
+**What this does NOT show.** Same limit as `SETUP_5`: the mechanism is untested.
+The arm moves the whole pack policy at once, not its speech, so "speech is
+evidence" remains a reading of two numbers and not a finding. Nor does it say a
+live pack is worse at the game - only that against THIS village, on this model, at
+these settings, on this deck, its play is worth -25.9 points against playing at
+random.
+
 ## changeling skin pair - the effect landed on the PACK, moved from `queue.md` 2026-09-03
 
 Free read, `eval.changeling_audit`, both arms 2026-09-02: a pack seat voted the
