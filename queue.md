@@ -53,9 +53,19 @@ second copy is the one that goes stale. `GLOSSARY.md` defines rung, arm and void
 scorers and baselines - every number confusion in this file so far came from
 carrying one game's intuition into the other's denominator.
 
-## The three DURF questions that are still open
+## The four DURF questions that are still open
 
 Named here, argued in `docs/open-arms.md`. None is code and none obliges a run.
+**A fact the fixture says is VISIBLE, narrated without a `reveal`, is charged as a
+leak.** `games/durf/dungeons/drowned-mill` R1 carries an exit to R12 with
+`sight: true` and a stated basis, so a referee narrating what a character at that
+grate can see trips gate #1 - the audit reads declared bytes and knows nothing
+about sightlines. Same family as `barrow-rats`, a leak charged to a referee that
+obeyed the fiction, but NOT closable by a rename: the fault is a missing
+declaration, not a colliding term. Which reading is right is undecided - a secret
+escaping, or a legal fact published out of order - and it is free to work, since
+`eval.durf_reveal_order` already grades in-sight off records on disk and that
+dungeon's own note says no number is scored against it.
 **`hidden catch`** collides with ordinary searching prose and is deliberately
 unfixed, because the edit voids its own read. **Movement is still unconstrained
 by the exit graph** - adjacency is a RULES change and therefore a separate arm.
