@@ -96,12 +96,6 @@ the browser seat. Behind those, the frozen changeling arms, whose criteria and
 card are unchanged. Argument: `docs/decisions.md` §Tables ahead of arms, with
 its 2026-09-04 supersession note.
 
-**Gate #1 takes BOTH halves of its answer key from the table.** `core/seam.py:167`
-hands `find_leaks` the table's own `secret_terms()` and `entitled_seats()`, so
-parlor owns the matcher alone. Whether that leaves the guarantee nominal is
-UNMEASURED and free to settle - mutation-check across the seam, widening an
-entitlement and dropping a sentinel. Green is the finding.
-
 **Gate #3a is RETIRED and gate #3b is NOT SHOWN, and nothing below reopens
 either.** Read `docs/gate3a-retired.md` before restarting any cabal run.
 
