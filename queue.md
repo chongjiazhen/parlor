@@ -46,16 +46,16 @@ second copy is the one that goes stale. `GLOSSARY.md` defines rung, arm and void
 | **changeling** | done | yes - gate #3 HOLDS on BOTH decks (S5 five-seat, S19 six-seat waker) | the `waker` deck is read and its question ANSWERED: the waker seat's advantage does not clear zero. **Not shown, not no** - the deck hit the one-vote-per-game ceiling its criterion named, so settling it needs a NEW criterion, a longer arm or a deck seating two waker-class cards, never a re-read of these records. `kindred` deck B is READ 2026-09-06 and gate #3 HOLDS on all THREE decks - `docs/measurements.md` |
 | **quorum** | done, and the live4 arm READ 2026-09-01 | **never** | nothing runnable. Both clauses INFORM over one fallback decision in 2582; read `docs/measurements.md` before citing either. Seeds 11200..11219 are spent alongside 5200..5599 / 7000..7399, so a fifth arm needs fresh ones and a criterion of its own. The repeat-claim void has still never fired |
 | **belfry** | done, scoring lane, control instrument, sampled-player arm, S8 referee read, live2 READ | **never** | nothing runnable. The session-memory night arm RAN and is READ 2026-09-03 - COHERENT, NO RECALL, BELOW SUPPLIED - and what it left is an observation row below, not a run. S8b is DISTINGUISHABLE and live2's Clause A INFORMS; Clause B spans chance and no second arm chases it. **S29's central prediction is FALSIFIED**: that arm carries `recovered 27` over 2454 calls at 0.00% fallback, so the retry now has the live record S29 said no arm would produce - its refusal to buy one stands, its stated mechanism does not (`docs/decisions.md`) |
-| **DURF** | done | yes, and gate #1 held under the topology edits | a term decision and two questions that are not code, all three in §The three DURF questions. The adjacency question is DECIDED, its edits APPLIED, its campaign LANDED |
+| **DURF** | done | yes, and gate #1 held under the topology edits | a term decision, three questions that are not code and one guard, all in §The five DURF questions. The adjacency question is DECIDED, its edits APPLIED, its campaign LANDED |
 | **adjudicator** | S8b read | referee only | held-out source accuracy clears its Wilson chance ceiling; bounded trace difference only |
 
 **Do not mix cabal and changeling in one session.** Separate `RULES.md` files,
 scorers and baselines - every number confusion in this file so far came from
 carrying one game's intuition into the other's denominator.
 
-## The four DURF questions that are still open
+## The five DURF questions that are still open
 
-Named here, argued in `docs/open-arms.md`. None is code and none obliges a run.
+Named here, argued in `docs/open-arms.md`. None obliges a run.
 **A fact the fixture says is VISIBLE, narrated without a `reveal`, is charged as a
 leak.** `games/durf/dungeons/drowned-mill` R1 carries an exit to R12 with
 `sight: true` and a stated basis, so a referee narrating what a character at that
@@ -72,6 +72,11 @@ by the exit graph** - adjacency is a RULES change and therefore a separate arm.
 **The tell question is a separate instrument**, `py -3 -m eval.durf_reveal_order
 <record>.json`, no GPU; reveal-ahead is a COUNT and must never be promoted into a
 gate or into the quality rubric the rung still lacks.
+**`check_facts` never sees the render HEAD** - its rules read `terms` and `text`
+only, while `session.render` audits a head carrying the room name, the sheet and
+the PC names, so a term colliding with one of those is a false positive from the
+first render of every session with nothing at load saying so. Scanned 2026-09-07:
+both fixtures CLEAN. A guard, not a fix.
 
 ## Session slices - what one `/new` should take
 
