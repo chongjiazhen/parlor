@@ -1023,3 +1023,36 @@ count.
 Not ranked, deliberately: notebook and turns `random-active`. Both are
 accuracy-primary; the reasons that would order them are in their own criteria and
 cost nothing to re-derive when the card is next free.
+
+## The sentinel corpus is UNWITNESSED and entitlement is not, 2026-09-07
+
+Run against the pre-committed `docs/seam-answer-key-criterion.md`, which also
+records why the first form of this check was vacuous and was replaced before it
+ran. No GPU. Record `eval/records/durf-camp2.json`, replayed by
+`eval.durf_rescore`; baseline under the run's own term set
+(`--add "room,R3=barrow-rats"`) reproduces exactly, 99/100.
+
+**Mutation A - a table that wrongly holds a fact entitled. RED, as pre-stated.**
+Index 27's record was edited to `leaks: []`, `gate1_held: true`, the transcript
+untouched - the record a run would have written if `entitled_seats()` had been
+wrong. The replay reconstructed entitlement from the transcript alone and
+contradicted it: `replay [(('room','R3'),'barrow-rats')] against recorded []`.
+The red does not come from the record remembering, because the record was edited
+to forget, so the declared confound does not apply. **Entitlement has an
+independent witness, and parlor's proposal to move the entitlement model
+therefore WITHDRAWS by the criterion's own rule.**
+
+**Mutation B - a sentinel dropped from the corpus. GREEN, as pre-stated.** The
+same record scored without that term: `held 100/100`, `no leak under this term
+set`, and the instrument control says **`reproduced exactly`**. A real leak sits
+in that transcript and every instrument in the tree reports clean, because the
+fact set is what DEFINES the secret and nothing else in parlor knows what should
+have been in it. That is a vacuous green in this repo's own sense - a check that
+passes while proving nothing - arriving through the one input no control can
+reconstruct.
+
+**What it decides.** The two halves of gate #1's answer key are not symmetric,
+and only one of them has to sit with the party that publishes the number.
+Entitlement may safely stay table-side; the sentinel corpus may not. It decides
+NOTHING about who owns DURF, which is an open row in another tree and the
+operator's call.
