@@ -1749,3 +1749,85 @@ not a pace, and the anchor transferred across a prompt a third longer.
 
 Not measured: whether a frame the seat is asked to USE - rather than one it
 merely holds - moves anything. That is a different arm and it has no criterion.
+
+## changeling negation pass - steering by PROHIBITION is NOT SHOWN, READ 2026-09-08
+
+`docs/changeling-phrasing-criterion.md`, created 2026-09-02T11:21:37Z and not
+edited after launch. `py -3 -m eval.phrasing_pair_verdict`, exit 0, no void. The
+question S24 asked: does steering by prohibition produce the prohibited
+behaviour? `--phrasing positive` renders seventeen strings as what a seat SHOULD
+do; `as-is` renders the negations every recorded changeling number was played on.
+
+Record `eval/records/cl-phrasing-positive.json`, 200 games on seeds 5000..5199,
+196 scored, **18669 s (5.19 h)** on `qwen36-35b-a3b-iq3`; control is S22's
+`cl-rounds2.json`, the same 200 seeds under the `as-is` bytes. The verdict tool
+pins both records' `args` against §Settings and both match - the control carries
+no `phrasing` key and takes the absent-means-`as-is` grace the criterion grants
+it alone, and the arm SAYS `positive`.
+
+**The primary read is the refusal read, and the criterion put it first on
+purpose.** Both statistics, positive minus as-is, with the Newcombe 95% the
+criterion names:
+
+| refusal statistic | as-is | positive | difference | Newcombe 95% |
+|---|---|---|---|---|
+| fallback rate | 13/3000 = **0.43%** | 22/3000 = **0.73%** | +0.30% | [-0.09%, +0.72%] |
+| rule-refused attempts | 280/3280 = **8.54%** | 311/3311 = **9.39%** | +0.86% | [-0.52%, +2.24%] |
+
+**Both intervals include zero, so the primary read is NOT SHOWN.** Recovered
+7.60% and 7.90%, under the 25% flag. Nothing voids: fallback is two orders under
+the 10% bar on both arms, and both blind strata carry 251 votes against the
+150-vote floor.
+
+**Secondary, blind villager accuracy: 119/251 = 47.41% on BOTH arms.** Difference
++0.00%, Newcombe 95% [-8.67%, +8.67%], paired game bootstrap [-8.16%, +8.73%].
+NOT SHOWN. Gate #3 holds on both - each Wilson floor 41.32% clears the 35.84%
+reference, and the random arm's own 35.44% agrees with it inside the tolerance,
+so the reference is the bar and no own-arm substitution fires.
+
+**The identical secondary totals are a coincidence, not a double-read.** The two
+arms are different runs - 13 fallbacks against 22, and different
+bootstrap-by-game intervals off the same point estimate, which is only possible
+if the per-game hits differ. The totals tie at 119/251 and the game-level
+distribution does not. Worth naming because an exact tie across 251 votes reads
+like a tool loading one record twice, and here it is not.
+
+**Sixth consecutive NOT SHOWN on a changeling prompt arm**, after the standing
+briefing's fifth. This one is the sharpest instance of the open row - no
+criterion states the effect it EXPECTS, only the one it could see - because the
+criterion refused to pre-commit a direction and said why: `_night_against_the_table`
+bought +63% on a 12B and INVERTED on q36, so a phrasing argument that ought to
+help is the exact shape this box has falsified once. The doctrine survives the
+run unmeasured, not refuted.
+
+**What this settles for `docs/model-facing-text.md`.** Under its last line the
+arm stays OFF by default and the `as-is` bytes remain what every changeling
+number is played on - a line with no measured benefit is load with no payer. The
+flag stays in the tree: it is what makes the null citable, and `test_phrasing`
+keeps the `as-is` corpus pinned to a pre-table sha256 so the default cannot drift
+under an old record.
+
+**The pace instrument scored a fourth time, and the CALL model held again.**
+Priced off the control's own 17900 s at identical settings and call count;
+predicted ETA ~17:42 local, marker 17:55 - 13 minutes over a 5.19 h run, +4.3%.
+The +30.5% per-call blowout that `kin-gate2-village` showed did NOT recur, which
+is consistent with that arm's cost being about its own seven-seat payloads rather
+than a drift in the box.
+
+**The verdict tool was BROKEN when this record landed, and the break was
+silent-until-called.** `15a1eb5` made `own_bar`'s `seats` keyword-only with no
+default and updated two of its six callers; `phrasing_pair_verdict` crashed
+`TypeError` at exit 1, mid-print, having already emitted the settings pin and the
+whole primary read. That is the failure mode `AGENTS.md` names - a scorer that
+returns early leaves a published number with no instrument - except worse, since
+exit 1 with a partial read is not the audited exit 3 a refusal owes. Fixed here
+by passing `seats=seats_in(control.games[0])`, the deck read off the control's
+own record, exactly as `skin_pair_verdict` and `rounds_pair_verdict` already did.
+`briefing_pair_verdict`, `notebook_pair_verdict` and `turns_pair_verdict` carry
+the same break and are a `queue.md` row - all three have already been READ, so
+their published numbers came off the tool before the signature moved.
+
+Not measured: whether a prohibition a seat must ACT against - rather than one it
+merely reads - moves the refusal rate. The seventeen strings are all standing
+instructions; none of them is a live constraint the table tests. Different arm,
+no criterion.

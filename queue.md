@@ -138,12 +138,13 @@ took HEAD, which is the criteria class block doing what it was built for.
 
 **Order is forced by the controls:** every prompt arm pairs against S22's
 `cl-rounds2.json`, so it must merge AND RUN before the source-rules merge
-re-baselines the rung, or its pair is void. **NEXT IS PHRASING, called
-2026-09-06** - its PRIMARY statistic is the fallback RATE, the one frozen arm not
-hostage to the ~8.5-point accuracy half-width, and it needs no merge. ~5.0 h,
-priced off `cl-rounds2`'s own 17900 s at identical settings. The rest stay
-unranked until it reads, because what it reads changes what is worth running
-next. Rule: `docs/decisions.md` 2026-09-06.
+re-baselines the rung, or its pair is void. **PHRASING IS READ, 2026-09-08** -
+NOT SHOWN on both refusal statistics and on accuracy, the sixth consecutive null
+on a changeling prompt arm (`docs/measurements.md`). It was picked because its
+fallback-rate primary escaped the ~8.5-point accuracy half-width, and it came
+back null on the better-powered statistic too - so the half-width is not what is
+hiding these effects. **The rest are now unranked with that in hand**, and the
+re-rank is a call, not a default. Rule: `docs/decisions.md` 2026-09-06.
 
 **GPU order and its 09-03 re-rank are `docs/decisions.md` §GPU order.** The
 2026-09-04 card cleared that set: partner, both mixed arms and briefing are RUN
@@ -166,6 +167,22 @@ behind each is `docs/open-arms.md`; read the entry before taking the row**, and
 the reference each names is indexed in `docs/README.md`. A second index here is
 the one that goes stale.
 
+- [ ] **Three verdict tools crash on a signature move, and the break is
+      silent until called.** `15a1eb5` made `eval.gate3_bar.own_bar`'s `seats`
+      keyword-only with no default and updated two of six callers.
+      `phrasing_pair_verdict` was fixed 2026-09-08 in the course of reading its
+      arm; `briefing_pair_verdict`, `notebook_pair_verdict` and
+      `turns_pair_verdict` still call `own_bar(ctrl.blind_rate)` and raise
+      `TypeError` at exit 1, AFTER printing the settings pin and the primary
+      read. Exit 1 with a partial read is not the audited exit 3 a refusal owes,
+      so a reader gets figures with no verdict under them. Fix is one line each -
+      `seats=seats_in(c.games[0])`, the deck off the control's own record. **What
+      is NOT measured: whether any published number came off a crashed run.** All
+      three arms were READ before the signature moved, so their figures predate
+      the break; nobody has re-run them to confirm the tools still reproduce what
+      `docs/measurements.md` quotes, and until someone does that is an assumption.
+      `turns_pair_verdict` is the one that bites forward - its two arms are
+      unlaunched, so it will crash on first real use.
 - [ ] **The next criterion written must take its power from `eval.deal_census`.**
       The instrument landed 2026-09-04 and the gap it answers is real: the partner
       criterion took ~198 partner-eligible votes from seeds 5000..5199 and ran on
@@ -253,14 +270,6 @@ Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
 unlaunched, and waits on the merge list above:
 
-- [ ] **Negation pass over the model-facing strings.** Seventeen strings in two
-      tables behind `--phrasing positive`, each default pinned to a hash computed
-      before its table; one run against `cl-rounds2`, PRIMARY statistic the refusal
-      rate. `docs/changeling-phrasing-criterion.md`, `eval.phrasing_pair_verdict`.
-      **The replies branch supersedes the negation branch** - it adds the parser's
-      complaints and pins the other four games through their own parse paths. Found
-      in wiring it: `Phrasing.retry` had a golden hash and no consumer, so the
-      positive arm was shipping the as-is retry sentence.
 - [ ] **A per-seat private notebook.** Promoted to `core/notebook.py` (two games
       needed it); `--notebook` on the changeling runner, notes stamped by round,
       off by default and byte-identical off. Criterion
