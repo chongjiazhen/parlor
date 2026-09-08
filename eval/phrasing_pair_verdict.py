@@ -44,6 +44,7 @@ from eval.skin_pair_verdict import (
     newcombe,
     own_bar,
     paired_bootstrap,
+    seats_in,
     verdict,
 )
 
@@ -154,7 +155,8 @@ def report(records: Path) -> int:
 
     print("\n== SECONDARY - blind villager accuracy, against the shared random "
           "control")
-    bar, note = own_bar(control.blind_rate)
+    # Deck read off the control's records - see `skin_pair_verdict`.
+    bar, note = own_bar(control.blind_rate, seats=seats_in(control.games[0]))
     for arm in (a, b):
         hits, n = arm.blind
         wil = wilson(hits, n)
