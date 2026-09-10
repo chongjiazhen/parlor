@@ -125,7 +125,7 @@ No head sha: a copied sha is what goes stale, and a merge takes a name.
 
 | branch | what it carries |
 |---|---|
-| `slice/fanout-simul` | `--turns simultaneous` - waits on source-rules by the order below, not on card. **Owes a `_BRIEFING_DAY_LINE` entry**: adding a mode without one now RAISES at construction under `--briefing`, and `test_every_turn_mode_has_a_sentence_the_frame_can_say` is what the merge meets |
+| `slice/fanout-simul` | `--turns simultaneous` - REBASED onto main 2026-09-10 after source-rules, byte-identity pins green, the owed `_BRIEFING_DAY_LINE` entry landed on the branch (`f86a93f`), full suite 2227 passed in its worktree. **Merge-ready; nothing runs before it.** |
 
 **MERGED 2026-09-10:** `changeling-source-rules` - three additive import
 conflicts, the `as-is` phrasing pin and the blind deal census RE-PINNED to the
@@ -133,7 +133,7 @@ new rules (role cards say "may", a lone pack peeks a centre card: seeds
 17000..17999 census 1035 blind votes, was 1252). **Every changeling record before
 this merge was played under the OLD night rules**; the next control is the
 post-merge baseline and no earlier record pairs with anything played now.
-Next: rebase `fanout-simul` onto main, re-run its byte-identity pins.
+`fanout-simul` is rebased on it; next is that merge.
 **MERGED 2026-09-07:** `notebook-reconcile` - suite 2165 passed, 14
 skipped, 721 subtests, phrasing pin intact. **MERGED 2026-09-04, freeze
 lifted:** `fanout-print`, `fanout-wolf`,
