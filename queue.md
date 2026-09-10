@@ -219,14 +219,17 @@ unlaunched, **and since 2026-09-10 every one pairs against a control that no
 longer exists**: the source-rules merge re-baselined the rung, so `cl-rounds2`
 and the mixed pair are pre-merge records and pair with nothing played now.
 
-- [ ] **The first card spend is the post-merge control, and no frozen arm
-      launches ahead of it.** `--rounds 2` on `cl-rounds2`'s own seeds and
-      settings under the merged night rules; kindred re-bars after it
-      (`docs/decisions.md` 2026-09-02). Price it off `cl-rounds2`'s own
-      `elapsed=17900s` (~5 h, overnight by the window rule in `queue.local.md`),
-      and its criterion takes its power from `eval.deal_census` on its own block,
-      per the row above. Done when a post-merge `--rounds 2` record is TERMINAL
-      and read, and the frozen rows below name it as their control.
+- [ ] **The post-merge control is QUEUED for 2026-09-11 02:30, and no frozen
+      arm launches ahead of it.** `docs/changeling-base2-control-criterion.md`
+      binds it: `--rounds 2` on `cl-rounds2`'s seeds under the merged rules,
+      every measured flag pinned OFF in flag form, power from `eval.deal_census`
+      on its own block (207 blind-eligible decisions, was 251 recorded under the
+      old rules - a pair on these seeds now resolves ten points, not nine),
+      instrument `eval.base2_verdict`, record `cl-base2`. Kindred re-bars after
+      it (`docs/decisions.md` 2026-09-02). **Main is FROZEN to the changeling
+      import closure from now until its record lands** - the queued-arm rule
+      above. Done when `cl-base2` is TERMINAL and read, and the frozen rows
+      below name it as their control.
 - [ ] **Turn-taking is two arms, not one, and both lost their control on
       2026-09-10.** `--turns random-active` (S27) makes a round a budget of n
       turns, the floor drawn with replacement from the seed's own stream and the
