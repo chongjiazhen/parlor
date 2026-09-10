@@ -1,13 +1,19 @@
-"""The random-active turn arm: who holds the floor, and the idle action.
+"""The turn-taking arms: who holds the floor, the idle action, and simultaneity.
 
-Off by default. Every test here is written against the arm's two promises:
+Two modes live here beside the shipped one, both off by default, and they move
+different things. `random-active` changes WHO is asked and lets the seat on the
+clock stay quiet. `simultaneous` changes nothing about who is asked and moves
+WHEN a round is heard. Every test is written against the same two promises:
 
   - **The DEAL does not move.** The turn schedule draws from its own stream, so
-    the same seed deals the same night under either mode. A pair whose deals
-    differ is not a pair, and this is the test that says so.
-  - **The only referee bytes that change are the ones the mode is about** - the
-    discussion-opening event and the DISCUSS ask. Everything else a seat is shown
-    is byte-identical, asserted rather than argued.
+    the same seed deals the same night under any mode. A pair whose deals differ
+    is not a pair, and this is the test that says so.
+  - **The only referee bytes that change are the ones the mode is about.** For
+    `random-active`, the discussion-opening event and the DISCUSS ask. For
+    `simultaneous`, the opening event and the absence of same-round speech in a
+    render - the ask does not move at all. Everything else a seat is shown is
+    byte-identical, asserted rather than argued, and the fixed mode's own two
+    strings are pinned as literals so neither arm can drift the control.
 """
 
 from __future__ import annotations
@@ -19,8 +25,10 @@ from core.replies import ParseError
 from games.changeling.audit import assert_no_leak, leak_audit
 from games.changeling.phrasing import PHRASINGS
 from games.changeling.player import RandomPolicy, parse_action, play_game
-from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
-                                      ChangelingReferee, IllegalAction, Phase)
+from games.changeling.referee import (MAX_UTTERANCE_CHARS, TURN_MODES,
+                                      TURNS_FIXED, TURNS_RANDOM_ACTIVE,
+                                      TURNS_SIMULTANEOUS, ChangelingReferee,
+                                      IllegalAction, Phase)
 
 
 def ref_for(seed: int, mode: str = TURNS_FIXED,
@@ -304,6 +312,259 @@ class TestTheDriver(unittest.TestCase):
         discuss = [d for d in rec.decision_log if d.phase == "discuss"]
         self.assertEqual(len(discuss), 5 * 2)
         self.assertLessEqual(len(rec.utterances), len(discuss))
+
+
+# ---- simultaneous ---------------------------------------------------------
+#
+# The third mode, and a different axis from the second: the ORDER is the shipped
+# one and every seat is still asked once a round. What moves is WHEN a round
+# reaches the table. Each seat answers the board as the round opened, and the
+# round is published together at close, in seat order.
+
+
+class TestSimultaneousIsAThirdMode(unittest.TestCase):
+    def test_it_is_a_registered_mode(self):
+        self.assertIn(TURNS_SIMULTANEOUS, TURN_MODES)
+
+    def test_the_order_is_the_shipped_one(self):
+        self.assertEqual(ref_for(7, TURNS_SIMULTANEOUS).speaking_order(),
+                         [0, 1, 2, 3, 4])
+
+    def test_every_seat_is_asked(self):
+        self.assertEqual(ref_for(7, TURNS_SIMULTANEOUS).acting_seats(),
+                         (0, 1, 2, 3, 4))
+
+
+class TestTheRoundIsWithheldUntilItCloses(unittest.TestCase):
+    """The whole mode, stated as tests. A seat commits against the board as the
+    round opened; nothing from the same round is in its render."""
+
+    def test_an_earlier_seat_in_the_same_round_is_not_in_the_render(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        ref.speak(0, "seat 3 worries me")
+        self.assertNotIn("seat 3 worries me", ref.render_context(1))
+
+    def test_the_fixed_control_shows_it_immediately(self):
+        """The contrast the mode exists for. Without this the test above passes
+        against a referee that publishes nothing at all."""
+        ref = ref_for(5)
+        ref.speak(0, "seat 3 worries me")
+        self.assertIn("seat 3 worries me", ref.render_context(1))
+
+    def test_a_speaker_does_not_read_its_own_line_back_mid_round(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        ref.speak(0, "my own line")
+        self.assertNotIn("my own line", ref.render_context(0))
+
+    def test_the_last_seat_of_a_round_still_sees_none_of_it(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        for seat in range(4):
+            ref.speak(seat, "line from %d" % seat)
+        for seat in range(4):
+            self.assertNotIn("line from %d" % seat, ref.render_context(4))
+
+    def test_the_whole_round_lands_at_close_in_seat_order(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        for seat in range(ref.n):
+            ref.speak(seat, "line from %d" % seat)
+        ref.close_round()
+        said = [t for tag, t in ref.public_events if tag == "speech"]
+        self.assertEqual(said, ["Seat %d: line from %d" % (s, s)
+                                for s in range(5)])
+
+    def test_the_next_round_reads_the_previous_one(self):
+        """Simultaneity is within a round, not across them: the second round is
+        where a seat answers what the table actually said."""
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        for seat in range(ref.n):
+            ref.speak(seat, "line from %d" % seat)
+        ref.close_round()
+        self.assertIn("line from 0", ref.render_context(4))
+
+    def test_nothing_is_still_pending_when_the_vote_opens(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        for _ in range(ref.discussion_rounds):
+            for seat in range(ref.n):
+                ref.speak(seat, "round line from %d" % seat)
+            ref.close_round()
+        self.assertIs(ref.phase, Phase.VOTE)
+        self.assertEqual(
+            len([t for tag, t in ref.public_events if tag == "speech"]), 10)
+
+    def test_the_round_lands_before_the_vote_opens_not_after(self):
+        """Order inside ``close_round``. Flushing after the phase event would put
+        the round below "Discussion is over." in every seat's record."""
+        ref = ref_for(5, TURNS_SIMULTANEOUS, rounds=1)
+        for seat in range(5):
+            ref.speak(seat, "line from %d" % seat)
+        ref.close_round()
+        texts = [t for _, t in ref.public_events]
+        self.assertLess(
+            texts.index("Seat 0: line from 0"),
+            texts.index("Discussion is over. Everyone points at once."))
+
+
+class TestTheSimultaneousPayloadDelta(unittest.TestCase):
+    """The exact delta: the opening event line, and the absence of same-round
+    speech. The ask does not move, and neither does the deal."""
+
+    def test_the_render_differs_by_exactly_the_opening_line(self):
+        for seed in range(20):
+            a = ref_for(seed, TURNS_FIXED)
+            b = ref_for(seed, TURNS_SIMULTANEOUS)
+            for seat in range(a.n):
+                left = a.render_context(seat).splitlines()
+                right = b.render_context(seat).splitlines()
+                self.assertEqual(len(left), len(right))
+                differ = [i for i, (x, y) in enumerate(zip(left, right))
+                          if x != y]
+                self.assertEqual(len(differ), 1, (seed, seat, differ))
+                self.assertIn("Discussion opens", left[differ[0]])
+
+    def test_the_opening_line_states_the_mode(self):
+        ref = ref_for(4, TURNS_SIMULTANEOUS)
+        opening = [t for _, t in ref.public_events
+                   if t.startswith("Discussion opens")][0]
+        self.assertIn("seat 0 first", opening)
+        self.assertIn("as the round opened", opening)
+
+    def test_the_discuss_ask_is_byte_identical_to_fixed(self):
+        for seed in range(20):
+            a, b = ref_for(seed), ref_for(seed, TURNS_SIMULTANEOUS)
+            for seat in range(a.n):
+                self.assertEqual(a.ask(seat), b.ask(seat))
+
+    def test_the_vote_ask_is_byte_identical(self):
+        a, b = ref_for(3, TURNS_FIXED), ref_for(3, TURNS_SIMULTANEOUS)
+        for ref in (a, b):
+            ref.phase = Phase.VOTE
+        for seat in range(a.n):
+            self.assertEqual(a.ask(seat), b.ask(seat))
+
+    def test_the_preamble_and_the_seat_line_are_byte_identical(self):
+        for seed in range(20):
+            a = ref_for(seed, TURNS_FIXED)
+            b = ref_for(seed, TURNS_SIMULTANEOUS)
+            self.assertEqual(a.preamble(), b.preamble())
+            for seat in range(a.n):
+                self.assertEqual(a.self_line(seat), b.self_line(seat))
+
+    def test_same_seed_deals_the_same_night_under_simultaneous(self):
+        for seed in range(30):
+            a = ref_for(seed, TURNS_FIXED)
+            b = ref_for(seed, TURNS_SIMULTANEOUS)
+            self.assertEqual(a.night.dealt, b.night.dealt, seed)
+            self.assertEqual(a.night.truth, b.night.truth, seed)
+            self.assertEqual(a.night.belief, b.night.belief, seed)
+            self.assertEqual(a.night.knowledge, b.night.knowledge, seed)
+
+
+class TestFixedModeBytesAreUnmoved(unittest.TestCase):
+    """Pinned as LITERALS, not as a diff against another mode. Every recorded
+    changeling number was played under these two strings, and a mode-neutral
+    rewrite of either would silently re-baseline the pair's own control."""
+
+    def test_the_fixed_opening_event_is_the_shipped_literal(self):
+        self.assertIn(("event", "Discussion opens: 2 round(s), seat 0 first."),
+                      ref_for(4).public_events)
+
+    def test_the_fixed_discuss_ask_is_the_shipped_literal(self):
+        self.assertEqual(
+            ref_for(4).ask(0),
+            "Speak to the table. Reply as one JSON object: "
+            '{"think": "your private reasoning", '
+            '"say": "what the table hears"}. '
+            "Keep `say` under %d characters." % MAX_UTTERANCE_CHARS)
+
+    def test_fixed_publishes_as_it_speaks(self):
+        ref = ref_for(4)
+        ref.speak(0, "immediately public")
+        self.assertIn(("speech", "Seat 0: immediately public"),
+                      ref.public_events)
+
+
+class TestSimultaneousHasNoIdleAction(unittest.TestCase):
+    """The mode moves WHEN a round is heard, not whether a seat must fill its
+    turn. Silence stays the other arm's variable, or the two are one change."""
+
+    def test_listening_is_refused_under_simultaneous(self):
+        with self.assertRaises(IllegalAction):
+            ref_for(5, TURNS_SIMULTANEOUS).listen(0)
+
+    def test_an_empty_say_is_refused_under_simultaneous(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        with self.assertRaises(ParseError):
+            parse_action('{"think": "x", "say": ""}', ref, 0)
+
+    def test_the_random_policy_never_listens_under_simultaneous(self):
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        policy = RandomPolicy(random.Random(0))
+        said = {policy.act(ref, 0)["say"] for _ in range(200)}
+        self.assertNotIn("", said)
+
+    def test_any_seat_may_speak_under_simultaneous(self):
+        """The floor rule belongs to ``random-active``. Here the driver's loop is
+        the order, exactly as under ``fixed``."""
+        ref = ref_for(5, TURNS_SIMULTANEOUS)
+        self.assertEqual(ref.speak(3, "hello"), "hello")
+
+
+class TestGateOneCoversSimultaneous(unittest.TestCase):
+    def test_the_honest_simultaneous_referee_is_clean(self):
+        for seed in range(30):
+            assert_no_leak(ref_for(seed, TURNS_SIMULTANEOUS))
+
+    def test_it_is_clean_mid_round_with_a_round_still_pending(self):
+        for seed in range(30):
+            ref = ref_for(seed, TURNS_SIMULTANEOUS)
+            ref.speak(0, "a held line")
+            ref.speak(1, "another held line")
+            assert_no_leak(ref)
+
+    def test_a_leaky_simultaneous_ask_is_caught(self):
+        ref = LeaksInTheAsk.new(5, seed=5, discussion_rounds=2,
+                                turn_mode=TURNS_SIMULTANEOUS)
+        leaks = leak_audit(ref)
+        self.assertTrue(leaks)
+        self.assertEqual({seat for _, seat, _ in leaks}, {0})
+        # Every seat is on the clock under this mode, so every seat's ask is
+        # audited and the leak is attributed to all of them.
+        self.assertEqual({viewer for viewer, _, _ in leaks}, set(range(ref.n)))
+
+
+class TestTheSimultaneousDriver(unittest.TestCase):
+    def test_a_simultaneous_game_plays_to_a_winner_under_audit(self):
+        for seed in range(12):
+            ref = ref_for(seed, TURNS_SIMULTANEOUS)
+            rng = random.Random(seed)
+            rec = play_game(ref, {s: RandomPolicy(rng) for s in range(ref.n)})
+            self.assertIsNone(rec.error)
+            self.assertIn(rec.winner, ("village", "pack"))
+            self.assertEqual(rec.fallbacks, 0)
+
+    def test_the_record_carries_the_mode(self):
+        rng = random.Random(0)
+        rec = play_game(ref_for(5, TURNS_SIMULTANEOUS),
+                        {s: RandomPolicy(rng) for s in range(5)})
+        self.assertEqual(rec.turns, TURNS_SIMULTANEOUS)
+
+    def test_every_utterance_reached_the_table_by_the_vote(self):
+        """A withheld round that is never flushed is a transcript the seats were
+        charged for and never read."""
+        rng = random.Random(3)
+        rec = play_game(ref_for(3, TURNS_SIMULTANEOUS),
+                        {s: RandomPolicy(rng) for s in range(5)})
+        published = [t for tag, t in rec.public_events if tag == "speech"]
+        self.assertEqual(len(published), len(rec.utterances))
+        self.assertEqual(len(rec.utterances), 10)
+
+    def test_the_decision_count_matches_the_fixed_arm(self):
+        """The pair's premise: same GPU bill, one variable."""
+        rng = random.Random(3)
+        a = play_game(ref_for(3), {s: RandomPolicy(rng) for s in range(5)})
+        b = play_game(ref_for(3, TURNS_SIMULTANEOUS),
+                      {s: RandomPolicy(rng) for s in range(5)})
+        self.assertEqual(a.decisions, b.decisions)
 
 
 if __name__ == "__main__":

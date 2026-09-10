@@ -582,6 +582,10 @@ def main() -> None:
                          "`random-active` makes a round a budget of n turns, "
                          "draws the seat on the clock afresh each turn, and "
                          "offers it the choice to listen instead of speaking. "
+                         "`simultaneous` keeps that order and that budget and "
+                         "moves when a round is heard: every seat speaks "
+                         "against the table as the round opened, and the round "
+                         "reaches the table together at its close. "
                          "A MEASURED change, off by default.")
     ap.add_argument("--notebook", action="store_true",
                     help="give each seat a private notebook it writes for itself "

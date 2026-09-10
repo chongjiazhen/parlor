@@ -29,7 +29,7 @@ from eval.run_changeling import (_chance, land, one_game, report, score,
                                  villager_votes)
 from games.changeling.player import RandomPolicy
 from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
-                                      ChangelingReferee)
+                                      TURNS_SIMULTANEOUS, ChangelingReferee)
 from games.changeling.roles import SETUPS
 
 
@@ -82,6 +82,11 @@ class TestTheTurnModeReachesTheRecord(unittest.TestCase):
     def test_the_flag_reaches_the_record(self):
         rec = one_game(0, make_args(turns=TURNS_RANDOM_ACTIVE))
         self.assertEqual(rec.turns, TURNS_RANDOM_ACTIVE)
+        self.assertIsNone(rec.error)
+
+    def test_the_simultaneous_flag_reaches_the_record(self):
+        rec = one_game(0, make_args(turns=TURNS_SIMULTANEOUS))
+        self.assertEqual(rec.turns, TURNS_SIMULTANEOUS)
         self.assertIsNone(rec.error)
 
 
