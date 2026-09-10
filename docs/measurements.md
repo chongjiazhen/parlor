@@ -1831,3 +1831,86 @@ Not measured: whether a prohibition a seat must ACT against - rather than one it
 merely reads - moves the refusal rate. The seventeen strings are all standing
 instructions; none of them is a live constraint the table tests. Different arm,
 no criterion.
+
+## changeling notebook - a memory that survives the turn is NOT SHOWN, READ 2026-09-10
+
+`docs/changeling-notebook-criterion.md`, created 2026-09-02T11:22:00Z and not
+edited after launch. `py -3 -m eval.notebook_pair_verdict`, exit 0, no void.
+The question S20 asked: does a read a seat wrote down in round 1 change how it
+votes? `--notebook` hands each seat back its own last six lines on every later
+call; the control re-derives its read from the transcript alone.
+
+Record `eval/records/cl-notebook.json`, 200 games on seeds 5000..5199, 196
+scored, **15533 s (4.31 h)** on `qwen36-35b-a3b-iq3`, fired by Scheduled Task
+at 02:00 local and landed 06:18; control is S22's `cl-rounds2.json`, the same
+200 seeds without the flag. The settings pin holds on both records - the control
+carries no `notebook` key and the scorer reads that absence as off, the arm
+SAYS `true`. **The launch-order obligation is met**: `slice/changeling-source-rules`
+was unmerged when the task fired, so both arms played the same night rules.
+
+**Fallback first: 10/3000 = 0.33% on the notebook arm against 13/3000 = 0.43%
+on the control.** Nothing voids; both blind strata carry 251 votes against the
+150-vote floor. The ~1.1 kB the notebook adds to a full render did NOT raise the
+refusal rate, which was the payload-budget finding the criterion said to report
+if it appeared.
+
+**Primary, blind villager accuracy, notebook minus without:**
+
+| arm | blind hits | accuracy | Wilson 95% | bootstrap-by-game |
+|---|---|---|---|---|
+| `rounds2` (control) | 119/251 | **47.41%** | [41.32%, 53.58%] | [40.16%, 54.43%] |
+| `notebook` | 110/251 | **43.82%** | [37.83%, 50.01%] | [36.96%, 50.97%] |
+
+Difference **-3.59%**, Newcombe 95% **[-12.19%, +5.10%]**, paired game bootstrap
+[-13.16%, +5.86%]. **The interval includes zero: NOT SHOWN.** Gate #3 holds on
+both arms - each Wilson floor clears the 35.84% reference, and the shared random
+arm's own 35.44% agrees with it inside the tolerance, so the reference is the bar.
+
+**The free read went the way the criterion said it would not need to.** Village
+win rate 97/196 = 49.49% [42.57%, 56.43%] on the control against 78/196 =
+39.80% [33.20%, 46.78%] with the notebook, a 9.7-point drop whose Wilson
+intervals barely overlap. The criterion predicted memory would move deduction
+MORE than wins; the point estimates moved the other way, deduction -3.6 and wins
+-9.7, both toward worse. Neither is a decision - the win rate was declared a free
+read before launch and stays one - but the direction is the one `AGENTS.md`
+warns about: a memory that carries a wrong first read anchors it, and this box has
+already inverted once on more context. `docs/decisions.md` recorded on
+2026-09-06 that `--notebook` should show no gain; it showed none.
+
+**Second free read, observational and unplanned: the notebook HALVED the
+rule-refused attempts.** 135/3135 against the control's 280/3280, recovered
+3.43% against 7.60%. A seat that re-reads its own last line writes a legal
+action more often on the first try. Not a criterion statistic and not quotable
+as an effect; it is a `queue.md`-shaped finding only if a later arm wants a
+cheaper refusal rate, and no such arm is open.
+
+**What seats wrote**: 2967 of 3000 decisions carry a non-empty `note`, 33 are
+blank. The lines are what the ask invites - a wolf pair, a suspect list, a claim
+judged fake or genuine. Whether the vote follows the last note is readable off
+the JSONL with no GPU and was not read here.
+
+**Seventh consecutive NOT SHOWN on a changeling prompt arm.** The largest prompt
+change on the shelf, at the same ~8.5-point half-width the phrasing arm escaped
+by moving to a refusal primary, and it still cannot distinguish -3.6 from zero.
+The row that ranks the remaining frozen arms is unchanged by this read except in
+one respect: the direction argument for standing context now has three nulls and
+one inversion against it on this model, and no measured gain.
+
+**Pace, scored a fifth time.** Priced off the control's own 17900 s at identical
+settings and call count, ETA ~07:10 local; the marker landed 06:18, elapsed
+15533 s, **-13%**. The call model held (identical seat mix, identical call
+count); the per-call cost fell, consistent with the halved refusal rate above -
+fewer retries is fewer upstream seconds. The s/call caveat in `queue.local.md`
+cuts both ways.
+
+**The verdict tool was BROKEN when this record landed**, the same `own_bar`
+signature break the phrasing read found on 2026-09-08, and it crashed
+`TypeError` at exit 1 after printing the fallback read. Fixed here in all three
+remaining callers - `notebook_pair_verdict`, `briefing_pair_verdict`,
+`turns_pair_verdict` - by `seats=seats_in(ctrl.games[0])`, the deck read off the
+control's own record. `turns_pair_verdict` was the one that would have bitten
+forward, on the first real use of an arm not yet launched.
+
+Not measured: whether the notebook's content, rather than its presence, is what
+moved the win rate - a seat writing a wolf pair down in round 1 and voting on it
+in round 2 is a mechanism the JSONL can show and this read did not open.

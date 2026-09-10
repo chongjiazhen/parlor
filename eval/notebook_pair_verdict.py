@@ -35,6 +35,7 @@ from eval.skin_pair_verdict import (
     accuracy,
     load,
     own_bar,
+    seats_in,
     verdict,
 )
 
@@ -108,7 +109,7 @@ def report(records: Path) -> int:
     for n in ARMS:
         arm = live[n]
         hits, k = arm.blind
-        bar, note = own_bar(ctrl.blind_rate)
+        bar, note = own_bar(ctrl.blind_rate, seats=seats_in(ctrl.games[0]))
         wil = wilson(hits, k)
         boot = bootstrap_ci(arm.scored, lambda s: accuracy(s, BLIND))
         holds = wil is not None and wil[0] > bar

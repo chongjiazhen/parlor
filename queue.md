@@ -145,6 +145,9 @@ fallback-rate primary escaped the ~8.5-point accuracy half-width, and it came
 back null on the better-powered statistic too - so the half-width is not what is
 hiding these effects. **The rest are now unranked with that in hand**, and the
 re-rank is a call, not a default. Rule: `docs/decisions.md` 2026-09-06.
+**NOTEBOOK IS READ, 2026-09-10** - NOT SHOWN at -3.59% [-12.19%, +5.10%], the
+seventh null; win rate fell 9.7 points as a free read. **Nothing left on the
+list must run before source-rules; the merge is FREE.**
 
 **GPU order and its 09-03 re-rank are `docs/decisions.md` §GPU order.** The
 2026-09-04 card cleared that set: partner, both mixed arms and briefing are RUN
@@ -167,22 +170,6 @@ behind each is `docs/open-arms.md`; read the entry before taking the row**, and
 the reference each names is indexed in `docs/README.md`. A second index here is
 the one that goes stale.
 
-- [ ] **Three verdict tools crash on a signature move, and the break is
-      silent until called.** `15a1eb5` made `eval.gate3_bar.own_bar`'s `seats`
-      keyword-only with no default and updated two of six callers.
-      `phrasing_pair_verdict` was fixed 2026-09-08 in the course of reading its
-      arm; `briefing_pair_verdict`, `notebook_pair_verdict` and
-      `turns_pair_verdict` still call `own_bar(ctrl.blind_rate)` and raise
-      `TypeError` at exit 1, AFTER printing the settings pin and the primary
-      read. Exit 1 with a partial read is not the audited exit 3 a refusal owes,
-      so a reader gets figures with no verdict under them. Fix is one line each -
-      `seats=seats_in(c.games[0])`, the deck off the control's own record. **What
-      is NOT measured: whether any published number came off a crashed run.** All
-      three arms were READ before the signature moved, so their figures predate
-      the break; nobody has re-run them to confirm the tools still reproduce what
-      `docs/measurements.md` quotes, and until someone does that is an assumption.
-      `turns_pair_verdict` is the one that bites forward - its two arms are
-      unlaunched, so it will crash on first real use.
 - [ ] **The next criterion written must take its power from `eval.deal_census`.**
       The instrument landed 2026-09-04 and the gap it answers is real: the partner
       criterion took ~198 partner-eligible votes from seeds 5000..5199 and ran on
@@ -270,13 +257,6 @@ Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
 unlaunched, and waits on the merge list above:
 
-- [ ] **A per-seat private notebook.** Promoted to `core/notebook.py` (two games
-      needed it); `--notebook` on the changeling runner, notes stamped by round,
-      off by default and byte-identical off. Criterion
-      `docs/changeling-notebook-criterion.md`, one arm against `cl-rounds2.json`,
-      recipe `eval/runs/changeling-notebook-arm.cmd <log>`, read
-      `py -3 -m eval.notebook_pair_verdict`. Must RUN before the source-rules
-      merge. Nothing quotable until it has.
 - [ ] **Turn-taking is two arms, not one.** `--turns random-active` (S27) makes a
       round a budget of n turns, the floor drawn with replacement from the seed's
       own stream and the active seat offered an idle `listen`. `--turns
