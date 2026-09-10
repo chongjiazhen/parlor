@@ -48,7 +48,11 @@ from games.changeling.test_referee import LeaksOwnTruth
 
 
 #: sha256 of ``corpus(AS_IS)``, computed on the tree before this module landed.
-GOLDEN_AS_IS = "060bace18231558a63bec3f15427eabf6fec6fd4df2a3cff26ad8b35de091801"
+#: RE-BASELINED 2026-09-10 by the source-rules merge: the role-card lines gained
+#: "may" (a night card can decline) and the lone-wolf centre peek. That is a rules
+#: change, not a phrasing change, and every changeling record before it is read
+#: against the old bytes. Prior pin: 060bace18231558a63bec3f15427eabf6fec6fd4df2a3cff26ad8b35de091801
+GOLDEN_AS_IS = "e03384ee782603d490876102b221cc0f875f241de8def8039f660ec032aa434d"
 
 #: Steering vocabulary the pass exists to remove. Each entry must appear in the
 #: `as-is` corpus and be gone from the `positive` one - a token that fails the

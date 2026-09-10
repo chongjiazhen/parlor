@@ -93,6 +93,24 @@ class Card:
     looks_after_acting: bool = False
     #: Does this card see the other holders of its own key at ``MEET``?
     meets_own_kind: bool = False
+    #: May this card's holder DECLINE its act? The source says "may" for three of
+    #: the eight and "must" for the one that swaps itself blind, and the arena
+    #: modelled all of them as mandatory until 2026-09-02 - a declared house call,
+    #: because a declined act was a no-op move the night refused rather than
+    #: resolved. It is card data because the split is per card and not per act: a
+    #: pass at the blind swap is an ILLEGAL action, refused on the same path as any
+    #: other illegal target, and folding it into the act would make the two
+    #: indistinguishable.
+    declinable: bool = False
+    #: Does a holder that meets NOBODY get offered one ``centre`` card instead?
+    #:
+    #: The source's lone-wolf option, built 2026-09-02. Card data rather than a
+    #: consequence of ``meets_own_kind``, and that is the point: a village pair
+    #: that woke alone reading a face-down card is a different card from the one
+    #: the source describes, so `kindred` must not inherit it. It hands the one
+    #: seat whose class was ``none`` by the deal an ``identity``-class reveal, and
+    #: RULES.md carries what that costs the stratum the gate is cut on.
+    peeks_when_alone: bool = False
     #: How the referee names a fellow of this kind. A template over ``seat`` and
     #: ``name`` (the theme's word for this card), used only by a card that meets.
     #:
@@ -111,17 +129,22 @@ class Card:
 
 
 PACK = Card("pack", Side.PACK, Act.MEET, "identity", meets_own_kind=True,
+            declinable=True, peeks_when_alone=True,
             kin_form="Seat {seat} is one of your own.",
-            power="wakes first and sees every other seat holding this same card")
-SPOTTER = Card("spotter", Side.VILLAGE, Act.LOOK, "identity",
-               power="looks at one other seat's card, or at two {centre} cards")
+            power=("wakes first and sees every other seat holding this same card; "
+                   "one that wakes with nobody may look at one {centre} card "
+                   "instead"))
+SPOTTER = Card("spotter", Side.VILLAGE, Act.LOOK, "identity", declinable=True,
+               power="may look at one other seat's card, or at two {centre} cards")
 SWAPPER = Card("swapper", Side.VILLAGE, Act.TAKE, "identity",
-               looks_after_acting=True,
-               power=("takes one other seat's card and leaves its own in exchange, "
-                      "then looks at what it took. The other seat is not told"))
+               looks_after_acting=True, declinable=True,
+               power=("may take one other seat's card and leave its own in "
+                      "exchange, then looks at what it took. The other seat is "
+                      "not told"))
 SWITCHER = Card("switcher", Side.VILLAGE, Act.SWITCH, "positional",
-                power=("exchanges the cards of two OTHER seats without looking at "
-                       "either. Neither of them is told"))
+                declinable=True,
+                power=("may exchange the cards of two OTHER seats without looking "
+                       "at either. Neither of them is told"))
 DECEIVED = Card("deceived", Side.VILLAGE, Act.DRINK, "false",
                 # ``{a_centre}`` carries the article, because the skin supplies the
                 # noun and only the skin knows which article it takes. Hardcoding

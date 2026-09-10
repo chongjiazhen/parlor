@@ -32,7 +32,13 @@ class TestAgainstBlocksAlreadyPlayed(unittest.TestCase):
 
 
 class TestTheBlindStratumAgreesWithAPlayedRecord(unittest.TestCase):
-    """`cl-partner-random.json` scored 1252 blind votes over its 1000 deals.
+    """`cl-partner-random.json` scored 1252 blind votes over its 1000 deals,
+    under the night rules BEFORE the source-rules merge of 2026-09-10. Under the
+    source rules the same 1000 deals census 1035: a lone pack now peeks a centre
+    card, so a seat that was blind is told something, and the stratum shrinks.
+    The 1252 is what that record says and stays right for that record; the 1035
+    agrees with no played record yet, and the first control played under the
+    source rules on seeds 17000..17999 is what re-verifies it.
 
     Three filters have to match `run_changeling`'s exactly or this misses:
     unwinnable games score nothing, pack holders are not villager votes, and
@@ -40,9 +46,9 @@ class TestTheBlindStratumAgreesWithAPlayedRecord(unittest.TestCase):
     here as a wrong total rather than as a plausible one.
     """
 
-    def test_the_blind_census_reproduces_the_recorded_1252(self):
+    def test_the_blind_census_under_the_source_rules_is_1035(self):
         self.assertEqual(census(1000, seed=17000, statistic="blind").eligible,
-                         1252)
+                         1035)
 
 
 class TestTheInstrumentDiscriminates(unittest.TestCase):

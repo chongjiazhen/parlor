@@ -153,15 +153,44 @@ class TestVoteRecordStrata(unittest.TestCase):
         """The case the change exists for, asserted by name rather than left to the
         aggregate. It occurs in 42.6% of seated `pack` seats, so a sweep this size
         cannot miss it - and if it ever does, that is a deal bug, not a flaky
-        test."""
-        found = 0
+        test.
+
+        Since the source rules (2026-09-02) a lone wolf may peek a centre card,
+        and the CONTROL never declines, so under it a lone MEET seat is always
+        told something and lands in `identity`. The blind case needs a chooser
+        that declines the peek; both halves are asserted, by name.
+        """
+        from games.changeling.night import PASS, random_chooser
+
+        def declining(rng):
+            base = random_chooser(rng)
+
+            def choose(seat, act, options):
+                return PASS if PASS in options else base(seat, act, options)
+            return choose
+
+        found = blind = 0
         for ref, rec in self.games():
             for v in rec.votes:
                 if (ref.night.dealt[v.seat].meets_own_kind
-                        and not ref.night.knowledge[v.seat]):
+                        and not any(k.label.startswith("fellow-")
+                                    for k in ref.night.knowledge[v.seat])):
                     found += 1
-                    self.assertEqual(v.knowledge_class, "none")
+                    self.assertTrue(ref.night.knowledge[v.seat],
+                                    "a lone MEET seat declined under the control")
+                    self.assertEqual(v.knowledge_class, "identity")
         self.assertGreater(found, 0, "no lone MEET seat in 120 games - check the deal")
+        for seed in range(120):
+            ref = ChangelingReferee.new(5, seed=seed, discussion_rounds=1,
+                                        choose=declining(random.Random(seed)))
+            rec = play_game(ref, {s: RandomPolicy(random.Random(seed))
+                                  for s in range(5)})
+            for v in rec.votes:
+                if (ref.night.dealt[v.seat].meets_own_kind
+                        and not ref.night.knowledge[v.seat]):
+                    blind += 1
+                    self.assertEqual(v.knowledge_class, "none")
+        self.assertGreater(blind, 0, "no lone MEET seat declined in 120 games")
 
     def test_the_three_voter_booleans_come_apart(self):
         """holds / believes / diverged are separate columns because in this game

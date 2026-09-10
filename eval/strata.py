@@ -38,8 +38,12 @@ def dealt_class(night, seat: int) -> str:
     return night.dealt[seat].knowledge_class
 
 
-def census(setup: Setup, nights: int, seed: int) -> dict:
-    """Resolve ``nights`` nights and count seats by stratum under both rules."""
+def census(setup: Setup, nights: int, seed: int, choose=None) -> dict:
+    """Resolve ``nights`` nights and count seats by stratum under both rules.
+
+    ``choose`` is forwarded to ``resolve_night``; the default is the control, which
+    never declines, so a census that wants to see the declines the source rules
+    added passes a chooser that does."""
     rng = random.Random(seed)
     told: Counter = Counter()
     dealt: Counter = Counter()
@@ -48,10 +52,18 @@ def census(setup: Setup, nights: int, seed: int) -> dict:
     blind_villagers = 0
     told_nothing_but_labelled = 0
     villager_identity_dealt = 0
-    meet_seats = meet_without_fellow = 0
+    meet_seats = meet_without_fellow = meet_lone_peeked = 0
+    #: Seats the night told NOTHING, counted under the class their DEAL would have
+    #: labelled them. This is the whole of the gap between the two rules, and it
+    #: needs its own counter since 2026-09-02: while every act was mandatory the
+    #: only way to be told nothing was to be a MEET card that met nobody, so the
+    #: gap was one cell to one cell and `meet_without_fellow` measured all of it.
+    #: Three cards may now decline, so a spotter and a swapper can leave
+    #: `identity` and a switcher can leave `positional`.
+    told_nothing_by_class: Counter = Counter()
 
     for _ in range(nights):
-        night = resolve_night(setup, rng, choose=None)
+        night = resolve_night(setup, rng, choose=choose)
         for seat in range(setup.n):
             t, d = night.knowledge_class(seat), dealt_class(night, seat)
             told[t] += 1
@@ -63,10 +75,19 @@ def census(setup: Setup, nights: int, seed: int) -> dict:
                 blind_villagers += 1
                 if d != "none":
                     told_nothing_but_labelled += 1
+            if not night.knowledge[seat] and d != "false":
+                told_nothing_by_class[d] += 1
             if night.dealt[seat].meets_own_kind:
                 meet_seats += 1
-                if not night.knowledge[seat]:
+                # A FELLOW reveal, not any reveal. A lone wolf that took the
+                # centre peek holds knowledge and still met nobody, so counting
+                # empty knowledge here stopped measuring the meeting the moment
+                # the peek landed.
+                if not any(k.label.startswith("fellow-")
+                           for k in night.knowledge[seat]):
                     meet_without_fellow += 1
+                    if night.knowledge[seat]:
+                        meet_lone_peeked += 1
 
     seats = nights * setup.n
     return {
@@ -77,6 +98,8 @@ def census(setup: Setup, nights: int, seed: int) -> dict:
         "villager_identity_dealt": villager_identity_dealt,
         "meet_seats": meet_seats,
         "meet_without_fellow": meet_without_fellow,
+        "meet_lone_peeked": meet_lone_peeked,
+        "told_nothing_by_class": told_nothing_by_class,
     }
 
 
@@ -93,8 +116,13 @@ def report(name: str, c: dict) -> list[str]:
         "",
         f"   MEET seats given no fellow reveal   {c['meet_without_fellow']}/"
         f"{c['meet_seats']} "
-        f"({c['meet_without_fellow'] / c['meet_seats']:.1%})"
+        f"({c['meet_without_fellow'] / c['meet_seats']:.1%}), of which "
+        f"{c['meet_lone_peeked']} took the lone peek instead"
         if c["meet_seats"] else "   no MEET card in this deck",
+        "   seats told nothing, by the class their DEAL would have given them: "
+        + ", ".join(f"{cls} {c['told_nothing_by_class'][cls]}"
+                    for cls in KNOWLEDGE_CLASSES
+                    if c["told_nothing_by_class"][cls]),
         f"   blind villager seat-nights          {c['blind_villagers']}",
         f"   ...of those, MISLABELLED pre-S10    {c['told_nothing_but_labelled']} "
         f"({c['told_nothing_but_labelled'] / c['blind_villagers']:.1%} of the "

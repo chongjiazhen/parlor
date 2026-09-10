@@ -44,11 +44,11 @@ down. The centre is real: cards there are out of play but reachable.
 
 | card key | side | count | what the night lets it DO |
 |---|---|---|---|
-| `pack` | evil | 2 | wakes with the other `pack` and sees who it is |
-| `spotter` | good | 1 | looks at ONE other seat's card, or at TWO centre cards |
-| `swapper` | good | 1 | takes another seat's card, gives that seat its own, and **looks** at what it took |
-| `switcher` | good | 1 | swaps the cards of TWO OTHER seats, and does **not** look |
-| `deceived` | good | 1 | swaps its own card with a centre card, and does **not** look |
+| `pack` | evil | 2 | wakes with the other `pack` and sees who it is; one that wakes alone **may** view ONE centre card instead |
+| `spotter` | good | 1 | **may** look at ONE other seat's card, or at TWO centre cards |
+| `swapper` | good | 1 | **may** take another seat's card, giving that seat its own, and **looks** at what it took |
+| `switcher` | good | 1 | **may** swap the cards of TWO OTHER seats, and does **not** look |
+| `deceived` | good | 1 | **must** swap its own card with a centre card, and does **not** look |
 | `bystander` | good | 2 | nothing |
 
 **You act on the card you were DEALT. You win with the card you HOLD at dawn.**
@@ -66,18 +66,66 @@ family and it is here to keep a tenth of every run from being noise.
 ## Night order, and why it is the interesting part
 
 1. `pack` - the pack wakes together and sees its own members. **A lone `pack` is
-   offered nothing**: the source's option that lets a single wolf view one
-   centre card is not built, and it is a house call rather than an omission
-   (2026-09-02) - it would hand the one seat whose knowledge class is `none` by
-   the deal an `identity`-class reveal and move the stratum the gate is cut on.
-   Likewise every night act here is mandatory where the source says "may": a
-   declined act is a no-op move, and the arena refuses those rather than model
-   them. **Both are queued to be built to the source** (`queue.md`).
-2. `spotter` - looks.
-3. `swapper` - takes, and looks at what it took.
-4. `switcher` - swaps two other seats, blind.
-5. `deceived` - swaps itself with a centre card, blind.
+   offered ONE centre card**, and may decline it (`peeks_when_alone`).
+2. `spotter` - looks, or declines.
+3. `swapper` - takes and looks at what it took, or declines.
+4. `switcher` - swaps two other seats blind, or declines.
+5. `deceived` - swaps itself with a centre card, blind. **Not declinable.**
 6. `waker` - looks at its own card, after everything.
+
+### Both house calls are BUILT to the source - 2026-09-02, and both re-baseline
+
+Until this date the arena diverged from the source twice, and each divergence was
+a declared house call rather than an omission. Both are now built, and the notes
+below are what a reader of an older record needs.
+
+**The lone-wolf peek.** The source lets a wolf that wakes with nobody view one
+centre card; the arena offered it nothing, on the argument that the option hands
+the one seat whose knowledge class is `none` by the deal an `identity`-class
+reveal and moves the stratum THE GATE is cut on. That argument was right about the
+consequence and is not a reason to leave the rules wrong, so the option is built
+and the consequence is recorded here instead of avoided. The reveal is about a
+CENTRE card and names no holder, it renders in the same sentence the spotter's
+centre reading renders in (`referee.centre_reveal_forms`, soundness surface 4),
+and the class is keyed on the reveal per S10: a peek makes the seat `identity`, a
+declined peek leaves it `none`.
+
+**The declinable acts.** The source says "may" for `spotter`, `swapper` and
+`switcher`; the arena made every act mandatory, on the argument that a declined
+act is a no-op move the arena refuses rather than models. It models them now, as
+a `PASS` option in the same shape every other night choice takes, and a declined
+act is a no-op that leaves its seat with no reveal - so `identity` and
+`positional` both acquired a way out that only `none` had before. `deceived` is
+"must", and a pass at its step is an ILLEGAL action refused on the same path as
+any other illegal target, counted like any other refusal.
+
+**What this re-baselines. No record written before this commit is comparable on
+these axes.**
+
+- **The strata.** The lone-pack stratum MOVES: a seat that was `none` by the deal
+  is now `identity` whenever it peeks - and under the control it ALWAYS peeks,
+  so on `SETUP_5` the S10 gap between the two rules is zero on a random arm. And
+  `positional` acquires a leak into `none` for the first time, which the S10
+  table below could not show because nothing could decline. Both moves are
+  properties of a chooser that declines; `eval.strata` takes one to show them.
+  Re-run `py -3 -m eval.strata`; the figures in §Keyed on the reveal were
+  measured under mandatory acts and no peek.
+- **The fallback rate**, which every number in this repo ships beside, now has a
+  refusal it never had - a `deceived` pass - and **the control cannot reach it**:
+  the night is chosen by `random_chooser`, which never proposes an illegal move.
+  It counts only once a model chooses its own night (`player.py`).
+- **The chance baseline.** The random control never declines - a decline is a
+  choice, and the control chooses nothing (`random_chooser`, the merge condition
+  of 2026-09-02) - but it takes the lone-wolf peek every time, at a random slot.
+  §The chance baseline, MEASURED prices a different game.
+- **Every seeded night.** The night draws differently, so a seed does not reproduce
+  the night it reproduced before this commit.
+- **The preamble bytes.** Every one of the four acting cards' power clauses moved:
+  three say "may", `deceived` says "must", and `pack` states the lone peek. §The
+  public rules text has to state what each card DOES is why they have to - a seat
+  that does not know a card MAY decline cannot evaluate a claim of having seen
+  nothing - and `docs/model-facing-text.md` is why that makes this a prompt edit.
+  No arm run before this commit shares a preamble with one run after it.
 
 **Order is a knowledge-invalidating device, not ceremony.** Each step acts on the
 state left by the one before, so earlier knowledge decays:
@@ -106,7 +154,7 @@ belief wrong by construction, and it is handed no reveal a count could see.
 
 | dealt card | knowledge class **if the reveal happens** | what it holds |
 |---|---|---|
-| `pack` | `identity` | the other `pack` seat, by identity |
+| `pack` | `identity` | the other `pack` seat by identity, or - waking alone - one centre card |
 | `spotter` | `identity` | one other seat's exact card, or two centre cards |
 | `swapper` | `identity` | its own new card, and that its victim now holds `swapper` |
 | `switcher` | `positional` | that seats A and B exchanged. **Not what either one is** |
@@ -145,6 +193,11 @@ the `identity` label**, and THE GATE is cut on blind villagers.
 Recomputable, and that is the point - `py -3 -m eval.strata`, which resolves nights
 and counts, no model and no GPU. Both rules side by side, because the size of the
 change is the claim:
+
+**Measured under mandatory acts and no lone-wolf peek**, both of which changed on
+2026-09-02 (§Both house calls are BUILT). The move the table shows is real and the
+mechanism it names still runs; the CELLS are superseded, and `py -3 -m eval.strata`
+is the answer rather than any figure quoted here.
 
 | `SETUP_5`, 4000 nights, 20000 seat-nights (`--seed 11`) | TOLD (S10) | DEALT (pre-S10) |
 |---|---|---|
