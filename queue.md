@@ -123,9 +123,8 @@ changed `RULES.md` inside an imported package is reported as a runtime read.
 
 No head sha: a copied sha is what goes stale, and a merge takes a name.
 
-| branch | what it carries |
-|---|---|
-| `slice/fanout-simul` | `--turns simultaneous` - REBASED onto main 2026-09-10 after source-rules, byte-identity pins green, the owed `_BRIEFING_DAY_LINE` entry landed on the branch (`f86a93f`), full suite 2227 passed in its worktree. **Merge-ready; nothing runs before it.** |
+**The merge list is EMPTY, 2026-09-10.** Every slice branch is on main; the
+next arm is a ranking question among the frozen rows below.
 
 **MERGED 2026-09-10:** `changeling-source-rules` - three additive import
 conflicts, the `as-is` phrasing pin and the blind deal census RE-PINNED to the
@@ -133,7 +132,9 @@ new rules (role cards say "may", a lone pack peeks a centre card: seeds
 17000..17999 census 1035 blind votes, was 1252). **Every changeling record before
 this merge was played under the OLD night rules**; the next control is the
 post-merge baseline and no earlier record pairs with anything played now.
-`fanout-simul` is rebased on it; next is that merge.
+**MERGED 2026-09-10:** `fanout-simul` - rebased onto it first, one README
+conflict taking HEAD, byte-identity pins green, the owed `_BRIEFING_DAY_LINE`
+entry landed on the branch. Suite 2236 passed, 14 skipped.
 **MERGED 2026-09-07:** `notebook-reconcile` - suite 2165 passed, 14
 skipped, 721 subtests, phrasing pin intact. **MERGED 2026-09-04, freeze
 lifted:** `fanout-print`, `fanout-wolf`,
@@ -162,12 +163,10 @@ and READ (`docs/measurements.md`), briefing terminal 2026-09-04T21:52 local at
 ranking question among the frozen rows below, not a queue of merges. The card is
 FREE.
 
-**One conflict pair is still foreseen.** In `games/changeling/referee.py` simul
-rewrites the turn machinery source-rules also moves: merge source-rules FIRST,
-then rebase simul onto it and re-run its 20-seed byte-identity pins, which are
-what would catch a silent drift. The `parse_action` pair is SPENT - replies
-merged over s27 2026-09-04 and the golden sha256 passed by name; re-run it again
-after any later merge touching that function.
+**Both foreseen conflict pairs are SPENT.** `parse_action`: replies merged over
+s27 2026-09-04, golden sha256 passed by name. Turn machinery: simul rebased over
+source-rules 2026-09-10, 20-seed byte-identity pins passed unchanged. Re-run
+each after any later merge touching that code.
 
 ## The queue
 
