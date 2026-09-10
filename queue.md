@@ -123,8 +123,10 @@ changed `RULES.md` inside an imported package is reported as a runtime read.
 
 No head sha: a copied sha is what goes stale, and a merge takes a name.
 
-**The merge list is EMPTY, 2026-09-10.** Every slice branch is on main; the
-next arm is a ranking question among the frozen rows below.
+**The merge list is EMPTY, 2026-09-10.** Every slice branch is on main and the
+card is FREE; the next arm is a ranking question among the frozen rows below,
+and the first spend is the post-merge control (§The queue). What the spent list
+read, verbatim: `docs/decisions.md` 2026-09-10.
 
 **MERGED 2026-09-10:** `changeling-source-rules` - three additive import
 conflicts, the `as-is` phrasing pin and the blind deal census RE-PINNED to the
@@ -132,41 +134,15 @@ new rules (role cards say "may", a lone pack peeks a centre card: seeds
 17000..17999 census 1035 blind votes, was 1252). **Every changeling record before
 this merge was played under the OLD night rules**; the next control is the
 post-merge baseline and no earlier record pairs with anything played now.
-**MERGED 2026-09-10:** `fanout-simul` - rebased onto it first, one README
-conflict taking HEAD, byte-identity pins green, the owed `_BRIEFING_DAY_LINE`
-entry landed on the branch. Suite 2236 passed, 14 skipped.
-**MERGED 2026-09-07:** `notebook-reconcile` - suite 2165 passed, 14
-skipped, 721 subtests, phrasing pin intact. **MERGED 2026-09-04, freeze
-lifted:** `fanout-print`, `fanout-wolf`,
-`fanout-s27` + `-demo`, `fanout-replies` (carrying `fanout-neg`). Suite 1970.
-Nearly every conflict was additive - `briefing=`, `turn_mode=`, `phrasing=`
-reaching one constructor - and `docs/README.md` collided on all three until each
-took HEAD, which is the criteria class block doing what it was built for.
+**MERGED 2026-09-10:** `fanout-simul` - rebased onto it first, byte-identity
+pins green. Suite 2236 passed, 14 skipped.
 
-**Order is forced by the controls:** every prompt arm pairs against S22's
-`cl-rounds2.json`, so it must merge AND RUN before the source-rules merge
-re-baselines the rung, or its pair is void. **PHRASING IS READ, 2026-09-08** -
-NOT SHOWN on both refusal statistics and on accuracy, the sixth consecutive null
-on a changeling prompt arm (`docs/measurements.md`). It was picked because its
-fallback-rate primary escaped the ~8.5-point accuracy half-width, and it came
-back null on the better-powered statistic too - so the half-width is not what is
-hiding these effects. **The rest are now unranked with that in hand**, and the
-re-rank is a call, not a default. Rule: `docs/decisions.md` 2026-09-06.
-**NOTEBOOK IS READ, 2026-09-10** - NOT SHOWN at -3.59% [-12.19%, +5.10%], the
-seventh null; win rate fell 9.7 points as a free read. **Nothing left on the
-list must run before source-rules; the merge is FREE.**
-
-**GPU order and its 09-03 re-rank are `docs/decisions.md` §GPU order.** The
-2026-09-04 card cleared that set: partner, both mixed arms and briefing are RUN
-and READ (`docs/measurements.md`), briefing terminal 2026-09-04T21:52 local at
-18935 s. **Nothing on the re-ranked order is left unrun**, so the next arm is a
-ranking question among the frozen rows below, not a queue of merges. The card is
-FREE.
-
-**Both foreseen conflict pairs are SPENT.** `parse_action`: replies merged over
-s27 2026-09-04, golden sha256 passed by name. Turn machinery: simul rebased over
-source-rules 2026-09-10, 20-seed byte-identity pins passed unchanged. Re-run
-each after any later merge touching that code.
+**A QUEUED arm freezes main as hard as a live one.** A Scheduled Task runs the
+recipe off whatever main holds when it FIRES, so the freeze window is the QUEUE,
+`queue.local.md` holds it, and `merge-safety.py` cannot see it (no liveness
+argument by design). **Both foreseen conflict pairs are SPENT** - re-run the
+`parse_action` golden and the 20-seed turn-machinery pins after any later merge
+touching that code.
 
 ## The queue
 
@@ -237,64 +213,44 @@ the one that goes stale.
       policy at once, so "speech is evidence" is a reading, not a finding, and
       separating speech from votes is a new pair with a criterion of its own. The
       cabal half is parked with cabal's GPU program.
-- [ ] **A QUEUED arm freezes the checkout as hard as a live one, and the merge
-      list does not say so.** The list's own framing is that a branch cannot
-      touch the checkout the chain imports from, "so 'no changeling arm in
-      flight' is met on a branch and the freeze binds only the MERGE" - which
-      reads as a freeze that lifts the moment nothing is RUNNING. It does not.
-      A Scheduled Task runs `cd /d C:\parlor` and calls the recipe off whatever
-      main holds when it fires, so main is frozen from the moment an arm is
-      queued until its record lands, not from the moment it starts. Found
-      2026-09-06 with `parlor-kin-gate2-0100` queued for 01:00 and
-      `slice/changeling-source-rules` merge-ready the same afternoon: merging it
-      would have re-baselined the night rules under a pair whose live-pack half
-      (`kin1`) ran under the current ones, voiding the pair silently and costing
-      the card twice. `merge-safety.py` cannot see this - it takes no liveness
-      argument by design and answers about diffs. **The freeze window is the
-      QUEUE, and `queue.local.md` is what holds it.**
-- [ ] **Merge the changeling source rules.** Every blocker has CLEARED; what
-      remains is the ranked arms first, then the merge, then re-measure the bar.
-      Kindred re-bars after (`docs/decisions.md` 2026-09-02). Its one conflict is
-      textual and resolved in advance - the resolution, verbatim, is
-      `docs/open-arms.md` 2026-09-03.
-
 Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
-unlaunched, and waits on the merge list above:
+unlaunched, **and since 2026-09-10 every one pairs against a control that no
+longer exists**: the source-rules merge re-baselined the rung, so `cl-rounds2`
+and the mixed pair are pre-merge records and pair with nothing played now.
 
-- [ ] **Turn-taking is two arms, not one.** `--turns random-active` (S27) makes a
-      round a budget of n turns, the floor drawn with replacement from the seed's
-      own stream and the active seat offered an idle `listen`. `--turns
-      simultaneous` withholds a round until it closes, then publishes it in seat
-      order, so an agreement is one the seats reached apart - a different axis, not
-      a stronger random-active. `docs/changeling-turns-criterion.md`,
-      `eval.turns_pair_verdict`, TWO pairwise differences against `cl-rounds2`, no
-      arm-vs-arm and no multiplicity correction, stated before the runs; the shared
-      control means a void on `cl-rounds2` takes both. Round-1 agreement is a
-      required free read, because the effect can only live there. Both are playable
-      at the console on their demo branches. Cabal's own `--simultaneous`
+- [ ] **The first card spend is the post-merge control, and no frozen arm
+      launches ahead of it.** `--rounds 2` on `cl-rounds2`'s own seeds and
+      settings under the merged night rules; kindred re-bars after it
+      (`docs/decisions.md` 2026-09-02). Price it off `cl-rounds2`'s own
+      `elapsed=17900s` (~5 h, overnight by the window rule in `queue.local.md`),
+      and its criterion takes its power from `eval.deal_census` on its own block,
+      per the row above. Done when a post-merge `--rounds 2` record is TERMINAL
+      and read, and the frozen rows below name it as their control.
+- [ ] **Turn-taking is two arms, not one, and both lost their control on
+      2026-09-10.** `--turns random-active` (S27) makes a round a budget of n
+      turns, the floor drawn with replacement from the seed's own stream and the
+      active seat offered an idle `listen`. `--turns simultaneous` (merged
+      2026-09-10) withholds a round until it closes, then publishes it in seat
+      order, so an agreement is one the seats reached apart - a different axis,
+      not a stronger random-active. `docs/changeling-turns-criterion.md` binds
+      `fixed` vs `random-active` against `cl-rounds2` and names simul nowhere
+      (found 2026-09-06, argument `docs/open-arms.md` 2026-09-10); it is frozen,
+      so both halves owe a SUCCESSOR criterion naming the post-merge control,
+      `eval.turns_pair_verdict` unchanged: TWO pairwise differences, no
+      arm-vs-arm, no multiplicity correction, a void on the control takes both.
+      Round-1 agreement is a required free read, because the effect can only
+      live there. Both are playable at the console. Cabal's own `--simultaneous`
       stays built and unmeasured - two rungs, two criteria, never one. Free with
       this row: **the salience line has no measured benefit anywhere and is a
       removal candidate**, on cabal, its own arm.
-- [ ] **`--turns simultaneous` has NO criterion and cannot pair against
-      `cl-rounds2` as the row above assumes.** Found 2026-09-06 while ranking.
-      `docs/changeling-turns-criterion.md` is `fixed` vs `random-active` ONLY -
-      it names simul nowhere - and it voids any pair run after the source-rules
-      merge. The merge list puts simul AFTER that merge by its own conflict
-      resolution (merge source-rules first, then rebase simul), so the shared
-      `cl-rounds2` control the turns row claims for both halves is available to
-      random-active and not to simul. Not a blocker on anything queued: it means
-      simul owes a criterion of its own written against a POST-merge control that
-      does not exist yet, and the turns row's "a void on `cl-rounds2` takes both"
-      describes a pairing only one half can have. Done when simul has its own
-      criterion naming its own control, or the row stops claiming a shared one.
 - [ ] **The pack side is where a changeling arm has room to move.** The closed
       mixed pair measures a live model 20.92 points WORSE than the hand-written
       pack it replaced, and par on the village (`docs/measurements.md`
-      §changeling mixed cells). The control exists and the hole is stated, so an
-      arm aimed at pack play has its comparison already recorded. **No gate #3
-      claim rides on this** - the criterion named no bar and one may not be added
-      now.
+      §changeling mixed cells). The hole is stated; the control is a PRE-merge
+      record, so an arm aimed at pack play re-records its comparison under the
+      merged rules first. **No gate #3 claim rides on this** - the criterion
+      named no bar and one may not be added now.
 - [ ] **The tier census is NOT PAYABLE from any record, and `mixed-pack` is where
       that first cost something.** `HeuristicPolicy._vote` returns a seat, not the
       rung it fired on, and the vote row carries no tier - so the census must
@@ -360,14 +316,15 @@ gate #1 and machina. What remains is engine work a table depends on, not play.
       whether fallback rate and deduction move together or apart. **Each tune is
       TWO arms** - gate #2 is unreadable without that tune's own gate #3 control.
       Candidates, the two corrections to them and the one candidate already
-      measured: `docs/open-arms.md` §The RP-tune bench. **Entry condition: the
-      source-rules MERGE, not an idle card** - every frozen arm pairs against a
-      control recorded on q36, so a re-arm before those run voids them.
+      measured: `docs/open-arms.md` §The RP-tune bench. **Entry condition MET
+      2026-09-10** - the source-rules merge voided every q36 control anyway, so a
+      re-arm now costs no frozen pair; it costs its own gate #3 control per tune.
 - [ ] **Changeling: respond to measured randomness.** Four levers and their order:
       `docs/open-arms.md` §"changeling feels random". Every rules or prompt change
-      re-baselines this reading. The heuristic rung (`docs/scripted-rungs-cabal.md`
-      §0) is MERGED 2026-09-03 and says what un-random looks like here; the mixed
-      arms read it against a live seat and are the run this row now waits on.
+      re-baselines this reading, and the source-rules merge just did. The
+      heuristic rung (`docs/scripted-rungs-cabal.md` §0) is MERGED 2026-09-03 and
+      says what un-random looks like here; the mixed arms READ it against a live
+      seat (`docs/measurements.md` §changeling mixed cells), pre-merge.
 
 - [ ] **Build the Paranoia-shaped rung, branding-free** - called 2026-09-03 and
       the pre-committed falsifier did NOT fire, `docs/decisions.md`. **The gate #1
@@ -379,6 +336,36 @@ gate #1 and machina. What remains is engine work a table depends on, not play.
       keys only. **What earns `games/` here is multi-axis entitlement, not the
       setting** - a rung, not a table someone sits at. Done when a seat holds four
       orthogonal secrets and the audit distinguishes them.
+- [ ] **The adjudicator has a SIXTH decision and nothing grades it.** Handed
+      over from the tables repo 2026-09-08. It now gives a character a class as
+      data: typed effects the kernel applies with no ruling, and a **prose**
+      ability - one sentence the referee reads under the character's name. The
+      referee prompt gains a decision beside the five in `docs/durf-rung.md`
+      §The kernel / adjudicator line: **does this prose ability govern the
+      declaration in front of you?** - rule it as written, it applies when its
+      stated condition holds and never otherwise. Same False Pass / False Check
+      shape as decision 4, recurs whenever a templated character declares, and
+      today it ships as an unmeasured play convenience. Two entry conditions
+      bite. (1) `games/durf/fixtures/` is bonus-scale and the consuming chassis
+      refuses a bonus-scale sheet by name, so this fixture needs roll-under,
+      score-scale sheets that no tooling on either side authors yet. (2) **No
+      source text from the system it is modelled on may enter the tree**
+      (licence, `.scratch/ttrpg-rulesets.md`), so a label rests on the
+      template's OWN prose sentence and the one rule above, never on a rulebook
+      line - otherwise the DURF discipline unchanged: labelled BEFORE any model
+      runs, every label carrying its sentence, floor / judgment / trap tiers with
+      the floor as the instrument control, degenerate baselines (always-applies,
+      never-applies) counted from the file with their denominator named. **This
+      is the first arm whose subject exists only in the consumer's kernel**, so
+      how an arm reaches it through `core.seam` is decided before a declaration
+      is written, or the first kernel move re-baselines the labels. Done when a
+      labelled declaration set exists for the sixth decision against one fixed
+      scenario with at least two templated characters, each holding one prose
+      ability whose condition is sometimes met and sometimes not; tiers and
+      balance counted in its README; a scorer in `eval/` derives the degenerate
+      bars from the labels; and one run reads floor accuracy near ceiling before
+      any number about the decision is quoted. Consumer-side pointers:
+      `.scratch/durf-sixth-decision.md`.
 
 - [ ] **A browser front-end for a human seat.** A SECOND implementation of the
       `complete_meta` seam (`core/seam.py` §Transport), not a rewrite; v1 ships

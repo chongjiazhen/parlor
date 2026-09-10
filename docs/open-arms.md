@@ -868,3 +868,22 @@ asks stay in `queue.md`; the argument is here, unrewritten.
       in the tree passes `--heartbeat`, and the flag is not on main. It was the
       belfry session-memory row's slot, read onto this one.
 
+
+## 2026-09-10 - moved from queue.md
+
+The simul-has-no-criterion row, verbatim. It closed when the source-rules merge
+voided `cl-rounds2` for BOTH turns halves, which made the asymmetry it names moot
+and folded it into the turns row in `queue.md`.
+
+- [ ] **`--turns simultaneous` has NO criterion and cannot pair against
+      `cl-rounds2` as the row above assumes.** Found 2026-09-06 while ranking.
+      `docs/changeling-turns-criterion.md` is `fixed` vs `random-active` ONLY -
+      it names simul nowhere - and it voids any pair run after the source-rules
+      merge. The merge list puts simul AFTER that merge by its own conflict
+      resolution (merge source-rules first, then rebase simul), so the shared
+      `cl-rounds2` control the turns row claims for both halves is available to
+      random-active and not to simul. Not a blocker on anything queued: it means
+      simul owes a criterion of its own written against a POST-merge control that
+      does not exist yet, and the turns row's "a void on `cl-rounds2` takes both"
+      describes a pairing only one half can have. Done when simul has its own
+      criterion naming its own control, or the row stops claiming a shared one.

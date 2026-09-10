@@ -1056,3 +1056,66 @@ and only one of them has to sit with the party that publishes the number.
 Entitlement may safely stay table-side; the sentinel corpus may not. It decides
 NOTHING about who owns DURF, which is an open row in another tree and the
 operator's call.
+
+## 2026-09-10 - moved from queue.md, the merge list is spent
+
+The source-rules and simul merges landed 2026-09-10 and the list emptied. What it
+held while it was live, unrewritten - the merge lines, the order the controls
+forced, the GPU re-rank and the conflict pairs - then the two rows it closed: the
+queued-arm freeze finding, now one paragraph in the list itself, and the merge
+row. **Every changeling record before the merge is a pre-merge record**, and the
+consequence is `queue.md` §The queue.
+
+**MERGED 2026-09-07:** `notebook-reconcile` - suite 2165 passed, 14
+skipped, 721 subtests, phrasing pin intact. **MERGED 2026-09-04, freeze
+lifted:** `fanout-print`, `fanout-wolf`,
+`fanout-s27` + `-demo`, `fanout-replies` (carrying `fanout-neg`). Suite 1970.
+Nearly every conflict was additive - `briefing=`, `turn_mode=`, `phrasing=`
+reaching one constructor - and `docs/README.md` collided on all three until each
+took HEAD, which is the criteria class block doing what it was built for.
+
+**Order is forced by the controls:** every prompt arm pairs against S22's
+`cl-rounds2.json`, so it must merge AND RUN before the source-rules merge
+re-baselines the rung, or its pair is void. **PHRASING IS READ, 2026-09-08** -
+NOT SHOWN on both refusal statistics and on accuracy, the sixth consecutive null
+on a changeling prompt arm (`docs/measurements.md`). It was picked because its
+fallback-rate primary escaped the ~8.5-point accuracy half-width, and it came
+back null on the better-powered statistic too - so the half-width is not what is
+hiding these effects. **The rest are now unranked with that in hand**, and the
+re-rank is a call, not a default. Rule: `docs/decisions.md` 2026-09-06.
+**NOTEBOOK IS READ, 2026-09-10** - NOT SHOWN at -3.59% [-12.19%, +5.10%], the
+seventh null; win rate fell 9.7 points as a free read. **Nothing left on the
+list must run before source-rules; the merge is FREE.**
+
+**GPU order and its 09-03 re-rank are `docs/decisions.md` §GPU order.** The
+2026-09-04 card cleared that set: partner, both mixed arms and briefing are RUN
+and READ (`docs/measurements.md`), briefing terminal 2026-09-04T21:52 local at
+18935 s. **Nothing on the re-ranked order is left unrun**, so the next arm is a
+ranking question among the frozen rows below, not a queue of merges. The card is
+FREE.
+
+**Both foreseen conflict pairs are SPENT.** `parse_action`: replies merged over
+s27 2026-09-04, golden sha256 passed by name. Turn machinery: simul rebased over
+source-rules 2026-09-10, 20-seed byte-identity pins passed unchanged. Re-run
+each after any later merge touching that code.
+
+- [ ] **A QUEUED arm freezes the checkout as hard as a live one, and the merge
+      list does not say so.** The list's own framing is that a branch cannot
+      touch the checkout the chain imports from, "so 'no changeling arm in
+      flight' is met on a branch and the freeze binds only the MERGE" - which
+      reads as a freeze that lifts the moment nothing is RUNNING. It does not.
+      A Scheduled Task runs `cd /d C:\parlor` and calls the recipe off whatever
+      main holds when it fires, so main is frozen from the moment an arm is
+      queued until its record lands, not from the moment it starts. Found
+      2026-09-06 with `parlor-kin-gate2-0100` queued for 01:00 and
+      `slice/changeling-source-rules` merge-ready the same afternoon: merging it
+      would have re-baselined the night rules under a pair whose live-pack half
+      (`kin1`) ran under the current ones, voiding the pair silently and costing
+      the card twice. `merge-safety.py` cannot see this - it takes no liveness
+      argument by design and answers about diffs. **The freeze window is the
+      QUEUE, and `queue.local.md` is what holds it.**
+- [ ] **Merge the changeling source rules.** Every blocker has CLEARED; what
+      remains is the ranked arms first, then the merge, then re-measure the bar.
+      Kindred re-bars after (`docs/decisions.md` 2026-09-02). Its one conflict is
+      textual and resolved in advance - the resolution, verbatim, is
+      `docs/open-arms.md` 2026-09-03.
