@@ -887,18 +887,20 @@ class TestBriefingArm(unittest.TestCase):
     def test_the_briefing_refuses_a_mode_it_cannot_describe(self):
         """A mode the RUNNER accepts but the frame has no sentence for.
 
-        Not `turn_mode="pigeon-post"` - that dies on the pre-existing unknown-mode
-        check and would pass with this guard deleted. The failure being guarded
-        is a mode legitimately added to `TURN_MODES`, which is what merging
-        `simultaneous` does.
+        Not a bare `turn_mode="pigeon-post"` - that dies on the pre-existing
+        unknown-mode check and would pass with this guard deleted. The failure
+        being guarded is a mode legitimately added to `TURN_MODES`, so the
+        synthetic mode is patched INTO the tuple. It was `simultaneous` until
+        that mode landed with its own line (2026-09-10); a real mode cannot
+        stand in for a missing one.
         """
         with mock.patch.object(referee_mod, "TURN_MODES",
-                               TURN_MODES + ("simultaneous",)):
-            ChangelingReferee.new(5, seed=3, turn_mode="simultaneous")  # no frame
+                               TURN_MODES + ("pigeon-post",)):
+            ChangelingReferee.new(5, seed=3, turn_mode="pigeon-post")  # no frame
             with self.assertRaises(ValueError) as caught:
                 ChangelingReferee.new(5, seed=3, briefing=True,
-                                      turn_mode="simultaneous")
-        self.assertIn("simultaneous", str(caught.exception))
+                                      turn_mode="pigeon-post")
+        self.assertIn("pigeon-post", str(caught.exception))
         self.assertIn("_BRIEFING_DAY_LINE", str(caught.exception))
 
     def test_the_frame_speaks_the_skin_s_vocabulary(self):

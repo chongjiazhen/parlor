@@ -93,6 +93,10 @@ _BRIEFING_DAY_LINE: dict[str, str] = {
         "  - The table talks for {rounds} round(s) of {seats} turns; each turn "
         "the floor goes to one seat, drawn at random, and that seat may speak "
         "or listen.",
+    TURNS_SIMULTANEOUS:
+        "  - The table talks for {rounds} round(s), one turn each, in seat "
+        "order; nobody hears a round until it closes, so each seat answers the "
+        "table as the round opened.",
 }
 
 
