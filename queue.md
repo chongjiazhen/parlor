@@ -242,7 +242,9 @@ the one that goes stale.
       **And the proxy is lexical, so 38.8% of model utterances (773/1993) name a
       card in a shape it cannot read and every count above is a lower bound by
       exactly that.** That unread 38.8% is the measured scope of any judge, LLM
-      or otherwise, and the first thing one would have to beat.
+      or otherwise, and the first thing one would have to beat. Criterion for
+      that arm: `docs/changeling-claims-judge-criterion.md`, unlaunched, and its
+      instrument is unbuilt.
 Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
 unlaunched, **and the control they pair against is `cl-base2`**, TERMINAL and
