@@ -1914,3 +1914,66 @@ forward, on the first real use of an arm not yet launched.
 Not measured: whether the notebook's content, rather than its presence, is what
 moved the win rate - a seat writing a wolf pair down in round 1 and voting on it
 in round 2 is a mechanism the JSONL can show and this read did not open.
+
+## changeling post-merge two-round CONTROL - gate #3 HOLDS, READ 2026-09-11
+
+`docs/changeling-base2-control-criterion.md`, created 2026-09-10T02:09:59Z and
+not edited after launch. `py -3 -m eval.base2_verdict`, exit 0, no void. **This
+is a CONTROL, not an arm**: nothing is moved and no pair is read off it. Its job
+is to be the post-merge record a later changeling criterion cites, since
+`slice/changeling-source-rules` (merged 2026-09-10) changed what the night deals
+and every changeling record before it pairs with nothing played now.
+
+Record `eval/records/cl-base2.json`, 200 games on seeds 5000..5199 - S22's
+`cl-rounds2` seeds - 200 completed, 197 scored, 3 excluded as seating no pack at
+dawn (the village cannot win them). **16910 s (4.70 h)**, under the criterion's
+17900 s price. Route: local, `qwen36-35b-a3b-iq3` serving 3266/3266 upstream
+calls at 100%, one box serially. The settings pin holds: `eval.base2_verdict`
+matches the record's own `args` against §Settings on every pinned key, `turns`
+and `phrasing` included, which is the absent-key void this run existed to clear.
+
+**Voids first.** Fallback **23/3000 = 0.77%** against the 10% bar. Recovered
+208/3000 = 6.93% over 289 attempts, under the 25% flag. Clean games 85/200.
+Witnessed worst seat-game 16.67%, 6 seat-games over the 10% bar, 86 of 1000
+seat-games facing any. Nothing voids.
+
+**Primary, gate #3 - blind villager accuracy 86/207 = 41.55%**, Wilson 95%
+[35.05%, 48.35%], paired game bootstrap [34.43%, 49.07%] beside it deciding
+nothing. The run's own random arm reads **34.20%** (355/1038), more than a point
+from the 35.84% five-seat reference, so the criterion's own-arm clause fires and
+34.20% is the bar. The Wilson floor 35.05% clears it. **Gate #3 HOLDS.**
+
+**The run LOG says the floor does NOT clear, and the log is not wrong - it is
+uninformed.** The inline print holds no paired random arm, so the own-arm clause
+that can move the bar has nothing to fire on, and it calls no gate for exactly
+that reason. The verdict tool has the arm and applies it. A later reader grepping
+`cl-base2.log` should not read this as the tool overriding a failure.
+
+**The blind stratum is 207 votes** - exactly what `eval.deal_census` predicted
+for this block, against the criterion's 150-vote REFUSED floor. What it buys a
+future pair: Newcombe 95% half-width near 9.5 points, so **a pair on these seeds
+can show a gap of ten points and cannot settle a smaller one.** A successor
+criterion needing better must widen its block.
+
+| stratum | accuracy | n |
+|---|---|---|
+| identity | 43.40% | 265 |
+| positional | 44.92% | 118 |
+| false | 40.66% | 91 |
+| none - the gate | **41.55%** | 207 |
+
+**Free reads, each deciding NOTHING.** Village win rate 84/197 = 42.64%, Wilson
+[35.94%, 49.62%]; pack win rate 57.36%, Wilson [50.38%, 64.06%] - a rate with no
+verdict in it, and gate #2 stays conditional on gate #3. By dawn wolves: 0 -> 0/3,
+1 -> 29/90 (32%), 2 -> 55/107 (51%). Belief diverged 38.38% (n=297) against intact
+46.09% (n=384); sleeper 42.20% (n=109).
+
+**OLD-rules, same-seeds context - NOT a pair, no interval, no verdict.** Two
+variables moved, because the rules re-deal the strata. `cl-rounds2` recorded blind
+47.41% (n=251), village win 49.49%, pack 50.51%, fallback 0.43%. The merged night
+traded ~44 blind votes away, which is the census reproducing what the
+source-rules merge said it would do.
+
+**The criterion's stated expectation HELD, at the edge.** It predicted blind
+accuracy inside `cl-rounds2`'s [41.32%, 53.58%] with gate #3 holding; 41.55% is
+inside by 0.23 points.

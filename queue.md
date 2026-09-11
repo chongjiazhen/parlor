@@ -124,16 +124,16 @@ changed `RULES.md` inside an imported package is reported as a runtime read.
 No head sha: a copied sha is what goes stale, and a merge takes a name.
 
 **The merge list is EMPTY, 2026-09-10.** Every slice branch is on main and the
-card is FREE; the next arm is a ranking question among the frozen rows below,
-and the first spend is the post-merge control (§The queue). What the spent list
-read, verbatim: `docs/decisions.md` 2026-09-10.
+card is FREE; the post-merge control is SPENT and read, so the next arm is a
+ranking question among the frozen rows below. What the spent list read,
+verbatim: `docs/decisions.md` 2026-09-10.
 
 **MERGED 2026-09-10:** `changeling-source-rules` - three additive import
 conflicts, the `as-is` phrasing pin and the blind deal census RE-PINNED to the
 new rules (role cards say "may", a lone pack peeks a centre card: seeds
 17000..17999 census 1035 blind votes, was 1252). **Every changeling record before
-this merge was played under the OLD night rules**; the next control is the
-post-merge baseline and no earlier record pairs with anything played now.
+this merge was played under the OLD night rules** and pairs with nothing played
+now; `cl-base2` is the post-merge baseline.
 **MERGED 2026-09-10:** `fanout-simul` - rebased onto it first, byte-identity
 pins green. Suite 2236 passed, 14 skipped.
 
@@ -164,6 +164,28 @@ the one that goes stale.
       edit. Frozen criteria are not rewritten for this. Done when a criterion's
       Power section quotes a census of its OWN block, and a third statistic goes
       in `RULES` rather than a fork.
+- [ ] **Chance itself moved under the source-rules merge, and the own-arm clause
+      is the only thing catching it.** The five-seat gate #3 reference bar is
+      35.84%, measured PRE-merge (`eval/gate3_bar.py`, `docs/decisions.md`
+      2026-09-06) and named by `games/changeling/RULES.md` §The chance baseline,
+      whose re-measured block is dated to the 2026-09-02 vote rule and carries no
+      mark from this merge. **The tree already ASSERTS the staleness and has never
+      priced it**: RULES.md §Both house calls says the baseline "prices a different
+      game", 200 lines from the figure a reader actually greps. The direction was
+      held; the magnitude is what is new. `cl-base2`'s
+      paired random arm - a control, 1000 games on the merged rules, no model and
+      so no fallback rate - reads **34.20%**, 1.64 points below. The own-arm
+      clause fired and gate #3 held BECAUSE it did: the live half's Wilson 95%
+      floor is 35.05% at 0.77% fallback (23/3000), which clears 34.20% and would
+      NOT have cleared 35.84%. So every changeling criterion naming 35.84% names
+      a pre-merge number, and an arm launched without a paired random control on
+      the merged rules has no clause to fire and is read against a bar that no
+      longer prices chance. **The direction is measured; the magnitude is one
+      reading** - 34.20% is a single 1000-game random arm on one seed block. Not
+      measured, and this row does not pick: whether 35.84% should be RE-MEASURED
+      and replaced, or the own-arm clause is sufficient standing protection.
+      Done when the next changeling criterion either derives its bar from its own
+      paired control or names 35.84% with its pre-merge date attached.
 - [ ] **`slice/transport-retry` is not on the merge list, and its keying
       question is now DECIDED.** Four commits, 971 insertions, named nowhere in
       this file until the 2026-09-03 triage. The `core/` collision is settled:
@@ -215,21 +237,12 @@ the one that goes stale.
       cabal half is parked with cabal's GPU program.
 Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
-unlaunched, **and since 2026-09-10 every one pairs against a control that no
-longer exists**: the source-rules merge re-baselined the rung, so `cl-rounds2`
-and the mixed pair are pre-merge records and pair with nothing played now.
+unlaunched, **and the control they pair against is `cl-base2`**, TERMINAL and
+read 2026-09-11, `docs/changeling-base2-control-criterion.md` and
+`docs/measurements.md`. `cl-rounds2` and the mixed pair are pre-merge records and
+pair with nothing played now, so every successor criterion below names `cl-base2`
+and never them. Kindred re-bars against it (`docs/decisions.md` 2026-09-02).
 
-- [ ] **The post-merge control is QUEUED for 2026-09-11 02:30, and no frozen
-      arm launches ahead of it.** `docs/changeling-base2-control-criterion.md`
-      binds it: `--rounds 2` on `cl-rounds2`'s seeds under the merged rules,
-      every measured flag pinned OFF in flag form, power from `eval.deal_census`
-      on its own block (207 blind-eligible decisions, was 251 recorded under the
-      old rules - a pair on these seeds now resolves ten points, not nine),
-      instrument `eval.base2_verdict`, record `cl-base2`. Kindred re-bars after
-      it (`docs/decisions.md` 2026-09-02). **Main is FROZEN to the changeling
-      import closure from now until its record lands** - the queued-arm rule
-      above. Done when `cl-base2` is TERMINAL and read, and the frozen rows
-      below name it as their control.
 - [ ] **Turn-taking is two arms, not one, and both lost their control on
       2026-09-10.** `--turns random-active` (S27) makes a round a budget of n
       turns, the floor drawn with replacement from the seed's own stream and the
