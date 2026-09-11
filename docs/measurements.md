@@ -1977,3 +1977,36 @@ source-rules merge said it would do.
 **The criterion's stated expectation HELD, at the edge.** It predicted blind
 accuracy inside `cl-rounds2`'s [41.32%, 53.58%] with gate #3 holding; 41.55% is
 inside by 0.23 points.
+
+### The criterion's named free reads, run 2026-09-11 - observational, no verdict
+
+`eval.changeling_claims --record eval/records/cl-base2.json`, the first reading of
+changeling SPEECH under the merged rules. 2000 utterances, 1993 written by the
+model, 7 by the fallback and excluded. **Present claims are 73.0% true overall
+(518/710) and the split is the number**: village-believing seats 83.0% (396/477),
+pack-believing seats 52.4% (122/233) - a 30.6-point gap. Deal claims 79.7%
+(333/418) against a 19.5% chance of naming one of six cards, splitting 84.1%
+village against 70.9% pack. Fallback 0.77%. So the pack lies and the village
+mostly does not, read off prose with no arm swapped - but a truthfulness gap is
+not the votes it bought, and gate #2 stays conditional on gate #3.
+
+**The instrument's own ceiling, and it bounds every figure above.** 773 of the
+1993 model utterances (38.8%) name a card in a shape the lexical proxy does not
+read, so every count is a LOWER bound by exactly that much. `bystander` is the
+sensitivity case - its folk word is also the side's word, and dropping the 348
+claims naming it moves present claims to 81.2% (418/515) and deal claims to 89.1%
+(236/265).
+
+`eval.changeling_audit cl-base2.json.jsonl --reference cl-base2-random.json.jsonl`
+- dominated votes priced against the random control on the same rule, neither
+check separating from chance. Village seats voted a seat they were SHOWN as
+village 40/149 = 26.85% [20.38%, 34.48%] against a 24.05% control [21.24%,
+27.10%]: the village is not measurably using what it was told. Pack seats voted
+the fellow they were told 39/198 = 19.70% [14.76%, 25.79%] against a 25.69%
+control [22.78%, 28.83%], directionally protective and not separated. **Both
+intervals overlap their control, so neither is a finding** - they are priced, not
+blamed, which is what the instrument prints.
+
+`eval.rule_errors` scores its own fixed 2026-08-27/28 record pair and takes no
+`--record`, so it says nothing about `cl-base2`. `eval.derivable` is cabal's
+denominator (hunts and mission votes) and does not read this rung.

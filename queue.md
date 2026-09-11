@@ -234,7 +234,15 @@ the one that goes stale.
       untested and is what survives as a row**: the arm moves the whole pack
       policy at once, so "speech is evidence" is a reading, not a finding, and
       separating speech from votes is a new pair with a criterion of its own. The
-      cabal half is parked with cabal's GPU program.
+      cabal half is parked with cabal's GPU program. **Speech now has a DIRECT
+      reading, 2026-09-11**: `eval.changeling_claims` on `cl-base2` puts present
+      claims at 83.0% true from village seats and 52.4% from pack (n=477/233,
+      fallback 0.77%) - the pack lies, measured off prose, with no arm swapped.
+      It does NOT close the row: a truthfulness gap is not the votes it bought.
+      **And the proxy is lexical, so 38.8% of model utterances (773/1993) name a
+      card in a shape it cannot read and every count above is a lower bound by
+      exactly that.** That unread 38.8% is the measured scope of any judge, LLM
+      or otherwise, and the first thing one would have to beat.
 Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
 unlaunched, **and the control they pair against is `cl-base2`**, TERMINAL and
