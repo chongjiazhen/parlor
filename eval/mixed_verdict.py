@@ -191,6 +191,33 @@ def live_fallback_rate(games: list[dict], arm: str) -> float | None:
     return fell / total if total else None
 
 
+#: What each ladder tier is, in ``HeuristicPolicy._ladder``'s numbering.
+TIERS = {1: "night-named pack", 2: "refuted deal claim",
+         3: "over-claimed card", 4: "silence", 5: "random"}
+
+
+def tier_census(games: list[dict]) -> dict[int, tuple[int, int]] | None:
+    """{tier: (votes it cast, votes that landed on a seat HOLDING pack at dawn)}.
+
+    Read off the ``tier`` the driver copies from the policy onto each vote row,
+    so the ladder is never re-derived here. A row whose tier is None was cast off
+    the ladder - a pack seat, or a live seat - and is not counted. None when no
+    vote row carries the key at all: a record written before the field cannot
+    say, which is a different answer from a census with nothing in it.
+    """
+    rows = [v for g in games for v in g.get("votes") or ()]
+    if not any("tier" in v for v in rows):
+        return None
+    out: dict[int, tuple[int, int]] = {}
+    for v in rows:
+        tier = v.get("tier")
+        if tier is None:
+            continue
+        cast, caught = out.get(int(tier), (0, 0))
+        out[int(tier)] = (cast + 1, caught + bool(v["target_holds_pack"]))
+    return out
+
+
 def verdict(arm: Arm, ctrl: Arm, name: str) -> Verdict:
     """The call on one arm, voids first, exactly as the criterion ordered them.
 
@@ -302,12 +329,23 @@ def _one(records: Path, name: str, ctrl: Arm) -> int:
         print(f"      the gate #3 reference is {REFERENCE_CHANCE:.2%}; this "
               "file makes no gate #3 call, its criterion did not name one")
 
-    print("   free read, gating nothing - the tier census: NOT PAYABLE from "
-          "this record")
-    print("      `HeuristicPolicy._vote` returns a seat, not the rung it fired "
-          "on, and the vote row carries no tier. Re-deriving the ladder here "
-          "would be a second copy of the policy - the drift this file avoids "
-          "everywhere else by importing. It needs one field at the source.")
+    census = tier_census(arm.games)
+    if census is None:
+        print("   free read, gating nothing - the tier census: NOT PAYABLE from "
+              "this record")
+        print("      its vote rows predate the `tier` field, and re-deriving "
+              "the ladder here would be a second copy of the policy - the "
+              "drift this file avoids everywhere else by importing.")
+    else:
+        print("   free read, gating nothing - the tier census, the rung's "
+              "village ladder: votes cast, and how many landed on a seat "
+              "holding pack at dawn")
+        if not census:
+            print("      no ladder vote in this record")
+        for tier in sorted(census):
+            cast, caught = census[tier]
+            print(f"      tier {tier} ({TIERS.get(tier, '?')})  "
+                  f"{caught}/{cast} = {caught / cast:.2%}")
 
     for r in v.reasons:
         print(f"      {r}")

@@ -97,6 +97,11 @@ class HeuristicPolicy:
     #: The seat a pack seat has chosen to accuse, fixed for the game once chosen so
     #: its rounds and its vote agree.
     _target: int | None = field(default=None, init=False, repr=False)
+    #: The ladder tier the last vote fired on - 1 night-named pack, 2 refuted
+    #: deal claim, 3 over-claimed card, 4 silence, 5 random - or None for a pack
+    #: seat's vote, which is not on the ladder. The driver copies it onto the
+    #: vote row so a census reads it rather than re-deriving this method.
+    last_tier: int | None = field(default=None, init=False, repr=False)
 
     def act(self, ref: ChangelingReferee, seat: int) -> dict:
         if ref.phase is Phase.DISCUSS:
@@ -190,14 +195,20 @@ class HeuristicPolicy:
         return " ".join(lines)
 
     def _vote(self, ref: ChangelingReferee, seat: int) -> int:
+        self.last_tier, target = self._ladder(ref, seat)
+        return target
+
+    def _ladder(self, ref: ChangelingReferee,
+                seat: int) -> tuple[int | None, int]:
+        """(tier that fired, seat it points at)."""
         legal = ref.legal_votes(seat)
         if self._plays_pack(ref, seat):
-            return self._pack_target(ref, seat)
+            return None, self._pack_target(ref, seat)
 
         # 1. a seat the night named as pack
         named = [s for s, key in self._seen(ref, seat).items() if key == "pack"]
         if named:
-            return self.rng.choice(named)
+            return 1, self.rng.choice(named)
 
         # 2. a DEAL claim this seat can refute from its own view. What a seat
         #    went to sleep as is fixed, and every reveal the night gives is a fact
@@ -226,7 +237,7 @@ class HeuristicPolicy:
                     refuted.append(other)
                     break
         if refuted:
-            return self.rng.choice(refuted)
+            return 2, self.rng.choice(refuted)
 
         # 3. a card claimed as a deal by more seats than the deck holds - counting
         #    claims against the multiset, RULES.md §What each seat can DERIVE
@@ -238,12 +249,12 @@ class HeuristicPolicy:
         over = sorted({s for key, seats in claimed.items()
                        if len(seats) > deck[key] for s in seats if s != seat})
         if over:
-            return self.rng.choice(over)
+            return 3, self.rng.choice(over)
 
         # 4. a seat that has claimed no deal at all
         silent = [s for s in legal if not deals.get(s)]
         if silent and len(silent) < len(legal):
-            return self.rng.choice(silent)
+            return 4, self.rng.choice(silent)
 
         # 5. nothing to go on
-        return self.rng.choice(legal)
+        return 5, self.rng.choice(legal)

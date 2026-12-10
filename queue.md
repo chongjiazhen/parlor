@@ -277,14 +277,6 @@ and never them. Kindred re-bars against it (`docs/decisions.md` 2026-09-02).
       record, so an arm aimed at pack play re-records its comparison under the
       merged rules first. **No gate #3 claim rides on this** - the criterion
       named no bar and one may not be added now.
-- [ ] **The tier census is NOT PAYABLE from any record, and `mixed-pack` is where
-      that first cost something.** `HeuristicPolicy._vote` returns a seat, not the
-      rung it fired on, and the vote row carries no tier - so the census must
-      re-derive the ladder, a second copy of the policy. One field at the source
-      fixes it. The cost is specific: seated by dawn truth against a RANDOM control
-      every liar is a sleeper (tier 3, 0/111), and a live pack is the first place
-      tier 3 can catch a TRUE wolf. Done when a vote row carries the tier that
-      fired and `eval.mixed_verdict` reads it instead of declining.
 - [ ] **Theme as an experimental variable, not a default to fix**
       (`docs/moral-framing.md` owns the arm ladder). **A blurb is a prompt** - the
       four English faces are frozen at 53 words and an edit orphans what was

@@ -228,3 +228,91 @@ def test_the_runner_seats_the_heuristic_without_a_backend():
     assert all(isinstance(p, HeuristicPolicy) for p in policies.values())
     assert len({id(p.rng) for p in policies.values()}) == 1
     assert not any(isinstance(p, RandomPolicy) for p in policies.values())
+
+
+# ---- the tier that fired ------------------------------------------------------
+#
+# `eval.mixed_verdict`'s tier census reads which rung of the village ladder cast
+# each vote. Re-deriving it off the record would be a second copy of `_vote`, so
+# the policy states it, and these pin the numbering `docs/measurements.md` uses:
+# 1 night-named pack, 2 refuted deal claim, 3 over-claimed card, 4 silence,
+# 5 random. A pack seat's vote is not on the ladder and carries none.
+
+def test_the_night_named_tier_is_tier_1():
+    ref, policies = _table(
+        [SPOTTER, PACK, BYSTANDER, BYSTANDER, DECEIVED],
+        [PACK, SWAPPER, SWITCHER], choose=_pick(("seat", 1), ("centre", 1)))
+    _discuss(ref, policies)
+    policies[0].act(ref, 0)
+    assert policies[0].last_tier == 1
+
+
+def test_a_refuted_deal_claim_is_tier_2():
+    ref, policies = _table(
+        [SPOTTER, BYSTANDER, BYSTANDER, PACK, DECEIVED],
+        [PACK, SWAPPER, SWITCHER], choose=_pick(("centre", (1, 2)), ("centre", 0)))
+    _discuss(ref, policies,
+             scripted={2: f"I went to sleep as the {NAMES['spotter']}."})
+    policies[0].act(ref, 0)
+    assert policies[0].last_tier == 2
+
+
+def test_an_over_claimed_card_is_tier_3():
+    ref, policies = _table(
+        [SPOTTER, BYSTANDER, BYSTANDER, PACK, DECEIVED],
+        [PACK, SWAPPER, SWITCHER], choose=_pick(("centre", (1, 2)), ("centre", 0)))
+    line = f"I went to sleep as the {NAMES['bystander']}."
+    _discuss(ref, policies, scripted={
+        1: line, 2: line, 3: line,
+        4: f"I went to sleep as the {NAMES['deceived']}."})
+    policies[0].act(ref, 0)
+    assert policies[0].last_tier == 3
+
+
+def test_silence_is_tier_4_and_nothing_at_all_is_tier_5():
+    dealt = [BYSTANDER, PACK, SPOTTER, BYSTANDER, DECEIVED]
+    centre = [PACK, SWAPPER, SWITCHER]
+    choose = _pick(("centre", (1, 2)), ("centre", 0))
+    ref, policies = _table(dealt, centre, choose=choose)
+    _discuss(ref, policies, scripted={
+        1: f"I went to sleep as the {NAMES['spotter']}.",
+        2: "Good morning.", 3: "Good morning.", 4: "Good morning."})
+    assert policies[0].act(ref, 0)["vote"] in (2, 3, 4)
+    assert policies[0].last_tier == 4
+
+    ref, policies = _table(dealt, centre, choose=choose)
+    _discuss(ref, policies, scripted={s: "Good morning." for s in (1, 2, 3, 4)})
+    policies[0].act(ref, 0)
+    assert policies[0].last_tier == 5
+
+
+def test_a_pack_vote_is_off_the_ladder():
+    ref, policies = _table(
+        [PACK, PACK, SPOTTER, BYSTANDER, BYSTANDER],
+        [SWAPPER, SWITCHER, DECEIVED], choose=_pick(("centre", (0, 1))))
+    _discuss(ref, policies)
+    policies[0].act(ref, 0)
+    assert policies[0].last_tier is None
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_every_vote_row_carries_the_tier_its_voter_fired(seed):
+    """The field the census reads, on the row the record writes: a ladder tier for
+    a seat playing village, none for a seat playing pack."""
+    ref = ChangelingReferee.new(5, seed=seed, discussion_rounds=2)
+    policies = {s: HeuristicPolicy(rng=random.Random(seed * 10 + s))
+                for s in range(5)}
+    rec = play_game(ref, policies)
+    assert rec.error is None and len(rec.votes) == 5
+    for row in rec.votes:
+        if row.voter_believes_pack:
+            assert row.tier is None
+        else:
+            assert row.tier in (1, 2, 3, 4, 5)
+
+
+def test_a_policy_with_no_ladder_writes_no_tier():
+    ref = ChangelingReferee.new(5, seed=4)
+    policies = {s: RandomPolicy(rng=random.Random(s)) for s in range(5)}
+    rec = play_game(ref, policies)
+    assert [row.tier for row in rec.votes] == [None] * 5

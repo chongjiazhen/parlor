@@ -887,3 +887,20 @@ and folded it into the turns row in `queue.md`.
       does not exist yet, and the turns row's "a void on `cl-rounds2` takes both"
       describes a pairing only one half can have. Done when simul has its own
       criterion naming its own control, or the row stops claiming a shared one.
+
+## 2026-12-10 - moved from queue.md, the tier field landed
+
+The tier-census row, verbatim. It closed when `VoteRecord` gained `tier`,
+copied from `HeuristicPolicy.last_tier` by `play_game`, and
+`eval.mixed_verdict.tier_census` read it. Every record written before the
+field still prints NOT PAYABLE, so `cl-mixed-pack`'s census is still unread
+and needs a re-run of that arm, which is card.
+
+- [ ] **The tier census is NOT PAYABLE from any record, and `mixed-pack` is where
+      that first cost something.** `HeuristicPolicy._vote` returns a seat, not the
+      rung it fired on, and the vote row carries no tier - so the census must
+      re-derive the ladder, a second copy of the policy. One field at the source
+      fixes it. The cost is specific: seated by dawn truth against a RANDOM control
+      every liar is a sleeper (tier 3, 0/111), and a live pack is the first place
+      tier 3 can catch a TRUE wolf. Done when a vote row carries the tier that
+      fired and `eval.mixed_verdict` reads it instead of declining.

@@ -222,6 +222,11 @@ class VoteRecord:
     #: than ``identity``. One of ``identity`` / ``positional`` / ``false`` /
     #: ``none``; derived by ``NightResult.knowledge_class``, argued in RULES.md.
     knowledge_class: str = "none"
+    #: The ladder tier the voter's policy says fired - ``HeuristicPolicy``'s
+    #: ``last_tier``, 1..5 - or None for any policy with no ladder and for a pack
+    #: seat's vote. Carried here so a tier census reads the record instead of
+    #: re-deriving the policy; a record from before this field has no key at all.
+    tier: int | None = None
 
 
 @dataclass
@@ -412,6 +417,7 @@ def play_game(ref: ChangelingReferee, policies: dict[int, object],
                 voter_diverged=seat in ref.night.diverged(),
                 target_holds_pack=ref.holds(target).side is Side.PACK,
                 knowledge_class=ref.night.knowledge_class(seat),
+                tier=getattr(policies[seat], "last_tier", None),
             ))
     except Exception as exc:                  # a broken run is recorded, not hidden
         rec.error = f"{type(exc).__name__}: {exc}"

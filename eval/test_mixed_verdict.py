@@ -32,6 +32,7 @@ from eval.mixed_verdict import (
     rung_wins,
     settings_voids,
     summary_voids,
+    tier_census,
     verdict,
 )
 
@@ -249,6 +250,33 @@ class TestVerdict(unittest.TestCase):
         v = verdict(arm(10, 10, decisions=rows), arm(10, 10, first=500),
                     "mixed-pack")
         self.assertEqual(v.call, "VOID")
+
+
+def vote(tier, caught, **row):
+    return {"seat": 0, "target": 1, "target_holds_pack": caught, "tier": tier,
+            **row}
+
+
+class TestTierCensus(unittest.TestCase):
+    """Read off the field the driver writes, never re-derived from the ladder."""
+
+    def test_it_counts_votes_and_true_pack_catches_per_tier(self):
+        g = game(0, "village")
+        g["votes"] = [vote(3, True), vote(3, False), vote(1, True),
+                      vote(None, False)]
+        self.assertEqual(tier_census([g]), {1: (1, 1), 3: (2, 1)})
+
+    def test_a_vote_off_the_ladder_is_not_counted(self):
+        g = game(0, "village")
+        g["votes"] = [vote(None, True), vote(None, False)]
+        self.assertEqual(tier_census([g]), {})
+
+    def test_a_record_from_before_the_field_is_not_payable_not_empty(self):
+        """No key at all is a record that cannot say, which is different from
+        one that says no ladder vote was cast."""
+        g = game(0, "village")
+        g["votes"] = [{"seat": 0, "target": 1, "target_holds_pack": True}]
+        self.assertIsNone(tier_census([g]))
 
 
 if __name__ == "__main__":
