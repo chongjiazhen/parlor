@@ -186,19 +186,10 @@ the one that goes stale.
       and replaced, or the own-arm clause is sufficient standing protection.
       Done when the next changeling criterion either derives its bar from its own
       paired control or names 35.84% with its pre-merge date attached.
-- [ ] **`slice/transport-retry` is not on the merge list, and its keying
-      question is now DECIDED.** Four commits, 971 insertions, named nowhere in
-      this file until the 2026-09-03 triage. The `core/` collision is settled:
-      the branch's keying is KEPT over main's `ed6bf11`, argued in
-      `docs/decisions.md` - it admits DURF's non-seat key where main's halfway
-      widening does not, its sentinel cannot collide, and main's two extra rules
-      are both silent skips where the branch's are loud. **Applying it is a
-      REVERSAL of a landed mutation-checked guard**: `SecretKey` and `subject`
-      go, and main's bare-seat-covers-every-axis tests are deleted rather than
-      adapted. What is still open is the rest of the branch, each its own call:
-      the shared transport rate budget, the `games/durf/facts.py` simplification
-      that falls out of the keying, and a whole unlisted `games/bureau/` rung
-      that no row has ever named and that must not ride in on a `core/` fix.
+- [ ] **`slice/transport-retry` is not on the merge list; one call is left on
+      it.** Its keying (`0f729a5`) is APPLIED and its `games/bureau/` is folded
+      into `games/dossier/`, both 2026-12-10 (`docs/decisions.md`). Still open:
+      the shared transport rate budget (`5697df0`), its own call.
 - [ ] **No criterion states the effect it EXPECTS, only the one it could see.**
       Every measured changeling pair is NOT SHOWN and each predicted it would be:
       resolution ~9-10 points at 200 games, observed prompt effects 1-3. The only
@@ -344,11 +335,6 @@ gate #1 and machina. What remains is engine work a table depends on, not play.
       says what un-random looks like here; the mixed arms READ it against a live
       seat (`docs/measurements.md` §changeling mixed cells), pre-merge.
 
-- [ ] **Two multi-axis rungs exist and the key call is unapplied.** `games/dossier/`
-      landed 2026-12-10 on main's `(seat, axis)` key (`docs/decisions.md`);
-      `slice/transport-retry` carries `games/bureau/`, the same rung on the
-      `(axis, seat)` key decisions.md chose 2026-09-03 and main never took. Pick
-      one rung, then apply or reverse that call. Unmeasured: no model sat at either.
 - [ ] **The adjudicator has a SIXTH decision and nothing grades it.** Handed
       over from the tables repo 2026-09-08. It now gives a character a class as
       data: typed effects the kernel applies with no ruling, and a **prose**

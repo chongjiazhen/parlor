@@ -1155,3 +1155,41 @@ name it.
 >       keys only. **What earns `games/` here is multi-axis entitlement, not the
 >       setting** - a rung, not a table someone sits at. Done when a seat holds four
 >       orthogonal secrets and the audit distinguishes them.
+
+## bureau is folded into dossier, and the 2026-09-03 key is applied, 2026-12-10
+
+**dossier is the base; bureau is not merged.** Operator call (2026-12-11 local).
+The two rungs had the same done-condition and dossier already met it on main;
+bureau's worth was its audit cases and its knowledge-model reasoning, and both
+were ported case by case into `games/dossier/` rather than kept as a second
+rung. Four of the ported cases closed real gaps, each mutation-checked: the
+ASK was never audited on its own (narrowing the driver's audit to the context
+failed only the ported test), whether a stranger HAS a flaw, an unremoved
+flaw's non-entitlement across a whole game, and eligibility staying living and
+rank-closed. What did not port - a public axis, an `unaligned` faction - is
+structure dossier does not have; the reasoning behind each is in its
+`RULES.md` in dossier's names. bureau leaves `slice/transport-retry` there.
+
+**The key call above is APPLIED, not reversed.** `0f729a5` cherry-picked onto
+this branch: `find_leaks` keys on any hashable and reads nothing inside a key,
+`SecretKey` and `subject` are gone (`core/seam.py` was their one consumer and
+now says `Hashable`), `NO_VIEWER` is a `core/` object and DURF's numbering
+adapter is deleted. Main's two tests asserting the removed rules - a bare seat
+covering every axis, the self-skip reading a seat out of an axis key - were
+deleted, and `TestNoRuleReadsInsideAKey` pins their absence. dossier re-keys to
+`(axis, seat)`; its bare-seat guard test becomes
+`test_every_grant_names_a_key_the_deal_holds`.
+
+**Re-keying moved no number.** The referee's task stream was seeded from
+`repr(deal.values)`, so swapping the key order would have re-dealt every task;
+it now seeds from `Deal.fingerprint`, seat-major and fixed apart from the key.
+`eval.run_dossier --games 500 --seed 1000` writes byte-identical per-game rows
+to `d12a353` under all three policies.
+
+### The row this closes, moved verbatim from `queue.md` 2026-12-10
+
+> - [ ] **Two multi-axis rungs exist and the key call is unapplied.** `games/dossier/`
+>       landed 2026-12-10 on main's `(seat, axis)` key (`docs/decisions.md`);
+>       `slice/transport-retry` carries `games/bureau/`, the same rung on the
+>       `(axis, seat)` key decisions.md chose 2026-09-03 and main never took. Pick
+>       one rung, then apply or reverse that call. Unmeasured: no model sat at either.
