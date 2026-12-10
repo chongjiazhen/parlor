@@ -14,7 +14,7 @@ from core.seam import Asked, Audited, Rendered, audit_render
 from games.dossier.deal import (AXES, FACTIONS, FLAWS, NO_FLAW, ORDERS, RANKS,
                                 Deal, secret_terms)
 from games.dossier.player import (HeuristicSeat, Leak, RandomSeat, play_game)
-from games.dossier.referee import DossierReferee, Phase
+from games.dossier.referee import ABSTAIN, DossierReferee, Phase, plurality
 
 
 def table(seats: int = 6, seed: int = 1) -> DossierReferee:
@@ -30,6 +30,17 @@ def fellows_of(ref: DossierReferee, viewer: int) -> list[int]:
 def stranger_of(ref: DossierReferee, viewer: int) -> int:
     mine = ref.deal.value(viewer, "faction")
     return next(s for s in range(ref.n) if ref.deal.value(s, "faction") != mine)
+
+
+def step_through(ref: DossierReferee, seed: int = 0):
+    """Play ``ref`` to the end with random legal seats, yielding before every
+    resolution-free decision point - where the tests below check invariants
+    `play_game` has no reason to assert."""
+    rng = random.Random(f"step:{seed}")
+    while ref.phase is not Phase.OVER:
+        yield ref
+        for seat in ref.acting_seats():
+            ref.submit(seat, rng.choice(list(ref.legal(seat))))
 
 
 def flawed_fellow(seats: int = 6) -> tuple[DossierReferee, int, int]:
@@ -258,6 +269,116 @@ class TestPlay(unittest.TestCase):
             self.assertIsInstance(ref, proto)
         self.assertEqual(ref.seat_view(1).seat, 1)
         self.assertTrue(ref.ask(ref.acting_seats()[0]))
+
+
+class TestPortedFromTheBranchRung(unittest.TestCase):
+    """Cases the branch's four-axis rung pinned and this one lacked."""
+
+    def test_a_deal_is_reproducible_from_its_seed(self):
+        self.assertEqual(Deal.make(6, seed=7).values, Deal.make(6, seed=7).values)
+
+    def test_different_seeds_deal_differently(self):
+        a = Deal.make(6, seed=1)
+        self.assertTrue(any(Deal.make(6, seed=s).values != a.values
+                            for s in range(2, 40)))
+
+    def test_no_value_is_shared_between_two_axes(self):
+        """`test_no_term_is_a_substring_of_another` skips equal pairs, so one
+        string in two pools would pass it while making a hit unattributable to
+        the axis that leaked."""
+        pools = {"faction": FACTIONS, "flaw": FLAWS, "orders": ORDERS,
+                 "rank": RANKS}
+        seen: dict[str, str] = {}
+        for axis, pool in pools.items():
+            for v in pool:
+                self.assertEqual(seen.setdefault(v.lower(), axis), axis, v)
+
+    def test_an_unremoved_flaw_is_entitled_to_nobody_else_all_game(self):
+        """The flaw's only grant is removal; at every decision point of a game a
+        seat still in play has its flaw entitled to itself alone."""
+        for seed in range(20):
+            for ref in step_through(table(7, seed), seed):
+                for v in range(ref.n):
+                    got = ref.entitled_seats(v)
+                    for s in range(ref.n):
+                        if s != v and s not in ref.removed:
+                            self.assertNotIn(("flaw", s), got, (seed, v, s))
+
+    def test_whether_a_stranger_has_a_flaw_is_not_in_any_render(self):
+        """`none` is not an auditable term, so the substring audit cannot see
+        this one: the bytes a seat receives must not change when another seat's
+        flaw is swapped for none. Same task stream both ways - the referee is
+        built once and only the hidden value moves."""
+        for seed in range(30):
+            ref = table(6, seed)
+            for s in range(ref.n):
+                if ref.deal.value(s, "flaw") == NO_FLAW:
+                    continue
+                vals = dict(ref.deal.values)
+                vals[("flaw", s)] = NO_FLAW
+                other = Deal(seats=ref.n, values=tuple(sorted(vals.items())))
+                before = {v: ref.prompt_for(v) for v in range(ref.n) if v != s}
+                ref.deal, real = other, ref.deal
+                try:
+                    for v, text in before.items():
+                        self.assertEqual(ref.prompt_for(v), text, (seed, s, v))
+                finally:
+                    ref.deal = real
+
+    def test_every_seats_render_differs_from_every_others(self):
+        """If two seats received identical bytes the rung would hide nothing."""
+        ref = table(8, 3)
+        self.assertEqual(len({ref.render_context(v) for v in range(ref.n)}), ref.n)
+
+    def test_the_ask_is_audited_not_only_the_context(self):
+        """The ask is referee bytes too. `test_a_leaky_render_raises_inside_play`
+        injects into the context, and an audit narrowed to the context passes it;
+        this one injects into the ask alone."""
+        ref = table(6, 9)
+        secret = ref.deal.value(stranger_of(ref, 0), "orders")
+        original = ref.ask
+
+        def leaky(seat):
+            out = original(seat)
+            return out + f" ({secret})" if seat == 0 else out
+        ref.ask = leaky
+        with self.assertRaises(Leak):
+            play_game(ref, {s: RandomSeat() for s in range(ref.n)})
+
+    def test_plurality_most_named_wins(self):
+        self.assertEqual(plurality([2, 3, 2, 1]), 2)
+
+    def test_plurality_tie_breaks_to_the_lowest_seat(self):
+        self.assertEqual(plurality([3, 1, 3, 1]), 1)
+
+    def test_plurality_abstentions_do_not_count(self):
+        self.assertEqual(plurality([ABSTAIN, 4, ABSTAIN]), 4)
+
+    def test_plurality_of_nobody_is_nobody(self):
+        self.assertIsNone(plurality([ABSTAIN, ABSTAIN]))
+
+    def test_eligibility_is_living_seats_at_or_above_a_rank_floor(self):
+        """Every posting lists living seats only, and is closed upward in rank:
+        a living seat outranking an eligible one is eligible too."""
+        for seed in range(20):
+            for ref in step_through(table(7, seed), seed):
+                if ref.phase is not Phase.ASSIGN:
+                    continue
+                elig = set(ref.legal(ref.acting_seats()[0]))
+                self.assertLessEqual(elig, set(ref.alive))
+                low = min(ref.deal.rank_index(e) for e in elig)
+                for a in ref.alive:
+                    if ref.deal.rank_index(a) >= low:
+                        self.assertIn(a, elig, (seed, a))
+
+    def test_a_removed_seat_is_never_on_the_clock_again(self):
+        for seed in range(30):
+            ref = table(6, seed)
+            for _ in step_through(ref, seed):
+                for gone in ref.removed:
+                    self.assertNotIn(gone, ref.acting_seats())
+                    self.assertNotIn(gone, ref.alive)
+            self.assertLessEqual(ref.round, ref.rounds)
 
 
 if __name__ == "__main__":

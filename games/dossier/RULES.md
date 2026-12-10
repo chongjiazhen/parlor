@@ -32,6 +32,28 @@ match another seat's secret. A faction is shared, which is safe only because
 every holder is entitled to every other holder. No term is a substring of
 another; `test_no_term_is_a_substring_of_another` holds that.
 
+**No axis is public, and the over-flagging check comes from play instead.** An
+audit that flags what it should not is the cheap way to fake gate #1 - hide
+everything and nothing can be shown to leak - so a rung needs bytes the audit
+must pass. Here those are the two in-play grants: a rank once shown on the
+badge and a flaw once its seat is removed are printed to every seat, and the
+audit must read them clean (`test_a_rank_is_entitled_once_its_seat_is_assigned`).
+
+**Every seat holds a real faction.** The fellow grant is by equal faction
+value, so a shared "no faction" value would act as a faction and tell every
+unaffiliated seat about every other. An absence that could ever be dealt on
+`faction` must grant nothing, and the deal deals none.
+
+**Whether a seat has a flaw is itself hidden**, not only which flaw. Until an
+accusation lands on it - the public record then says it was removed with its
+flaw, or holds none - no byte another seat receives depends on it:
+`test_whether_a_stranger_has_a_flaw_is_not_in_any_render` swaps a flaw for
+`none` under one task stream and requires every other seat's prompt unchanged.
+"Under one task stream" is load-bearing: the stream is seeded from the whole
+deal, flaws included, so which seats a posting lists is a hashed function of
+every hidden value. No seat can invert the hash, so it is not a read, but it is
+the one place hidden state shapes public bytes.
+
 **What the substring audit cannot see**, stated rather than hidden: `none` is
 not a term (it names an absence, and would flag every table with two
 flawless seats), so "this seat has no flaw" is un-auditable by substring. The
@@ -75,7 +97,10 @@ draws can move it.
 ## Gate #1
 
 `play_game` audits every prompt through `core.seam.audit_render` before the
-seat's policy sees it, and a leak **raises**. There is no flag to switch it
+seat's policy sees it, and a leak **raises**. The prompt is the context AND the ask: both
+are referee bytes, and `test_the_ask_is_audited_not_only_the_context` injects
+into the ask alone, because an audit narrowed to the context passed every
+other test here (mutation-checked). There is no flag to switch it
 off. Scripted seats decide from `private_view`, which is the deal filtered
 through `entitled_seats` - the same set the audit uses - so a seat policy
 cannot hold more than the audit allows.
