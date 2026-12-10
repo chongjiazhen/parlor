@@ -1119,3 +1119,39 @@ each after any later merge touching that code.
       Kindred re-bars after (`docs/decisions.md` 2026-09-02). Its one conflict is
       textual and resolved in advance - the resolution, verbatim, is
       `docs/open-arms.md` 2026-09-03.
+
+## The multi-axis rung is `games/dossier/`, 2026-12-10
+
+**Its done-condition is met: a seat holds four orthogonal secrets and the audit
+distinguishes them.** `faction`, `flaw`, `orders`, `rank`, four entitlement
+rules - fellows at the deal, a flaw on removal, orders never, a rank on
+assignment - so two of the four grants happen in play. One injected value per
+axis is reported under its own `(seat, axis)` key while the entitled axis stays
+quiet (`games/dossier/test_dossier.py` §TestAuditDistinguishesAxes). Scripted
+seats only; `py -3 -m eval.run_dossier` is the CPU run.
+
+**It inherits main's primitive unchanged, and main's primitive has a trap.** A
+bare seat in `entitled` grants every axis of it - the rule the 2026-09-03 entry
+above calls false-negative shaped - so the rung grants axis keys only and
+`test_no_bare_seat_is_ever_granted` holds it. Four mutants (fellow as a bare
+seat, no rank grant, no flaw grant, a rendered faction score) each killed by
+named tests. That entry's call to keep the branch's `(axis, seat)` keying was
+never applied on main, and the branch's `games/bureau/` is the same rung; the
+queue row names both.
+
+**Branding-free by name too.** No identifier, value or prose line in the rung
+names the game it is shaped on - stricter than the invariant, which lets prose
+name it.
+
+### The row this closes, moved verbatim from `queue.md` 2026-12-10
+
+> - [ ] **Build the Paranoia-shaped rung, branding-free** - called 2026-09-03 and
+>       the pre-committed falsifier did NOT fire, `docs/decisions.md`. **The gate #1
+>       half is DONE, 2026-09-03**: `find_leaks` takes a `(seat, axis)` key, so one
+>       seat's several secrets are entitled separately, and seat-level entitlement
+>       still covers every axis (`core/test_observability.py`, both branches
+>       mutation-checked). The rung inherits it and owes no `core/` change; what was
+>       wrong is narrower than this row claimed, `docs/decisions.md`. Functional
+>       keys only. **What earns `games/` here is multi-axis entitlement, not the
+>       setting** - a rung, not a table someone sits at. Done when a seat holds four
+>       orthogonal secrets and the audit distinguishes them.

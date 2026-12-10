@@ -43,6 +43,7 @@ packages = [
     "games.belfry",
     "games.cabal",
     "games.changeling",
+    "games.dossier",
     "games.durf",
     "games.quorum",
     # Not rungs and not playable - `experiments/__init__.py` says why. Listed

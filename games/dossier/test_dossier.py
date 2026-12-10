@@ -1,0 +1,263 @@
+"""dossier: four orthogonal secrets per seat, and gate #1 telling them apart.
+
+The rung's done-condition is that a seat holds four secrets and the audit
+distinguishes them, so most of what is here is the audit: a leak of ONE axis is
+caught and attributed to that axis while the other three, entitled, stay quiet.
+"""
+
+from __future__ import annotations
+
+import random
+import unittest
+
+from core.seam import Asked, Audited, Rendered, audit_render
+from games.dossier.deal import (AXES, FACTIONS, FLAWS, NO_FLAW, ORDERS, RANKS,
+                                Deal, secret_terms)
+from games.dossier.player import (HeuristicSeat, Leak, RandomSeat, play_game)
+from games.dossier.referee import DossierReferee, Phase
+
+
+def table(seats: int = 6, seed: int = 1) -> DossierReferee:
+    return DossierReferee(Deal.make(seats, seed=seed))
+
+
+def fellows_of(ref: DossierReferee, viewer: int) -> list[int]:
+    mine = ref.deal.value(viewer, "faction")
+    return [s for s in range(ref.n)
+            if s != viewer and ref.deal.value(s, "faction") == mine]
+
+
+def stranger_of(ref: DossierReferee, viewer: int) -> int:
+    mine = ref.deal.value(viewer, "faction")
+    return next(s for s in range(ref.n) if ref.deal.value(s, "faction") != mine)
+
+
+def flawed_fellow(seats: int = 6) -> tuple[DossierReferee, int, int]:
+    """A table where seat 0 has a fellow who holds a flaw - the case under test."""
+    for seed in range(500):
+        ref = table(seats, seed)
+        for f in fellows_of(ref, 0):
+            if ref.deal.value(f, "flaw") != NO_FLAW:
+                return ref, 0, f
+    raise AssertionError("no deal in 500 seeds gives seat 0 a flawed fellow")
+
+
+class TestDeal(unittest.TestCase):
+    def test_every_seat_holds_all_four_axes(self):
+        d = Deal.make(8, seed=3)
+        for s in range(8):
+            for axis in AXES:
+                self.assertTrue(d.value(s, axis))
+
+    def test_every_faction_in_play_has_a_fellow(self):
+        """The fellow reveal is the only cross-seat grant at the deal; a faction of
+        one would never exercise it."""
+        for seats in range(4, 9):
+            for seed in range(40):
+                d = Deal.make(seats, seed=seed)
+                held = [d.value(s, "faction") for s in range(seats)]
+                for f in set(held):
+                    self.assertGreaterEqual(held.count(f), 2, (seats, seed, held))
+
+    def test_seat_unique_axes_are_dealt_without_replacement(self):
+        """Naive substring matching makes a repeated value unattributable: a seat's
+        own honest line would match another seat's secret. Distinct at the source."""
+        for seed in range(60):
+            d = Deal.make(8, seed=seed)
+            for axis in ("orders", "rank"):
+                vals = [d.value(s, axis) for s in range(8)]
+                self.assertEqual(len(vals), len(set(vals)), axis)
+            flaws = [d.value(s, "flaw") for s in range(8)]
+            real = [f for f in flaws if f != NO_FLAW]
+            self.assertEqual(len(real), len(set(real)))
+
+    def test_no_term_is_a_substring_of_another(self):
+        """A colliding term gets RENAMED - checked here, not trusted to luck."""
+        terms = list(FACTIONS) + list(FLAWS) + list(ORDERS) + list(RANKS)
+        for a in terms:
+            for b in terms:
+                if a != b:
+                    self.assertNotIn(a.lower(), b.lower(), (a, b))
+
+    def test_some_seats_hold_no_flaw_and_none_is_not_a_term(self):
+        d = [Deal.make(8, seed=s) for s in range(30)]
+        self.assertTrue(any(x.value(s, "flaw") == NO_FLAW
+                            for x in d for s in range(8)))
+        for x in d:
+            for terms in secret_terms(x).values():
+                self.assertNotIn(NO_FLAW, terms)
+
+    def test_secret_terms_are_keyed_seat_then_axis(self):
+        for key in secret_terms(Deal.make(5, seed=2)):
+            self.assertIsInstance(key, tuple)
+            seat, axis = key
+            self.assertIsInstance(seat, int)
+            self.assertIn(axis, AXES)
+
+    def test_table_size_bounds(self):
+        with self.assertRaises(ValueError):
+            Deal.make(3)
+        with self.assertRaises(ValueError):
+            Deal.make(9)
+
+
+class TestEntitlement(unittest.TestCase):
+    def test_no_bare_seat_is_ever_granted(self):
+        """main's `find_leaks` reads a bare seat as EVERY axis of it. A bare seat in
+        this rung's entitlement would silently skip the three axes nobody was told
+        - the false negative the matcher's invariant forbids."""
+        for seed in range(30):
+            ref = table(7, seed)
+            for v in range(ref.n):
+                for key in ref.entitled_seats(v):
+                    self.assertIsInstance(key, tuple, (seed, v, key))
+
+    def test_a_fellow_is_entitled_to_the_faction_and_nothing_else(self):
+        ref, viewer, fellow = flawed_fellow()
+        got = ref.entitled_seats(viewer)
+        self.assertIn((fellow, "faction"), got)
+        for axis in ("flaw", "orders", "rank"):
+            self.assertNotIn((fellow, axis), got)
+
+    def test_a_seat_is_entitled_to_all_four_of_its_own(self):
+        ref = table()
+        for axis in AXES:
+            self.assertIn((2, axis), ref.entitled_seats(2))
+
+
+class TestAuditDistinguishesAxes(unittest.TestCase):
+    """The done-condition. One injected leak per axis, attributed to its axis."""
+
+    def test_an_honest_render_is_clean_for_every_seat(self):
+        for seed in range(40):
+            ref = table(random.Random(seed).randint(4, 8), seed)
+            for v in range(ref.n):
+                self.assertEqual(audit_render(ref, v, ref.prompt_for(v)), [])
+
+    def test_each_axis_of_a_fellow_is_audited_separately(self):
+        ref, viewer, fellow = flawed_fellow()
+        base = ref.prompt_for(viewer)
+        for axis in ("flaw", "orders", "rank"):
+            leaked = base + "\n" + ref.deal.value(fellow, axis)
+            self.assertEqual(audit_render(ref, viewer, leaked),
+                             [((fellow, axis), ref.deal.value(fellow, axis))],
+                             axis)
+        # The entitled axis, rendered, is not a leak.
+        told = base + "\n" + ref.deal.value(fellow, "faction")
+        self.assertEqual(audit_render(ref, viewer, told), [])
+
+    def test_a_strangers_faction_is_a_leak_too(self):
+        ref = table()
+        s = stranger_of(ref, 0)
+        leaked = ref.prompt_for(0) + "\n" + ref.deal.value(s, "faction")
+        hits = audit_render(ref, 0, leaked)
+        self.assertIn(((s, "faction"), ref.deal.value(s, "faction")), hits)
+
+    def test_a_rank_is_entitled_once_its_seat_is_assigned(self):
+        """Rank is the in-play reveal: told to the table when the badge is shown,
+        and only that seat's rank, only from then on."""
+        ref = table(6, 4)
+        before = ref.entitled_seats(0)
+        for v in ref.acting_seats():
+            ref.submit(v, ref.legal(v)[0])
+        nominee = ref.nominee
+        self.assertIsNotNone(nominee)
+        if nominee != 0:
+            self.assertNotIn((nominee, "rank"), before)
+        self.assertIn((nominee, "rank"), ref.entitled_seats(0))
+        self.assertIn(ref.deal.value(nominee, "rank"), ref.prompt_for(0))
+        self.assertEqual(audit_render(ref, 0, ref.prompt_for(0)), [])
+
+    def test_a_flaw_is_entitled_only_after_its_seat_is_removed(self):
+        ref, play = None, None
+        for seed in range(300):
+            ref = table(6, seed)
+            rec = play_game(ref, {s: HeuristicSeat() for s in range(ref.n)})
+            if rec.removed:
+                play = rec
+                break
+        self.assertIsNotNone(play, "no heuristic game in 300 seeds removed a seat")
+        gone = play.removed[0]
+        flaw = ref.deal.value(gone, "flaw")
+        for v in range(ref.n):
+            self.assertIn((gone, "flaw"), ref.entitled_seats(v))
+            self.assertIn(flaw, ref.render_context(v))
+
+    def test_orders_are_never_entitled_to_anyone_else(self):
+        for seed in range(20):
+            ref = table(8, seed)
+            play_game(ref, {s: RandomSeat(seed) for s in range(ref.n)})
+            for v in range(ref.n):
+                for s in range(ref.n):
+                    if s != v:
+                        self.assertNotIn((s, "orders"), ref.entitled_seats(v))
+
+
+class TestDriverRaises(unittest.TestCase):
+    def test_a_leaky_render_raises_inside_play(self):
+        """Gate #1 is the driver's guarantee - default-on, and it RAISES."""
+        ref = table(6, 9)
+        victim = stranger_of(ref, 0)
+        secret = ref.deal.value(victim, "orders")
+        original = ref.render_context
+
+        def leaky(seat, include_speech=True):
+            out = original(seat, include_speech)
+            return out + f"\n{secret}" if seat == 0 else out
+        ref.render_context = leaky
+        with self.assertRaises(Leak) as caught:
+            play_game(ref, {s: RandomSeat() for s in range(ref.n)})
+        self.assertIn("orders", str(caught.exception))
+
+
+class TestPlay(unittest.TestCase):
+    def test_full_games_run_clean_across_sizes_and_policies(self):
+        for seed in range(60):
+            seats = 4 + seed % 5
+            ref = table(seats, seed)
+            pol = HeuristicSeat if seed % 2 else RandomSeat
+            rec = play_game(ref, {s: pol() for s in range(seats)})
+            self.assertIs(ref.phase, Phase.OVER)
+            self.assertIn(rec.winner, ("office",) + FACTIONS)
+            self.assertEqual(rec.fallbacks, 0)
+            self.assertGreater(rec.audited, 0)
+            self.assertEqual(rec.audited, rec.decisions)
+
+    def test_an_illegal_move_is_a_counted_fallback(self):
+        class Bad:
+            def choose(self, view, prompt, legal):
+                return "not a move"
+        ref = table(5, 2)
+        rec = play_game(ref, {s: Bad() for s in range(ref.n)})
+        self.assertEqual(rec.fallbacks, rec.decisions)
+        self.assertEqual(rec.fallback_rate, 1.0)
+
+    def test_the_heuristic_reads_only_what_its_seat_is_entitled_to(self):
+        ref = table(7, 5)
+        for v in range(ref.n):
+            view = ref.private_view(v)
+            self.assertLessEqual(set(view.known), ref.entitled_seats(v))
+
+    def test_a_seat_diverts_exactly_when_its_own_orders_say_so(self):
+        ref = table(6, 3)
+        for v in range(ref.n):
+            view = ref.private_view(v)
+            move = HeuristicSeat().choose(view, "", ("comply", "divert"))
+            self.assertEqual(move == "divert",
+                             ORDERS.index(ref.deal.value(v, "orders")) >= len(ORDERS) // 2)
+
+    def test_same_seed_same_game(self):
+        a = play_game(table(6, 11), {s: RandomSeat(11) for s in range(6)})
+        b = play_game(table(6, 11), {s: RandomSeat(11) for s in range(6)})
+        self.assertEqual(a.events, b.events)
+
+    def test_the_referee_satisfies_the_whole_seam(self):
+        ref = table()
+        for proto in (Rendered, Audited, Asked):
+            self.assertIsInstance(ref, proto)
+        self.assertEqual(ref.seat_view(1).seat, 1)
+        self.assertTrue(ref.ask(ref.acting_seats()[0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

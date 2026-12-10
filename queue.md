@@ -344,16 +344,11 @@ gate #1 and machina. What remains is engine work a table depends on, not play.
       says what un-random looks like here; the mixed arms READ it against a live
       seat (`docs/measurements.md` §changeling mixed cells), pre-merge.
 
-- [ ] **Build the Paranoia-shaped rung, branding-free** - called 2026-09-03 and
-      the pre-committed falsifier did NOT fire, `docs/decisions.md`. **The gate #1
-      half is DONE, 2026-09-03**: `find_leaks` takes a `(seat, axis)` key, so one
-      seat's several secrets are entitled separately, and seat-level entitlement
-      still covers every axis (`core/test_observability.py`, both branches
-      mutation-checked). The rung inherits it and owes no `core/` change; what was
-      wrong is narrower than this row claimed, `docs/decisions.md`. Functional
-      keys only. **What earns `games/` here is multi-axis entitlement, not the
-      setting** - a rung, not a table someone sits at. Done when a seat holds four
-      orthogonal secrets and the audit distinguishes them.
+- [ ] **Two multi-axis rungs exist and the key call is unapplied.** `games/dossier/`
+      landed 2026-12-10 on main's `(seat, axis)` key (`docs/decisions.md`);
+      `slice/transport-retry` carries `games/bureau/`, the same rung on the
+      `(axis, seat)` key decisions.md chose 2026-09-03 and main never took. Pick
+      one rung, then apply or reverse that call. Unmeasured: no model sat at either.
 - [ ] **The adjudicator has a SIXTH decision and nothing grades it.** Handed
       over from the tables repo 2026-09-08. It now gives a character a class as
       data: typed effects the kernel applies with no ruling, and a **prose**
