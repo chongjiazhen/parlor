@@ -9,9 +9,8 @@ structurally cannot produce.
 Keys are functional and values are neutral labels; nothing here is any
 published game's text. ``RULES.md`` states the knowledge model.
 
-Keys are ``(seat, axis)`` - the order ``core.observability.find_leaks`` takes on
-main - and never a bare seat, because that primitive reads a bare seat as EVERY
-axis of it.
+Keys are ``(axis, seat)`` and opaque to ``core.observability.find_leaks``, which
+grants exactly the keys it is handed (``docs/decisions.md`` 2026-09-03).
 """
 
 from __future__ import annotations
@@ -54,10 +53,10 @@ def is_subversive(orders: str) -> bool:
 
 @dataclass(frozen=True)
 class Deal:
-    """What each seat holds, keyed ``(seat, axis)``."""
+    """What each seat holds, keyed ``(axis, seat)``."""
 
     seats: int
-    values: tuple[tuple[tuple[int, str], str], ...]
+    values: tuple[tuple[tuple[str, int], str], ...]
 
     @classmethod
     def make(cls, seats: int, seed: int | None = None) -> "Deal":
@@ -77,23 +76,35 @@ class Deal:
         flaws = rng.sample(FLAWS, seats)
         orders = rng.sample(ORDERS, seats)
         ranks = rng.sample(RANKS, seats)
-        out: dict[tuple[int, str], str] = {}
+        out: dict[tuple[str, int], str] = {}
         for s in range(seats):
-            out[(s, "faction")] = factions[s]
-            out[(s, "flaw")] = NO_FLAW if rng.random() < 1 / 3 else flaws[s]
-            out[(s, "orders")] = orders[s]
-            out[(s, "rank")] = ranks[s]
+            out[("faction", s)] = factions[s]
+            out[("flaw", s)] = NO_FLAW if rng.random() < 1 / 3 else flaws[s]
+            out[("orders", s)] = orders[s]
+            out[("rank", s)] = ranks[s]
         return cls(seats=seats, values=tuple(sorted(out.items())))
 
     def value(self, seat: int, axis: str) -> str:
-        return dict(self.values)[(seat, axis)]
+        return dict(self.values)[(axis, seat)]
+
+    @property
+    def fingerprint(self) -> str:
+        """What the referee seeds its task stream from: the deal, SEAT-major.
+
+        Fixed apart from the audit key on purpose. The stream was seeded from
+        ``repr(values)`` while the key was ``(seat, axis)``; re-keying to
+        ``(axis, seat)`` would then have re-dealt every task and moved every
+        number for a change that is about the audit alone.
+        """
+        return repr(tuple(sorted(((seat, axis), value)
+                                 for (axis, seat), value in self.values)))
 
     def rank_index(self, seat: int) -> int:
         return RANKS.index(self.value(seat, "rank"))
 
 
-def secret_terms(deal: Deal) -> dict[tuple[int, str], list[str]]:
-    """``(seat, axis)`` -> the strings whose appearance would betray it.
+def secret_terms(deal: Deal) -> dict[tuple[str, int], list[str]]:
+    """``(axis, seat)`` -> the strings whose appearance would betray it.
 
     ``none`` is excluded: it names an absence, and auditing it would flag every
     render on a table where two seats hold no flaw. That makes "this seat has no

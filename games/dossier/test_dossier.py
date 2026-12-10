@@ -87,12 +87,12 @@ class TestDeal(unittest.TestCase):
             for terms in secret_terms(x).values():
                 self.assertNotIn(NO_FLAW, terms)
 
-    def test_secret_terms_are_keyed_seat_then_axis(self):
+    def test_secret_terms_are_keyed_axis_then_seat(self):
         for key in secret_terms(Deal.make(5, seed=2)):
             self.assertIsInstance(key, tuple)
-            seat, axis = key
-            self.assertIsInstance(seat, int)
+            axis, seat = key
             self.assertIn(axis, AXES)
+            self.assertIsInstance(seat, int)
 
     def test_table_size_bounds(self):
         with self.assertRaises(ValueError):
@@ -102,27 +102,28 @@ class TestDeal(unittest.TestCase):
 
 
 class TestEntitlement(unittest.TestCase):
-    def test_no_bare_seat_is_ever_granted(self):
-        """main's `find_leaks` reads a bare seat as EVERY axis of it. A bare seat in
-        this rung's entitlement would silently skip the three axes nobody was told
-        - the false negative the matcher's invariant forbids."""
+    def test_every_grant_names_a_key_the_deal_holds(self):
+        """`find_leaks` grants exactly the keys it is handed, so a grant in any
+        other shape - a bare seat, the axis and seat swapped - grants nothing.
+        That fails LOUD (an honest render reads as a leak), but it is a grant
+        that silently stopped meaning what its author meant, so it is pinned."""
         for seed in range(30):
             ref = table(7, seed)
+            held = {k for k, _ in ref.deal.values}
             for v in range(ref.n):
-                for key in ref.entitled_seats(v):
-                    self.assertIsInstance(key, tuple, (seed, v, key))
+                self.assertLessEqual(ref.entitled_seats(v), held, (seed, v))
 
     def test_a_fellow_is_entitled_to_the_faction_and_nothing_else(self):
         ref, viewer, fellow = flawed_fellow()
         got = ref.entitled_seats(viewer)
-        self.assertIn((fellow, "faction"), got)
+        self.assertIn(("faction", fellow), got)
         for axis in ("flaw", "orders", "rank"):
-            self.assertNotIn((fellow, axis), got)
+            self.assertNotIn((axis, fellow), got)
 
     def test_a_seat_is_entitled_to_all_four_of_its_own(self):
         ref = table()
         for axis in AXES:
-            self.assertIn((2, axis), ref.entitled_seats(2))
+            self.assertIn((axis, 2), ref.entitled_seats(2))
 
 
 class TestAuditDistinguishesAxes(unittest.TestCase):
@@ -140,7 +141,7 @@ class TestAuditDistinguishesAxes(unittest.TestCase):
         for axis in ("flaw", "orders", "rank"):
             leaked = base + "\n" + ref.deal.value(fellow, axis)
             self.assertEqual(audit_render(ref, viewer, leaked),
-                             [((fellow, axis), ref.deal.value(fellow, axis))],
+                             [((axis, fellow), ref.deal.value(fellow, axis))],
                              axis)
         # The entitled axis, rendered, is not a leak.
         told = base + "\n" + ref.deal.value(fellow, "faction")
@@ -151,7 +152,7 @@ class TestAuditDistinguishesAxes(unittest.TestCase):
         s = stranger_of(ref, 0)
         leaked = ref.prompt_for(0) + "\n" + ref.deal.value(s, "faction")
         hits = audit_render(ref, 0, leaked)
-        self.assertIn(((s, "faction"), ref.deal.value(s, "faction")), hits)
+        self.assertIn((("faction", s), ref.deal.value(s, "faction")), hits)
 
     def test_a_rank_is_entitled_once_its_seat_is_assigned(self):
         """Rank is the in-play reveal: told to the table when the badge is shown,
@@ -163,8 +164,8 @@ class TestAuditDistinguishesAxes(unittest.TestCase):
         nominee = ref.nominee
         self.assertIsNotNone(nominee)
         if nominee != 0:
-            self.assertNotIn((nominee, "rank"), before)
-        self.assertIn((nominee, "rank"), ref.entitled_seats(0))
+            self.assertNotIn(("rank", nominee), before)
+        self.assertIn(("rank", nominee), ref.entitled_seats(0))
         self.assertIn(ref.deal.value(nominee, "rank"), ref.prompt_for(0))
         self.assertEqual(audit_render(ref, 0, ref.prompt_for(0)), [])
 
@@ -180,7 +181,7 @@ class TestAuditDistinguishesAxes(unittest.TestCase):
         gone = play.removed[0]
         flaw = ref.deal.value(gone, "flaw")
         for v in range(ref.n):
-            self.assertIn((gone, "flaw"), ref.entitled_seats(v))
+            self.assertIn(("flaw", gone), ref.entitled_seats(v))
             self.assertIn(flaw, ref.render_context(v))
 
     def test_orders_are_never_entitled_to_anyone_else(self):
@@ -190,7 +191,7 @@ class TestAuditDistinguishesAxes(unittest.TestCase):
             for v in range(ref.n):
                 for s in range(ref.n):
                     if s != v:
-                        self.assertNotIn((s, "orders"), ref.entitled_seats(v))
+                        self.assertNotIn(("orders", s), ref.entitled_seats(v))
 
 
 class TestDriverRaises(unittest.TestCase):

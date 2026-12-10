@@ -40,12 +40,15 @@ rank term; that is a derivable read, not a byte leak.
 
 ## The knowledge model - keys
 
-`core.observability.find_leaks` on main takes `(seat, axis)` keys, and it reads
-a **bare seat as every axis of that seat**. So `entitled_seats` returns axis
-keys only - granting a fellow as a bare seat would skip that fellow's flaw,
-orders and rank and report a leak of any of them clean.
-`test_no_bare_seat_is_ever_granted` pins it, and mutation-checked: granting
-fellows as bare seats kills it and two others. The rung owes `core/` nothing.
+Keys are `(axis, seat)`, and `core.observability.find_leaks` treats a key as
+opaque: entitlement is membership of the exact key, and the self-skip fires only
+on a key equal to the viewer. So `entitled_seats` grants every axis it means,
+the viewer's own four included, and a grant in any other shape grants nothing -
+`test_every_grant_names_a_key_the_deal_holds` pins that every grant is a key
+the deal holds. A fellow's faction is granted as `("faction", fellow)` and
+nothing else of that fellow's; `test_each_axis_of_a_fellow_is_audited_separately`
+injects the other three and sees each reported under its own key. The rung owes
+`core/` nothing.
 
 ## The loop
 

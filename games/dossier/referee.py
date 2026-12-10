@@ -1,6 +1,6 @@
 """What each seat may see, when, and the state machine that changes it.
 
-**This rung exists for one property: entitlement is per ``(seat, axis)``.** Four
+**This rung exists for one property: entitlement is per ``(axis, seat)``.** Four
 axes, four rules, and no two the same:
 
 - ``faction`` - fellow members, from the deal.
@@ -10,8 +10,9 @@ axes, four rules, and no two the same:
 
 A viewer entitled to a fellow's faction stays un-entitled to that fellow's flaw,
 orders and rank. A per-seat key cannot express that: it skips every term the
-fellow owns and reports a leaked flaw clean. So :meth:`entitled_seats` never
-returns a bare seat - on main a bare seat grants every axis of it.
+fellow owns and reports a leaked flaw clean. So :meth:`entitled_seats` grants
+axis keys, the viewer's own four included: ``find_leaks`` grants exactly the
+keys it is handed and skips none of the viewer's on its own.
 
 Deterministic referee, no resolution kernel: every phase is a choice from a set
 the referee computes. Discretion is DURF's and belfry's question; this rung's is
@@ -73,11 +74,11 @@ class PrivateView:
     alive: tuple[int, ...]
 
     def own(self, axis: str) -> str:
-        return self.known[(self.seat, axis)]
+        return self.known[(axis, self.seat)]
 
     def fellows(self) -> tuple[int, ...]:
         mine = self.own("faction")
-        return tuple(s for (s, a), v in self.known.items()
+        return tuple(s for (a, s), v in self.known.items()
                      if a == "faction" and v == mine and s != self.seat)
 
 
@@ -102,7 +103,7 @@ class DossierReferee:
         self.alive = list(range(self.deal.seats))
         # The task stream is the referee's own, seeded from the deal alone, so no
         # seat policy's draws can move it.
-        self._rng = random.Random(repr(self.deal.values))
+        self._rng = random.Random(self.deal.fingerprint)
         self._post_task()
 
     @property
@@ -111,18 +112,18 @@ class DossierReferee:
 
     # -- entitlement ---------------------------------------------------------
 
-    def secret_terms(self) -> dict[tuple[int, str], list[str]]:
+    def secret_terms(self) -> dict[tuple[str, int], list[str]]:
         return secret_terms(self.deal)
 
-    def entitled_seats(self, viewer: int) -> set[tuple[int, str]]:
-        """Every ``(seat, axis)`` this viewer was told, as of NOW. Never a bare
-        seat: on main's `find_leaks` a bare seat grants all four axes."""
-        out = {(viewer, axis) for axis in AXES}
+    def entitled_seats(self, viewer: int) -> set[tuple[str, int]]:
+        """Every ``(axis, seat)`` this viewer was told, as of NOW - its own four
+        explicitly, since the primitive's self-skip matches only ``viewer``."""
+        out = {(axis, viewer) for axis in AXES}
         mine = self.deal.value(viewer, "faction")
-        out |= {(s, "faction") for s in range(self.n)
+        out |= {("faction", s) for s in range(self.n)
                 if self.deal.value(s, "faction") == mine}
-        out |= {(s, "rank") for s in self.assigned}
-        out |= {(s, "flaw") for s in self.removed}
+        out |= {("rank", s) for s in self.assigned}
+        out |= {("flaw", s) for s in self.removed}
         return out
 
     def private_view(self, seat: int) -> PrivateView:
