@@ -157,7 +157,7 @@ class TestACountedControlMovesTheBarOnlyWhenItCanTell(unittest.TestCase):
             "base2_verdict.py", "briefing_pair_verdict.py", "kin_verdict.py",
             "notebook_pair_verdict.py", "phrasing_pair_verdict.py",
             "rounds_pair_verdict.py", "skin_pair_verdict.py",
-            "turns_pair_verdict.py", "waker_verdict.py"})
+            "waker_verdict.py"})
 
 
 class TestThereIsExactlyOneOfIt(unittest.TestCase):

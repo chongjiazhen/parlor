@@ -222,21 +222,16 @@ read 2026-09-11, `docs/changeling-base2-control-criterion.md` and
 pair with nothing played now, so every successor criterion below names `cl-base2`
 and never them. Kindred re-bars against it (`docs/decisions.md` 2026-09-02).
 
-- [ ] **Turn-taking is two arms, not one, and both lost their control on
-      2026-09-10.** `--turns random-active` (S27) makes a round a budget of n
-      turns, the floor drawn with replacement from the seed's own stream and the
-      active seat offered an idle `listen`. `--turns simultaneous` (merged
-      2026-09-10) withholds a round until it closes, then publishes it in seat
-      order, so an agreement is one the seats reached apart - a different axis,
-      not a stronger random-active. `docs/changeling-turns-criterion.md` binds
-      `fixed` vs `random-active` against `cl-rounds2` and names simul nowhere
-      (found 2026-09-06, argument `docs/open-arms.md` 2026-09-10); it is frozen,
-      so both halves owe a SUCCESSOR criterion naming the post-merge control,
-      `eval.turns_pair_verdict` changed only to that control and to
-      `gate3_bar.control_bar` on 4000 random games: TWO pairwise differences, no
-      arm-vs-arm, no multiplicity correction, a void on the control takes both.
-      Round-1 agreement is a required free read, because the effect can only
-      live there. Both are playable at the console. Cabal's own `--simultaneous`
+- [ ] **Turn-taking is two arms, both ready for the card.** Criterion
+      `docs/changeling-turns2-criterion.md` (2027-01-01, supersedes the void
+      `changeling-turns` one), control `cl-base2`, ~4.7 h an arm, one arm per
+      launch: `eval\runs\changeling-turns2.cmd simultaneous`, then
+      `random-active`. `simultaneous` withholds a round until it closes;
+      `random-active` draws the floor and offers an idle `listen`. **Expected NOT
+      SHOWN on both**: under five points against a 9.7-point threshold. What the
+      card buys is `simultaneous`'s round-1 agreement read, so that one goes
+      first and `random-active` ranks behind any arm expected to clear its own
+      threshold. Both are playable at the console. Cabal's own `--simultaneous`
       stays built and unmeasured - two rungs, two criteria, never one. Free with
       this row: **the salience line has no measured benefit anywhere and is a
       removal candidate**, on cabal, its own arm.

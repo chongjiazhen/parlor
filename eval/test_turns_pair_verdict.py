@@ -1,11 +1,10 @@
-"""The turn-taking scorer - the settings pin, the shape of the read, and the one
+"""The turn-taking scorer - the settings pin, the shape of the read, and the
 absent key.
 
 The arithmetic is `eval.skin_pair_verdict`'s, already tested there. What is new
 here is the binding: a record scored as a live arm must SAY it was played that
-way, or the scorer refuses - and a record with no `turns` key at all is read as
-the shipped order, because the flag postdates the driver and S22's control may
-have been played before it landed.
+way, or the scorer refuses - and a record missing any pinned key is refused too,
+because a record without them predates the source-rules merge.
 
 The other thing tested here is the SHAPE: three arms, two pairwise differences,
 both against the fixed control. An arm-vs-arm comparison is not a thing this
@@ -14,10 +13,15 @@ module offers, and that is a pinned property rather than an omission.
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from eval.turns_pair_verdict import (ARMS, CONTROL, EXPECTED, LIVE_ARMS, STEMS,
-                                     settings_voids)
+                                     report, settings_voids)
 from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
                                       TURNS_SIMULTANEOUS)
 
@@ -25,7 +29,10 @@ from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
 def args(**over) -> dict:
     base = {"arm": "llm", "rounds": 2, "theme": "folk", "seats": 5, "seed": 5000,
             "no_thinking": True, "temperature": 0.8,
-            "model": "qwen36-35b-a3b-iq3", "turns": TURNS_FIXED}
+            "model": "qwen36-35b-a3b-iq3", "turns": TURNS_FIXED,
+            "games": 200, "backend": "local", "register": "character",
+            "phrasing": "as-is", "retries": 2, "max_tokens": 1536,
+            "timeout": 240.0, "briefing": False, "notebook": False}
     base.update(over)
     return base
 
@@ -56,8 +63,8 @@ class TestSettingsPin(unittest.TestCase):
             moved = {k for k in control if control[k] != arm[k]}
             self.assertEqual(moved, {"turns"}, name)
 
-    def test_arm_one_is_s22s_record_reused_not_a_new_one(self):
-        self.assertEqual(STEMS["fixed"], "cl-rounds2")
+    def test_the_control_is_the_post_merge_record(self):
+        self.assertEqual(STEMS["fixed"], "cl-base2")
 
     def test_a_matching_record_raises_no_void(self):
         self.assertEqual(settings_voids("fixed", args()), [])
@@ -91,21 +98,72 @@ class TestSettingsPin(unittest.TestCase):
                             for v in settings_voids("fixed", args(seed=4000))))
 
 
-class TestTheAbsentTurnsKey(unittest.TestCase):
-    """The one back-compatible default, and the half of it that must still bite."""
+class TestAnAbsentKeyIsADisagreement(unittest.TestCase):
+    def test_every_pinned_key_must_be_on_the_record(self):
+        for name in ARMS:
+            for key in EXPECTED[name]:
+                got = args(turns=EXPECTED[name]["turns"])
+                got.pop(key)
+                self.assertTrue(any(key in v for v in settings_voids(name, got)),
+                                (name, key))
 
-    def test_a_record_predating_the_flag_reads_as_fixed(self):
-        pre = args()
-        pre.pop("turns")
-        self.assertEqual(settings_voids("fixed", pre), [])
 
-    def test_a_live_arm_with_no_turns_key_is_still_voided(self):
-        """Absence there means the run never went through the flag at all."""
-        for name in LIVE_ARMS:
-            pre = args()
-            pre.pop("turns")
-            self.assertTrue(any("turns" in v for v in settings_voids(name, pre)),
-                            name)
+class TestTheRead(unittest.TestCase):
+    """Synthetic records, 160 blind votes an arm, whole tool to the printout."""
+
+    def write(self, root: Path, arm: str, hits: int, **over) -> None:
+        games = [{"game": i, "winner": "pack", "error": None,
+                  "truth": {"0": "pack", "1": "bystander"},
+                  "votes": [{"seat": 1, "target": 0, "voter_holds_pack": False,
+                             "voter_believes_pack": False, "voter_diverged": False,
+                             "knowledge_class": "none",
+                             "target_holds_pack": i < hits}]} for i in range(160)]
+        path = root / f"{STEMS[arm]}.json"
+        path.write_text(json.dumps({
+            "args": args(turns=EXPECTED[arm]["turns"], **over),
+            "score": {"integrity": {"fallback_rate": 0.0}}}), encoding="utf-8")
+        Path(f"{path}.jsonl").write_text(
+            "\n".join(map(json.dumps, games)), encoding="utf-8")
+
+    def run_it(self, **arms) -> tuple[int, str]:
+        with tempfile.TemporaryDirectory() as d:
+            for arm, spec in arms.items():
+                self.write(Path(d), arm.replace("_", "-"), **spec)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = report(Path(d))
+        return rc, out.getvalue()
+
+    def test_both_pairs_are_called(self):
+        rc, out = self.run_it(fixed={"hits": 60}, simultaneous={"hits": 62},
+                              random_active={"hits": 100})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("-> NOT SHOWN", out)
+        self.assertIn("-> INFORMS", out)
+
+    def test_an_unrun_arm_leaves_the_other_pair_standing(self):
+        rc, out = self.run_it(fixed={"hits": 60}, simultaneous={"hits": 100})
+        self.assertEqual(rc, 3)
+        self.assertIn("-> INFORMS", out)
+        self.assertIn("random-active: NOT RUN", out)
+
+    def test_a_void_on_one_live_arm_does_not_take_the_other_pair(self):
+        rc, out = self.run_it(fixed={"hits": 60}, simultaneous={"hits": 100},
+                              random_active={"hits": 60, "rounds": 3})
+        self.assertEqual(rc, 3)
+        self.assertIn("-> INFORMS", out)
+        self.assertIn("-> VOID (settings)", out)
+
+    def test_a_void_on_the_control_takes_both(self):
+        rc, out = self.run_it(fixed={"hits": 60, "rounds": 3},
+                              simultaneous={"hits": 100},
+                              random_active={"hits": 100})
+        self.assertEqual(rc, 3)
+        self.assertNotIn("-> INFORMS", out)
+
+    def test_the_bar_is_the_reference(self):
+        _, out = self.run_it(fixed={"hits": 60}, simultaneous={"hits": 60})
+        self.assertIn("does not separate from 35.84%", out)
 
 
 if __name__ == "__main__":
