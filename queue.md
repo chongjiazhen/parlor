@@ -202,12 +202,6 @@ the one that goes stale.
       [68.66, 70.98] decoupled, 70% exact; evil wins 64.33% against 62.17%.
       Changeling moves about a point or less. Fixing it re-baselines the random
       controls. Done when cabal is decoupled and its floors are re-measured.
-- [ ] **Small defects from the 2026-12-31 review, each reproduced unless marked.**
-      `parse_index` reads the string `"-1"` as seat 1; durf `call_cast` ignores a
-      pushed Buff and leaves it for a later roll; a durf shield turns 0 damage into
-      1; a poisoned belfry `heir` still inherits; a null model reply is classed as
-      transport in changeling and cabal; `ConsoleBackend.complete_meta` takes no
-      `history` (read, not run). Done when each has a red test and a fix.
 - [ ] **Six belfry criteria state their arm's settings in PROSE, so no tool can
       pin them.** The recipe/criterion sweep is a pytest fixture since
       2026-09-06 and grades 16 of 22 pairs; the six that stay NOT CHECKED are
