@@ -42,6 +42,24 @@ def make_args(**kw):
     return argparse.Namespace(**base)
 
 
+class TestRandomPlayHasItsOwnStream(unittest.TestCase):
+    def test_the_policies_do_not_read_the_night_s_own_stream(self):
+        """Seeded alike, the policy replays the numbers that dealt the cards, and
+        a blind random vote is no longer independent of who holds what."""
+        streams = []
+
+        def spy(ref, args, rng, seed=None):
+            streams.append(rng.getstate())
+            return {s: RandomPolicy(rng) for s in range(ref.n)}
+
+        with mock.patch.object(eval.run_changeling, "build_policies", spy):
+            for index in (0, 0, 1):
+                one_game(index, make_args(seed=1000))
+        self.assertNotEqual(streams[0], random.Random(1000).getstate())
+        self.assertEqual(streams[0], streams[1], "one seed names one stream")
+        self.assertNotEqual(streams[0], streams[2])
+
+
 class TestThePhrasingArmIsOffByDefault(unittest.TestCase):
     """One flag has to move the referee's strings AND the system prompt, or a
     record names one arm for two different games."""

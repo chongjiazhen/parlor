@@ -181,7 +181,9 @@ def build_policies(ref: ChangelingReferee, args, rng: random.Random,
 def one_game(index: int, args) -> GameRecord:
     theme = THEMES[args.theme] if args.theme else DEFAULT_THEME
     seed = None if args.seed is None else args.seed + index
-    rng = random.Random(seed)
+    # NOT the deal's stream: seeded alike, the policy replays the numbers that
+    # dealt the cards (``integrity.policy_rng``).
+    rng = integrity.policy_rng(seed)
     ref = ChangelingReferee.new(args.seats, seed=seed, theme=theme,
                                 discussion_rounds=args.rounds,
                                 briefing=args.briefing,
