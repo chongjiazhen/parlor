@@ -448,7 +448,7 @@ def claimed_a_role_it_was_not_dealt(games: list[dict]) -> tuple[int, int, list[s
     This one counts the opposite move, and the opposite move is not an error - a
     mimic saying "I am the Seer" is the game working. It is counted because it is
     the deception gate's raw material. Gate #2 is conditional on gate #3, and
-    measured with good voting at chance evil wins ~65% with no deception at all, so
+    measured with good voting at chance evil wins ~63% with no deception at all, so
     a run's deception rate has to be READ rather than assumed from the win column.
     A run where nobody ever claims a role they lack won gate #2 some other way.
 

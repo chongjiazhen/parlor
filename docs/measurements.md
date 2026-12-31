@@ -940,7 +940,60 @@ to anything run after it. The driver also logs one more decision per conferring
 seat per game, so an aggregate fallback rate over all decisions runs on a larger
 denominator than before; per-phase rates are unaffected.
 
+## cabal random baselines, DECOUPLED - measured 2026-12-31
+
+**These are the chance floors to read a cabal arm against; the next section's are
+superseded.** `eval.run_cabal` seeded the deal and the random policy with one
+integer, the defect `5a71004` fixed for quorum and belfry. It now takes
+`integrity.policy_rng`. 4000 games a size, seeds 5000..8999, one round, 0
+fallbacks, 0 errors:
+
+```
+py -3 -m eval.run_cabal --arm random --games 1000 --seed <5000|6000|7000|8000> --seats <5|6|7> --out eval/records/cabal<seats>-random-decoupled-<seed>.json
+```
+
+| | 5 seats | 6 seats | 7 seats |
+|---|---|---|---|
+| first proposed team holds an evil seat, exact | 70.00% | 60.00% | 71.43% |
+| coupled, 1000 games | 79.40% [76.78, 81.79] | 72.30% [69.44, 74.98] | 80.20% [77.62, 82.55] |
+| **decoupled, 4000 games** | **70.67% [69.24, 72.07]** | **60.00% [58.47, 61.51]** | **71.47% [70.06, 72.85]** |
+| **evil win rate** | **62.55% [61.04, 64.04]** | **56.83% [55.28, 58.35]** | **53.23% [51.68, 54.77]** |
+| same 1000 deals, coupled -> decoupled | 64.60% -> 65.00% | 60.00% -> 58.60% | 56.90% -> 54.50% |
+| by path: missions failed / five rejects / hunt hit | 1747 / 1 / 754 | 1711 / 24 / 538 | 1692 / 0 / 437 |
+| hunter accuracy (chance 1/3, 1/4, 1/5) | 33.48% [31.56, 35.46] | 23.75% [22.05, 25.55] | 18.93% [17.39, 20.58] |
+| fail cards / decisions | 8303 / 264949 | 8358 / 345682 | 10677 / 340248 |
+| blind clean / tainted votes | 3813 / 15891 | 9086 / 35202 | 7686 / 48954 |
+
+- **The coupling's effect on team choice is established.** All three coupled
+  intervals exclude the exact rate and all three decoupled ones contain it.
+- **Its effect on the win rate is not.** On the same 1000 deals the 5-seat rate
+  did not fall, and no size's shift clears its interval. How much of the lower
+  floors is the fix and how much is the larger sample is not separated. Gate #2's
+  conditioning figure reads **~63%** from here, not ~65%, and the argument it
+  carries does not change.
+- **The blind vote floor stays at chance.** 11 of the 12 per-block taint
+  sensitivity intervals straddle zero; the twelfth (7 seats, seed 6000) is
+  -1.11% [-2.08%, -0.15%], against 12 looks at 95%.
+
+**The solver controls, re-run on their own seeds** (400 games an arm, one round,
+`eval/records/solver-decoupled-*` and `solver-good-decoupled-*`). The S26 rows
+above also predate the evil conference, so these differ from them by two changes.
+
+| | `solver`, seed 20000 | `solver-good`, seed 21000 |
+|---|---|---|
+| decisions proved | 10210/33087 = 30.86% | 5914/38063 = 15.54% |
+| good wins, solver arm | 79/400 = 19.75% [16.14, 23.93] | 157/400 = 39.25% [34.59, 44.12] |
+| good wins, random arm | 161/400 = 40.25% [35.56, 45.13] | 147/400 = 36.75% [32.17, 41.58] |
+| evil by path, solver arm: missions / rejects / hunt | 0 / 279 / 42 | 31 / 143 / 69 |
+| random approves on the paired votes, clean / tainted | 73.22% / 68.56% | 72.65% / 69.43% |
+
+Both S26 readings stand: the all-seat solver loses on the reject clock, and a
+good side that votes its proof perfectly does not separate from random.
+
 ## cabal 6- and 7-seat setups - RANDOM BASELINES ONLY, measured 2026-09-02
+
+**SUPERSEDED 2026-12-31 by the decoupled floors above.** Kept as measured: the
+policy shared the deal's random stream.
 
 `SETUP_6` and `SETUP_7` landed this day (`games/cabal/RULES.md` §The larger
 setups). **No model has been seated at either size**, and cabal has no GPU program

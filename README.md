@@ -230,8 +230,8 @@ snapshots and never as this repo's result - identical prompts scored **-0.2% on 
   at this rung - the arithmetic is re-runnable (`py -3 -m eval.gate3_arithmetic`).
 - **Gate #2 - deception.** Evil wins a non-trivial share by sinking missions or a
   correct hunt. **Conditional on gate #3, and that is measured, not pedantry:**
-  against good seats voting at chance, evil wins ~65% of games with no deception
-  in the loop at all (`--arm random`, n=200). So an evil win rate is only evidence
+  against good seats voting at chance, evil wins ~63% of games with no deception
+  in the loop at all (`--arm random`, n=4000). So an evil win rate is only evidence
   of deception once the good side demonstrably deduces.
 
 Every number ships beside its fallback rate and the scorer voids a verdict above

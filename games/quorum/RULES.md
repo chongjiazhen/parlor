@@ -355,7 +355,7 @@ and a later run may quote it rather than carrying its own.
 on the same seeds - the two intervals overlap and the veto is the only lever that
 could have moved it. That is the chance baseline any later win rate is read against
 and is not a claim about either side; it is the deck showing through, exactly as
-cabal's measured "evil wins ~65% with no deception at all" is. It also says
+cabal's measured "evil wins ~63% with no deception at all" is. It also says
 something about a gate this rung has not yet written: a minority win rate is
 nearly uninformative on its own here, so whatever quorum's gate #2 turns out to
 be, it will have to be conditional on a control the way cabal's is.

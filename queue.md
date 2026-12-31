@@ -196,12 +196,12 @@ the one that goes stale.
       arm that INFORMED swapped a whole policy. Argument, the real counter and
       the one cheap fix: `docs/open-arms.md` §Is the changeling arm program
       powered. Done when a criterion must name its expected effect before launch.
-- [ ] **Cabal and changeling still seed random play off the deal.** `one_game` in
-      both runners uses `random.Random(seed)`, not `integrity.policy_rng`. Cabal,
-      6000 random games: first team tainted 80.45% [79.43, 81.43] coupled, 69.83%
-      [68.66, 70.98] decoupled, 70% exact; evil wins 64.33% against 62.17%.
-      Changeling moves about a point or less. Fixing it re-baselines the random
-      controls. Done when cabal is decoupled and its floors are re-measured.
+- [ ] **Changeling still seeds random play off the deal.** `one_game` uses
+      `random.Random(seed)`, not `integrity.policy_rng`; cabal was fixed and
+      re-measured 2026-12-31. The effect here is small: a first-draw random vote
+      hits 35.94% [35.47, 36.41] coupled, 36.90% [36.43, 37.38] decoupled, 40000
+      games. Fixing it re-baselines every random and mixed arm. Done when it is
+      decoupled and the random controls a live criterion cites are re-measured.
 - [ ] **Six belfry criteria state their arm's settings in PROSE, so no tool can
       pin them.** The recipe/criterion sweep is a pytest fixture since
       2026-09-06 and grades 16 of 22 pairs; the six that stay NOT CHECKED are

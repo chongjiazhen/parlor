@@ -60,7 +60,7 @@ Change them against a measurement, and change them HERE.
   records, so a verdict tool that returns early leaves a published number with no
   instrument in the tree.
 - **Gate #2 is conditional on gate #3.** Measured: with good voting at chance, evil
-  wins ~65% with no deception at all.
+  wins ~63% with no deception at all.
 - **`core/` is what game #2 inherits; `games/<name>/` is what is about that game.**
   Promote on evidence that a second game needs it.
 - **The ask carries what THIS phase needs, and the payload is a budget.** parlor is

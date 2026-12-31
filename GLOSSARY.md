@@ -49,7 +49,7 @@ Historical numbering. The letters are separate verdicts, not revisions of one.
   model was armed. Executable, default-on, and it raises.
 - **gate #2 - deception.** Evil wins a non-trivial share by play. Conditional on
   gate #3, which is measured: against good seats voting at chance, evil already
-  wins ~65% with no deception in the loop.
+  wins ~63% with no deception in the loop.
 - **gate #3 - deduction.** Blind seats prefer clean teams to tainted ones.
   **#3a is RETIRED** (S1, on arithmetic); **#3b is NOT SHOWN** (S6). Neither is
   reopened by anything in the queue.
