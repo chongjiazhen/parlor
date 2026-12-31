@@ -822,6 +822,11 @@ construction, `vote_rule` recorded on every game:
 | dawn wolves: 0 / 1 / 2 seats | 107 / 1908 / 1985 | 112 / 1908 / 1980 |
 | village wins by dawn-wolf count | 0.0% / 28.2% / 50.6% | 6.3% / 23.85% / 46.57% |
 
+**Re-measured 2027-01-01 on the merged night rules, with random play off the
+deal's stream**: per-vote 35.48% [34.69%, 36.29%] over 4000 one-round games, so
+the 35.84% below still prices chance (`docs/measurements.md`, "changeling random
+baselines, DECOUPLED").
+
 The per-vote **35.84%** is the figure the arm-level gate #3 is called against ON
 THIS DECK, and `eval/gate3_bar.py` is the one place code holds it, with the
 criterion's own-arm clause beside it. It holds one bar per deck and refuses for a

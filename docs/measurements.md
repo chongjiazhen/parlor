@@ -1968,7 +1968,55 @@ Not measured: whether the notebook's content, rather than its presence, is what
 moved the win rate - a seat writing a wolf pair down in round 1 and voting on it
 in round 2 is a mechanism the JSONL can show and this read did not open.
 
+## changeling random baselines, DECOUPLED - measured 2027-01-01
+
+`eval.run_changeling` seeded the deal and the random policy with one integer
+until `e91ef0b`; it now takes `integrity.policy_rng`. Both columns are today's code
+on the same deals, 4000 games a row, `--theme folk`, 0 fallbacks, 0 errors.
+Records `eval/records/changeling-{r5-one,r5-two,r6,r7}-decoupled-<seed>.json`:
+
+```
+py -3 -m eval.run_changeling --arm random --games 1000 --theme folk --seats <5|6|7> --rounds <1|2> --seed <base + 0|1000|2000|3000> --out <record>
+```
+
+| deck, rounds, seed base | blind accuracy, coupled | blind accuracy, decoupled | derived from the deal | village wins, decoupled |
+|---|---|---|---|---|
+| 5 seats, 1 round, 5000 | 36.00% [34.56, 37.47] | **35.50% [34.07, 36.96]** | 35.78% | 35.28% [33.80, 36.80] |
+| 5 seats, 2 rounds, 5000 | 36.05% [34.61, 37.52] | **35.74% [34.30, 37.20]** | 35.78% | 36.64% [35.14, 38.17] |
+| 6 seats, 1 round, 900000 | 29.08% [27.79, 30.39] | **29.82% [28.53, 31.15]** | 30.34% | 35.47% [33.99, 36.98] |
+| 7 seats, 1 round, 910000 | 25.31% [24.09, 26.57] | **25.22% [24.00, 26.48]** | 25.19% | 32.56% [31.12, 34.03] |
+
+- **No baseline moved by more than its interval, and the bars in
+  `eval/gate3_bar.py` stand.** Every decoupled interval holds its deck's bar.
+- **Chance did not move under the source-rules merge.** These are post-merge
+  games; 35.84% was measured before it. The 34.20% that suggested otherwise was
+  one 1000-game block.
+- **A 1000-game control is too small for the own-arm clause.** It carries about
+  1040 blind votes, a half-width near 3 points, against a 1-point tolerance. The
+  four decoupled two-round blocks read 37.28%, 36.65%, 35.71% and 33.33%: two of
+  four would have replaced a 35.84% bar that the pooled 35.74% agrees with.
+
+**The heuristic cells, re-run decoupled** (1000 games, two rounds, seeds
+5000..5999, 973 scored). The 2026-09-02 table above predates the merge, so it
+differs from this one by the rules as well:
+
+| arm | village wins | blind accuracy (n=1038) |
+|---|---|---|
+| `heuristic` | 44.40% [41.30, 47.54] | 54.24% [51.20, 57.25] |
+| `heuristic-village` vs random pack | 87.67% [85.45, 89.59] | 87.96% [85.84, 89.80] |
+| `heuristic-pack` vs random village | 30.63% [27.81, 33.59] | 35.65% [32.79, 38.61] |
+
+Not re-measured: the paired random controls of the pre-merge arms (skin, rounds,
+waker, kindred, partner). Their rules are gone from the tree, so a new control
+would pair with nothing.
+
 ## changeling post-merge two-round CONTROL - gate #3 HOLDS, READ 2026-09-11
+
+**Do not cite this HOLDS - added 2027-01-01.** It rested on the control's 34.20%,
+drawn from the deal's own random stream. The same 1000 deals decoupled read
+387/1038 = **37.28%** [34.39%, 40.27%], and `eval.base2_verdict` on that control
+reads **NOT SHOWN**: the floor, 35.05%, misses 37.28%, and misses the 35.84%
+reference too. The live record is unchanged. The read below is kept as published.
 
 `docs/changeling-base2-control-criterion.md`, created 2026-09-10T02:09:59Z and
 not edited after launch. `py -3 -m eval.base2_verdict`, exit 0, no void. **This

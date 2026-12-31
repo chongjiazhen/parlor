@@ -164,28 +164,15 @@ the one that goes stale.
       edit. Frozen criteria are not rewritten for this. Done when a criterion's
       Power section quotes a census of its OWN block, and a third statistic goes
       in `RULES` rather than a fork.
-- [ ] **Chance itself moved under the source-rules merge, and the own-arm clause
-      is the only thing catching it.** The five-seat gate #3 reference bar is
-      35.84%, measured PRE-merge (`eval/gate3_bar.py`, `docs/decisions.md`
-      2026-09-06) and named by `games/changeling/RULES.md` §The chance baseline,
-      whose re-measured block is dated to the 2026-09-02 vote rule and carries no
-      mark from this merge. **The tree already ASSERTS the staleness and has never
-      priced it**: RULES.md §Both house calls says the baseline "prices a different
-      game", 200 lines from the figure a reader actually greps. The direction was
-      held; the magnitude is what is new. `cl-base2`'s
-      paired random arm - a control, 1000 games on the merged rules, no model and
-      so no fallback rate - reads **34.20%**, 1.64 points below. The own-arm
-      clause fired and gate #3 held BECAUSE it did: the live half's Wilson 95%
-      floor is 35.05% at 0.77% fallback (23/3000), which clears 34.20% and would
-      NOT have cleared 35.84%. So every changeling criterion naming 35.84% names
-      a pre-merge number, and an arm launched without a paired random control on
-      the merged rules has no clause to fire and is read against a bar that no
-      longer prices chance. **The direction is measured; the magnitude is one
-      reading** - 34.20% is a single 1000-game random arm on one seed block. Not
-      measured, and this row does not pick: whether 35.84% should be RE-MEASURED
-      and replaced, or the own-arm clause is sufficient standing protection.
-      Done when the next changeling criterion either derives its bar from its own
-      paired control or names 35.84% with its pre-merge date attached.
+- [ ] **The changeling own-arm clause fires on sampling noise.** Its tolerance is
+      1 point; a 1000-game control's half-width is about 3. Of four decoupled
+      blocks two would have replaced a bar the pooled 4000 games agree with, and
+      `cl-base2`'s published gate #3 HOLDS rested on such a firing: re-read on a
+      decoupled control it is NOT SHOWN (`docs/measurements.md`, "changeling
+      random baselines, DECOUPLED"). No re-run is owed; the frozen criteria keep
+      their clause. Done when the next changeling criterion either sizes its
+      control to the tolerance or fires only when the control's interval excludes
+      the reference.
 - [ ] **`slice/transport-retry` is not on the merge list; one call is left on
       it.** Its keying (`0f729a5`) is APPLIED and its `games/bureau/` is folded
       into `games/dossier/`, both 2026-12-10 (`docs/decisions.md`). Still open:
@@ -196,12 +183,6 @@ the one that goes stale.
       arm that INFORMED swapped a whole policy. Argument, the real counter and
       the one cheap fix: `docs/open-arms.md` §Is the changeling arm program
       powered. Done when a criterion must name its expected effect before launch.
-- [ ] **Changeling still seeds random play off the deal.** `one_game` uses
-      `random.Random(seed)`, not `integrity.policy_rng`; cabal was fixed and
-      re-measured 2026-12-31. The effect here is small: a first-draw random vote
-      hits 35.94% [35.47, 36.41] coupled, 36.90% [36.43, 37.38] decoupled, 40000
-      games. Fixing it re-baselines every random and mixed arm. Done when it is
-      decoupled and the random controls a live criterion cites are re-measured.
 - [ ] **Six belfry criteria state their arm's settings in PROSE, so no tool can
       pin them.** The recipe/criterion sweep is a pytest fixture since
       2026-09-06 and grades 16 of 22 pairs; the six that stay NOT CHECKED are
