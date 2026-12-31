@@ -137,6 +137,27 @@ class TestGameSeedReachesTheModel(unittest.TestCase):
             rg.one_game(0, args)
         self.assertEqual(seen, [None])
 
+    def test_random_play_does_not_read_the_deal_s_own_stream(self):
+        """Seeded alike, the policy replays the numbers that dealt the roles, and
+        a random first team held an evil seat 80% of the time against an exact
+        70% (10 pairs of 5 seats, 3 of them all good)."""
+        from unittest import mock
+        from eval import run_cabal as rg
+        streams = []
+
+        def spy(ref, args, rng, seed=None):
+            streams.append(rng.getstate())
+            return {s: RandomPolicy(rng=rng) for s in ref.assignment}
+
+        args = make_args(seed=1000, backend=None, arm="random", max_turns=400,
+                         theme=None, simultaneous=False, notebook=False)
+        with mock.patch.object(rg, "build_policies", spy):
+            for index in (0, 0, 1):
+                rg.one_game(index, args)
+        self.assertNotEqual(streams[0], random.Random(1000).getstate())
+        self.assertEqual(streams[0], streams[1], "one seed names one stream")
+        self.assertNotEqual(streams[0], streams[2])
+
     def test_an_unseeded_run_stays_unseeded(self):
         ref = CabalReferee.new(5, seed=None)
         p = build_policies(ref, make_args(seed=None), random.Random(0), seed=None)

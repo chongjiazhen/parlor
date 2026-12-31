@@ -278,7 +278,9 @@ def build_policies(ref: CabalReferee, args, rng: random.Random,
 def one_game(index: int, args) -> GameRecord:
     theme = THEMES[args.theme] if args.theme else DEFAULT_THEME
     seed = None if args.seed is None else args.seed + index
-    rng = random.Random(seed)
+    # NOT the deal's stream: seeded alike, the policy replays the numbers that
+    # dealt the roles (``integrity.policy_rng``).
+    rng = integrity.policy_rng(seed)
     seats = getattr(args, "seats", 5)
     ref = CabalReferee.new(seats, seed=seed, theme=theme, discussion_rounds=args.rounds,
                            simultaneous=getattr(args, "simultaneous", False),
@@ -688,7 +690,7 @@ def report(s: dict, args, elapsed: float) -> str:
                      "arm, so the hunt half IS the baseline"
                      + (f", {baseline_3b:.2%}" if not b_refused else "") + ")")
     # Gate #2 is conditional on gate #3, and that is not pedantry: against good
-    # seats voting at chance, evil wins ~65% of the time with no deception at all
+    # seats voting at chance, evil wins ~63% of the time with no deception at all
     # (measured, --arm random). An unconditioned evil win rate measures the
     # random baseline, so it cannot be evidence that deception works.
     if not evil_is_live:
