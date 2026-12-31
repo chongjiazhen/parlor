@@ -377,9 +377,12 @@ class Kernel:
             if "hands bound" in token or "no free hand" in token:
                 raise IllegalCall(
                     f"{who.name} has no free hand ({token}), which casting requires")
+        mod, note = self._modifier(who)
         roll = self.d(20)
-        total = roll + who.WIL
+        total = roll + who.WIL + mod
         ok = total > TARGET
+        self.log.append(f"{who.name} casts {name} d20={roll}+{who.WIL}{note} "
+                        f"-> {total}")
         if ok:
             who.stress += 1
             who.slots_used += 1
@@ -406,7 +409,7 @@ class Kernel:
                 f"'amount' must be a whole number of damage; got {amount!r}") from None
         if dmg < 0:
             raise IllegalCall(f"damage cannot be negative; got {dmg}")
-        if shield:
+        if shield and dmg:
             dmg = max(1, dmg - 1)       # a shield never reduces damage below 1
         soaked = 0
         if not direct:

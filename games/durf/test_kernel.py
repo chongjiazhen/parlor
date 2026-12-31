@@ -59,6 +59,12 @@ def test_a_shield_never_reduces_damage_below_one():
     assert k.pcs[0].armor_points == 2, "1 damage, shielded to 1, soaked by armour"
 
 
+def test_a_shield_does_not_turn_no_damage_into_one():
+    k = fixed()
+    k.call_damage(0, 0, shield=True)
+    assert k.pcs[0].armor_points == 3 and k.pcs[0].wounds == 0
+
+
 def test_direct_damage_bypasses_the_armour_pool():
     k = fixed(6)
     k.call_damage(0, 4, direct=True)
@@ -92,6 +98,14 @@ def test_a_buff_is_spent_by_the_next_roll_whether_it_lands_or_not():
     k.d = lambda sides: next(rolls)
     k.call_roll(1, "DEX")
     assert k.pcs[1].buffs == 0
+
+
+def test_a_cast_is_a_roll_so_it_spends_the_buff_and_adds_it():
+    k = fixed(6, 7)                  # the Buff's d6, then the d20
+    k.call_push(2)
+    line = k.call_cast(2, "Pippi's Slumber")
+    assert "WIL for 16 " in line and "takes hold" in line
+    assert k.pcs[2].buffs == 0
 
 
 def test_casting_checks_every_precondition_the_rules_name():
