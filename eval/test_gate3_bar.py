@@ -14,7 +14,7 @@ import re
 import unittest
 
 from eval.gate3_bar import (BARS, OWN_ARM_TOLERANCE, REFERENCE_CHANCE,
-                            own_bar, reference_chance)
+                            control_bar, own_bar, reference_chance)
 
 EVAL = pathlib.Path(__file__).resolve().parent
 
@@ -109,6 +109,55 @@ class TestTheBarIsPerDeck(unittest.TestCase):
         bar, note = own_bar(None, seats=9)
         self.assertIsNone(bar)
         self.assertIn("no bar", note)
+
+
+class TestACountedControlMovesTheBarOnlyWhenItCanTell(unittest.TestCase):
+    """`own_bar` compares a point estimate to a 1-point tolerance, and a
+    1000-game control is good to about 3. `cl-base2` was published HOLDS on one
+    such firing."""
+
+    def test_a_control_whose_interval_holds_the_reference_leaves_it(self):
+        """`cl-base2`'s published control and its decoupled re-run: 1.6 points
+        under and 1.4 over. Both fire the old clause; neither can tell."""
+        for hits in (355, 387):
+            self.assertNotEqual(own_bar(hits / 1038, seats=5)[0], REFERENCE_CHANCE)
+            bar, note = control_bar(hits, 1038, seats=5)
+            self.assertEqual(bar, REFERENCE_CHANCE)
+            self.assertIn("the reference is the bar", note)
+
+    def test_a_control_whose_interval_excludes_the_reference_is_the_bar(self):
+        """`kin1`: 82/262 = 31.30%, Wilson [25.99%, 37.15%], against 25.39%."""
+        bar, note = control_bar(82, 262, seats=7)
+        self.assertAlmostEqual(bar, 82 / 262)
+        self.assertIn("own arm is the bar", note)
+
+    def test_it_binds_on_the_LOW_side_too(self):
+        bar, _ = control_bar(300, 1000, seats=5)
+        self.assertEqual(bar, 0.3)
+
+    def test_a_resolved_gap_inside_the_tolerance_is_still_agreement(self):
+        """36.5% on 100000 votes excludes 35.84% and is 0.66 points out."""
+        self.assertEqual(control_bar(36500, 100000, seats=5)[0], REFERENCE_CHANCE)
+
+    def test_no_votes_is_no_control(self):
+        self.assertEqual(control_bar(0, 0, seats=5)[0], REFERENCE_CHANCE)
+        self.assertIsNone(control_bar(0, 0, seats=9)[0])
+
+    def test_an_unregistered_deck_still_has_only_its_own_arm(self):
+        self.assertEqual(control_bar(40, 100, seats=9)[0], 0.4)
+
+    def test_only_the_tools_of_FROZEN_criteria_read_the_point_estimate(self):
+        """A frozen criterion keeps the clause it froze with. A new verdict tool
+        that lands here must call `control_bar`, not join the list."""
+        callers = {path.name for path in EVAL.glob("*.py")
+                   if not path.name.startswith("test_")
+                   and re.search(r"(?<!def )\bown_bar\(|\bOWN_ARM_TOLERANCE = ",
+                                 path.read_text(encoding="utf-8"))}
+        self.assertEqual(callers - {"gate3_bar.py"}, {
+            "base2_verdict.py", "briefing_pair_verdict.py", "kin_verdict.py",
+            "notebook_pair_verdict.py", "phrasing_pair_verdict.py",
+            "rounds_pair_verdict.py", "skin_pair_verdict.py",
+            "turns_pair_verdict.py", "waker_verdict.py"})
 
 
 class TestThereIsExactlyOneOfIt(unittest.TestCase):

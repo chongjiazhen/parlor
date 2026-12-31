@@ -57,6 +57,8 @@ holds S2's 35.95% for that reason and does not import this.
 
 from __future__ import annotations
 
+from core.stats import wilson
+
 #: Per-vote villager chance under `plurality-min2`, `--arm random` n=4000
 #: (`games/changeling/RULES.md` §The chance baseline, re-measured 2026-09-02).
 #: Kept as a module constant because three tools import it by name; it is the
@@ -136,3 +138,35 @@ def own_bar(control_rate: float | None, *, seats: int) -> tuple[float | None, st
                               f"from {reference:.2%} - the own arm is the bar")
     return reference, (f"own arm {control_rate:.2%} agrees with "
                        f"{reference:.2%} - the reference is the bar")
+
+
+def control_bar(hits: int, votes: int, *, seats: int) -> tuple[float | None, str]:
+    """The own-arm clause for every criterion written after 2027-01-01.
+
+    ``own_bar`` asks whether the control's POINT is more than a point out, which
+    a 1000-game control (~1040 blind votes, +/-3 points) answers by coin flip
+    when nothing has moved. This also asks whether the control can tell: its
+    Wilson 95% interval must exclude the reference. The tolerance stays, so a
+    huge control does not swap the bar over a gap nobody would act on.
+
+    Takes counts, not a rate, because a rate cannot say what it resolves. A
+    small control now leaves the reference standing rather than replacing it, so
+    a criterion sizes its control for the shift it needs to catch.
+
+    ``own_bar`` stays for the criteria frozen against it, and
+    ``test_gate3_bar`` pins which tools those are.
+    """
+    reference, _ = reference_chance(seats)
+    band = wilson(hits, votes)
+    if reference is None or band is None:
+        return own_bar(hits / votes if votes else None, seats=seats)
+    rate = hits / votes
+    read = f"own arm {rate:.2%} [{band[0]:.2%}, {band[1]:.2%}] on {votes} votes"
+    if band[0] <= reference <= band[1]:
+        return reference, (f"{read} does not separate from {reference:.2%} - "
+                           "the reference is the bar")
+    if abs(rate - reference) <= OWN_ARM_TOLERANCE + _BOUNDARY_SLACK:
+        return reference, (f"{read} is within a point of {reference:.2%} - "
+                           "the reference is the bar")
+    return rate, (f"{read} excludes {reference:.2%} by more than a point - "
+                  "the own arm is the bar")

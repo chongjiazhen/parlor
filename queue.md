@@ -164,15 +164,6 @@ the one that goes stale.
       edit. Frozen criteria are not rewritten for this. Done when a criterion's
       Power section quotes a census of its OWN block, and a third statistic goes
       in `RULES` rather than a fork.
-- [ ] **The changeling own-arm clause fires on sampling noise.** Its tolerance is
-      1 point; a 1000-game control's half-width is about 3. Of four decoupled
-      blocks two would have replaced a bar the pooled 4000 games agree with, and
-      `cl-base2`'s published gate #3 HOLDS rested on such a firing: re-read on a
-      decoupled control it is NOT SHOWN (`docs/measurements.md`, "changeling
-      random baselines, DECOUPLED"). No re-run is owed; the frozen criteria keep
-      their clause. Done when the next changeling criterion either sizes its
-      control to the tolerance or fires only when the control's interval excludes
-      the reference.
 - [ ] **`slice/transport-retry` is not on the merge list; one call is left on
       it.** Its keying (`0f729a5`) is APPLIED and its `games/bureau/` is folded
       into `games/dossier/`, both 2026-12-10 (`docs/decisions.md`). Still open:
@@ -241,7 +232,8 @@ and never them. Kindred re-bars against it (`docs/decisions.md` 2026-09-02).
       `fixed` vs `random-active` against `cl-rounds2` and names simul nowhere
       (found 2026-09-06, argument `docs/open-arms.md` 2026-09-10); it is frozen,
       so both halves owe a SUCCESSOR criterion naming the post-merge control,
-      `eval.turns_pair_verdict` unchanged: TWO pairwise differences, no
+      `eval.turns_pair_verdict` changed only to that control and to
+      `gate3_bar.control_bar` on 4000 random games: TWO pairwise differences, no
       arm-vs-arm, no multiplicity correction, a void on the control takes both.
       Round-1 agreement is a required free read, because the effect can only
       live there. Both are playable at the console. Cabal's own `--simultaneous`

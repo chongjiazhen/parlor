@@ -829,7 +829,8 @@ baselines, DECOUPLED").
 
 The per-vote **35.84%** is the figure the arm-level gate #3 is called against ON
 THIS DECK, and `eval/gate3_bar.py` is the one place code holds it, with the
-criterion's own-arm clause beside it. It holds one bar per deck and refuses for a
+criterion's own-arm clause beside it: `control_bar` for a new criterion, `own_bar`
+for the frozen ones (`docs/decisions.md`, 2027-01-01). It holds one bar per deck and refuses for a
 deck with no sweep - wolf density moves the bar (35.84% at 2/5, 30.14% at the
 waker deck's 2/6, 25.39% at the kindred deck's 2/7), so no deck's figure is
 derivable from another's and returning the nearest one is a plausible number

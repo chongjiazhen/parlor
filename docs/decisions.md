@@ -76,6 +76,19 @@ opened the Claude one. The decision is unchanged; only the file holding it is.
   all. The five-seat reads do not move: `rounds_pair_verdict` prints
   byte-identically, and the three tools that import `REFERENCE_CHANCE` still get
   the five-seat entry.
+- **A run's own control replaces the gate #3 bar only when its interval excludes
+  the reference, 2027-01-01.** The clause the changeling criteria froze compares
+  the control's POINT to a 1-point tolerance. At the usual 1040 blind votes that
+  fires 49.7% of the time when chance has not moved; `eval.gate3_bar.control_bar`,
+  which needs the Wilson 95% interval to exclude the reference AND the gap to pass
+  a point, fires 4.9% (exact binomial, true rate 35.84%). **The cost is
+  sensitivity:** on 1040 votes it catches a true 3-point shift 51% of the time and
+  a 5-point one 91%; on 4180 (4000 games, CPU-only) a 2-point shift 77% and a
+  3-point one 98%. So a new changeling criterion runs its random control at 4000
+  games and names `control_bar`. **Frozen criteria keep `own_bar`**, and
+  `eval/test_gate3_bar.py` fails if a tool outside their list calls it. The two
+  published firings, read under the new clause: `kin1`'s still fires,
+  `cl-base2`'s does not, and its floor misses the reference.
 - **The arm-level gate #3 is called against the MEASURED reference, and a run log
   calls nothing, 2026-09-03.** Two estimators of one quantity, both honest:
   `eval.run_changeling._chance` derives a per-vote chance from the run's own
