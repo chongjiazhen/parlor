@@ -351,3 +351,13 @@ def test_random_without_a_seed_refuses_rather_than_guessing():
 def test_an_explicit_seat_ignores_the_seed_entirely():
     assert human_seats("3", 5, 99) == {3}
     assert human_seats("3", 5) == {3}
+
+
+def test_a_console_accepts_the_history_every_transport_declares():
+    """The person already read the earlier turns at this console, so they are
+    taken and not shown again."""
+    backend = console("vote y\n")
+    reply, served = backend.complete_meta("your view",
+                                          history=[("EARLIER ASK", "a reply")])
+    assert (json.loads(reply), served) == ({"vote": "y"}, HUMAN)
+    assert "EARLIER ASK" not in backend.stdout.getvalue()

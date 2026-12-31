@@ -272,6 +272,17 @@ class TestTheUsageOfTheMostRecentCall(unittest.TestCase):
                                         "previous call's token count")
 
 
+class TestANullContent(unittest.TestCase):
+    """A model that spends its whole budget reasoning can send ``content: null``.
+    That is an answer with nothing in it, not a failed call."""
+
+    def test_it_comes_back_as_an_empty_reply(self):
+        b = Backend.named("local", "m")
+        b._post = lambda req: {"choices": [{"message": {"content": None}}],
+                               "model": "m"}
+        self.assertEqual(b.complete_meta("ctx"), ("", "m"))
+
+
 class TestHistory(unittest.TestCase):
     """A call may carry earlier turns of the same session ahead of its own
     context. Without any, the payload is byte-identical to the two-message

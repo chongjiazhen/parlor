@@ -214,8 +214,13 @@ class ConsoleBackend:
     def complete(self, context: str) -> str:
         return self.complete_meta(context)[0]
 
-    def complete_meta(self, context: str) -> tuple[str, str]:
-        """Show this seat's view, read an answer, return it as a model would."""
+    def complete_meta(self, context: str,
+                      history: list[tuple[str, str]] | None = None
+                      ) -> tuple[str, str]:
+        """Show this seat's view, read an answer, return it as a model would.
+
+        ``history`` is taken because every transport declares it, and not shown:
+        those turns were already read and typed at this console."""
         if not self._greeted:
             self._greet()
             self._greeted = True

@@ -78,6 +78,23 @@ class TestCoercion(unittest.TestCase):
         with self.assertRaises(ParseError):
             parse_index(9, 5)
 
+    def test_a_negative_number_is_refused_in_every_form_it_can_arrive_in(self):
+        """An abstaining -1 read as seat 1 is a move the model did not make."""
+        for value in (-1, "-1", "seat -1", " -1 "):
+            with self.subTest(value=value), self.assertRaises(ParseError):
+                parse_index(value, 5)
+        for value in ([0, -1], ["0", "-1"], "0, -1"):
+            with self.subTest(value=value), self.assertRaises(ParseError):
+                parse_index_set(value, 5, 2)
+
+    def test_a_negative_number_survives_the_salvage_path_as_negative(self):
+        self.assertEqual(salvage('"team": [0, -1], "note": "cut', KEYS)["team"],
+                         [0, -1])
+
+    def test_a_hyphen_that_joins_words_or_numbers_is_not_a_sign(self):
+        self.assertEqual(parse_index("seat-3", 5), 3)
+        self.assertEqual(parse_index_set("seats 0-3", 5, 2), [0, 3])
+
     def test_a_bool_is_not_an_index(self):
         # True == 1 in Python; accepting it would silently mean "seat 1"
         with self.assertRaises(ParseError):

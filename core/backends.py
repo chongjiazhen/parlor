@@ -330,7 +330,9 @@ class Backend:
         body = self._post(req)
         # Capture usage information from the most recent call
         self.last_usage = body.get("usage")
-        return (body["choices"][0]["message"]["content"],
+        # ``null`` is a model that answered with nothing, which is a reply for the
+        # parser to refuse and not a call that failed.
+        return (body["choices"][0]["message"]["content"] or "",
                 str(body.get("model") or self.model))
 
     def _post(self, req) -> dict:

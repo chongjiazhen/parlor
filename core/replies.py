@@ -108,6 +108,11 @@ def extract_json(reply: str, *,
     raise ParseError(complaints.no_json.format(reply=repr(reply[:200])))
 
 
+#: A number in a reply. A hyphen is a sign only where nothing is joined to its
+#: left, so ``"-1"`` is negative while ``"seat-3"`` and ``"0-3"`` are not.
+_NUMBER = r"(?:(?<!\w)-)?\d+"
+
+
 def salvage(reply: str, keys, *,
             complaints: Complaints = AS_IS_COMPLAINTS) -> dict:
     """Last-ditch key scrape for a reply whose JSON is malformed or truncated.
@@ -130,7 +135,7 @@ def salvage(reply: str, keys, *,
         if m.group("q") is not None:
             out[key] = m.group("q")
         elif m.group("arr") is not None:
-            out[key] = [int(x) for x in re.findall(r"\d+", m.group("arr"))]
+            out[key] = [int(x) for x in re.findall(_NUMBER, m.group("arr"))]
         else:
             out[key] = m.group("bare").strip()
     if not out:
@@ -175,7 +180,7 @@ def parse_index(value, n: int, *, noun: str = "seat",
     if isinstance(value, int):
         index = value
     else:
-        m = re.search(r"\d+", str(value))
+        m = re.search(_NUMBER, str(value))
         if not m:
             raise ParseError(complaints.no_index_number.format(
                 value=repr(value), noun=noun, last=n - 1))
@@ -190,7 +195,7 @@ def parse_index_set(value, n: int, size: int, *, noun: str = "seat",
                     complaints: Complaints = AS_IS_COMPLAINTS) -> list[int]:
     """Read exactly ``size`` distinct indices out of a list, or out of prose."""
     if isinstance(value, (str, int)):
-        value = re.findall(r"\d+", str(value))
+        value = re.findall(_NUMBER, str(value))
     if not isinstance(value, (list, tuple)):
         raise ParseError(complaints.not_index_list.format(
             noun=noun, value=repr(value)))
