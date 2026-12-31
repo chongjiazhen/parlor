@@ -205,7 +205,7 @@ would identify the role that caused it.
 The demon changing hands is the one way a dead demon does not end the game: a demon
 that kills ITSELF passes the role to a minion outright, and a demon the town killed
 passes it only to the role written for that, and only while five or more seats are
-alive.
+alive and that seat's ability is on.
 
 ## Who is entitled to what
 

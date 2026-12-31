@@ -459,6 +459,7 @@ class BelfryReferee:
             successor = heir if heir in alive_minions else self.rng.choice(
                 alive_minions)
         elif heir is not None and self.grim.seat(heir).alive \
+                and not self.grim.droisoned(heir) \
                 and len(self.grim.alive_seats()) >= 5:
             successor = heir
         if successor is None:

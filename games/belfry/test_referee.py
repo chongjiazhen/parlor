@@ -280,6 +280,25 @@ class TestTheDemonChangingHands(unittest.TestCase):
         self.assertEqual(ref.grim.seat(1).role.key, "fiend")
         self.assertIsNone(ref.winner)
 
+    def test_a_poisoned_heir_does_not_take_over(self):
+        """Poison switches the seat's ability off, and inheriting is its ability."""
+        ref = rigged(["fiend", "heir", "gauge", "witness", "bulwark",
+                      "warder", "tally"])
+        ref.grim.seat(1).poisoned = True
+        ref.block = 0
+        ref._dusk()
+        self.assertEqual(ref.grim.seat(1).role.key, "heir")
+        self.assertEqual(ref.winner, "good")
+
+    def test_a_poisoned_minion_still_inherits_a_demon_that_kills_itself(self):
+        """That succession is the demon's rule, not the minion's ability."""
+        ref = rigged(["fiend", "heir", "gauge", "witness", "bulwark",
+                      "warder", "tally"])
+        advance_to(ref, "kill")
+        ref.grim.seat(1).poisoned = True
+        ref.submit(0, {"target": 0})
+        self.assertEqual(ref.grim.seat(1).role.key, "fiend")
+
     def test_the_heir_does_not_take_over_below_five_alive(self):
         ref = rigged(["fiend", "heir", "gauge", "witness", "bulwark"])
         for seat in (3, 4):
