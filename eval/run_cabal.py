@@ -56,6 +56,7 @@ from core.runlog import (RunState, claim_record, record_paths,
                          run_with_marker)
 from core.stats import wilson
 from games.cabal import transcript
+from games.cabal.audit import LeakDetected
 from games.cabal.player import (GameRecord, LLMPolicy, RandomPolicy, VoteRecord,
                                 play_game)
 from games.cabal.referee import CabalReferee
@@ -285,6 +286,8 @@ def one_game(index: int, args) -> GameRecord:
     policies = build_policies(ref, args, rng, seed=seed)
     try:
         return play_game(ref, policies, max_turns=args.max_turns)
+    except LeakDetected:
+        raise                                    # a leak is never scoreable
     except Exception as exc:                     # one bad game must not kill the run
         rec = GameRecord(assignment={s: r.key for s, r in ref.assignment.items()})
         rec.error = f"{type(exc).__name__}: {exc}"
@@ -410,10 +413,16 @@ def run_cabal(args, workers: int, started: float) -> list[GameRecord]:
     if workers > 1:
         with ThreadPoolExecutor(max_workers=workers) as pool:
             pending = {pool.submit(one_game, i, args): i for i in range(total)}
-            for done, future in enumerate(as_completed(pending), start=1):
-                index = pending[future]
-                records[index] = future.result()
-                landed(done, index)
+            try:
+                for done, future in enumerate(as_completed(pending), start=1):
+                    index = pending[future]
+                    records[index] = future.result()
+                    landed(done, index)
+            except BaseException:
+                # leaving the pool waits for its whole queue, so drop what has
+                # not started before the leak (or anything else) goes up
+                pool.shutdown(wait=False, cancel_futures=True)
+                raise
     else:
         for index in range(total):
             records[index] = one_game(index, args)

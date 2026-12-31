@@ -19,7 +19,7 @@ from dataclasses import asdict
 
 from eval.run_cabal import (LIVE_TEAMS, assert_scoreable, build_policies, report,
                             score)
-from games.cabal.player import LLMPolicy, RandomPolicy, play_game
+from games.cabal.player import GameRecord, LLMPolicy, RandomPolicy, play_game
 from games.cabal.referee import CabalReferee
 from games.cabal.roles import Team
 from games.cabal.solver import SolverPolicy
@@ -141,6 +141,63 @@ class TestGameSeedReachesTheModel(unittest.TestCase):
         ref = CabalReferee.new(5, seed=None)
         p = build_policies(ref, make_args(seed=None), random.Random(0), seed=None)
         self.assertIsNone(self.backend_of(p).seed)
+
+
+class TestALeakStopsTheRun(unittest.TestCase):
+    """Gate #1 raises. A game that errors is recorded and excluded, so a leak
+    caught as an ordinary error lets the run finish and exit 0."""
+
+    def test_a_leaking_referee_raises_out_of_one_game(self):
+        import eval.run_cabal as rg
+        from unittest import mock
+        from games.cabal.audit import LeakDetected
+
+        class NamesANeighbour(CabalReferee):
+            def render_context(self, seat, *a, **kw):
+                other = (seat + 1) % self.n
+                role = self.theme.role_names[self.assignment[other].key]
+                return (super().render_context(seat, *a, **kw)
+                        + f"\nSeat {other} is the {role}.")
+
+        args = make_args(arm="random", backend=None, theme=None, max_turns=400)
+        with mock.patch.object(rg, "CabalReferee", NamesANeighbour):
+            with self.assertRaises(LeakDetected):
+                rg.one_game(0, args)
+
+    def test_a_leak_cancels_the_games_still_queued(self):
+        """A pool finishes its whole queue before an exception leaves it, so a leak
+        in game 0 would still spend the card on every game behind it."""
+        import eval.run_cabal as rg
+        import time
+        from unittest import mock
+        from games.cabal.audit import LeakDetected
+
+        started = []
+
+        def game(index, args):
+            started.append(index)
+            if index == 0:
+                raise LeakDetected("gate #1 violated")
+            time.sleep(0.05)
+            return GameRecord(assignment={})
+
+        args = make_args(games=40, out=None)
+        with mock.patch.object(rg, "one_game", game):
+            with self.assertRaises(LeakDetected):
+                rg.run_cabal(args, 2, time.time())
+        self.assertLess(len(started), 40)
+
+    def test_any_other_broken_game_is_recorded_and_the_run_goes_on(self):
+        import eval.run_cabal as rg
+        from unittest import mock
+
+        class Breaks(CabalReferee):
+            def render_context(self, seat, *a, **kw):
+                raise RuntimeError("boom")
+
+        args = make_args(arm="random", backend=None, theme=None, max_turns=400)
+        with mock.patch.object(rg, "CabalReferee", Breaks):
+            self.assertEqual(rg.one_game(0, args).error, "RuntimeError: boom")
 
 
 class TestReportRefusals(unittest.TestCase):
