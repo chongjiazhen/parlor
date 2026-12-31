@@ -1,6 +1,7 @@
 # Changeling turn-taking on the merged rules - `simultaneous` and `random-active`, each against `cl-base2`
 
 Created: 2026-12-31T23:29:57Z. Not editable after the first launch. Unlaunched.
+Amended before launch, 2027-01-01: the served-model gate.
 Verdict tool `eval.turns_pair_verdict`, recipe `eval/runs/changeling-turns2.cmd`.
 
 Supersedes `docs/changeling-turns-criterion.md`, which was never launched and is
@@ -35,6 +36,13 @@ claim is reading something this file did not write.
   plays its recorded moves back through the referee: 200/200 dawn truths match, and
   2769/2769 prompts match in length (231 more carried a refusal and were skipped).
   The recipe runs that check before every launch and refuses on a mismatch.
+- **The served model must play the control's games, not only carry its name.** A
+  local run is a function of its seed, so before each arm the recipe replays seeds
+  5000..5002 with `--games 3` `--turns fixed` into `<record>-probe.json`, and
+  `eval.same_play` requires every utterance, vote and thought to equal
+  `cl-base2`'s. The control's weights are
+  `Qwen3.6-35B-A3B-Claude-4.7-Opus-Reasoning-Distilled-APEX-I-Mini.gguf`, sha256
+  `ce6f5471...d952c3`, on llama.cpp b10342.
 - One difference is known and accepted: its 23 fallback decisions drew from the
   deal's own random stream, and a live arm's now draw from their own.
 
@@ -96,6 +104,8 @@ an arm. A listened turn still costs its call.
 - **`cl-base2` no longer pairs with the code at launch**: `eval.replay_prompts`
   exits nonzero. That arm is not launched, and a rules or prompt change between the
   two arms voids only the later one.
+- **The served model does not reproduce the control's three games**: that arm is
+  not launched.
 - **Fallback above 10% on a live arm** voids its pair. Recovered above 25% is
   flagged, not a void.
 - **A blind stratum under 150 votes** makes that pair REFUSED.

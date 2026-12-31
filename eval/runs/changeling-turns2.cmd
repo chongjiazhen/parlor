@@ -31,6 +31,8 @@ set "LOG=%OUTDIR%\%TAG%.log"
 
 if exist "%OUTDIR%\%TAG%.json" exit /b 1
 if exist "%OUTDIR%\%TAG%.json.jsonl" exit /b 1
+if exist "%OUTDIR%\%TAG%-probe.json" exit /b 1
+if exist "%OUTDIR%\%TAG%-probe.json.jsonl" exit /b 1
 
 echo [gate] replaying cl-base2 through this checkout...>>"%LOG%"
 py -3 -m eval.replay_prompts "%OUTDIR%\cl-base2.json" >>"%LOG%" 2>&1
@@ -43,6 +45,19 @@ echo [gate] burst-probing local/%MODEL%...>>"%LOG%"
 py -3 -m eval.probe_tier --backend local --model "%MODEL%" --require-served "%MODEL%" -n 3 --timeout 120 >>"%LOG%" 2>&1
 if errorlevel 1 (
   echo [gate] probe did not pass - not launching.>>"%LOG%"
+  exit /b 1
+)
+
+rem An alias is not a model: three of the control's own games, byte for byte.
+echo [gate] replaying three cl-base2 games on the served model...>>"%LOG%"
+py -3 -m eval.run_changeling --games 3 --arm llm --backend local ^
+  --model "%MODEL%" --no-thinking --seats 5 --theme folk --rounds 2 ^
+  --turns fixed --seed %SEED% --timeout 240 ^
+  --out "%OUTDIR%\%TAG%-probe.json" >>"%LOG%" 2>&1
+if errorlevel 1 exit /b 1
+py -3 -m eval.same_play "%OUTDIR%\cl-base2.json" "%OUTDIR%\%TAG%-probe.json" >>"%LOG%" 2>&1
+if errorlevel 1 (
+  echo [gate] the served model does not play the control's games - refusing.>>"%LOG%"
   exit /b 1
 )
 
