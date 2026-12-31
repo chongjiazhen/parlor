@@ -195,6 +195,26 @@ class TestTheEvilBriefings(unittest.TestCase):
         self.assertIn(1, ref.entitled[0])
 
 
+    def test_a_mimic_that_registers_good_is_named_truly_to_its_own_side(self):
+        """The briefing is not an ability asking a question, so how a seat
+        REGISTERS has no say in it. Read through registration, the demon was told
+        its own minion was a townsfolk."""
+        ref = rigged(["fiend", "mimic", "venom", "gauge", "warder", "bulwark",
+                      "tally"])
+        # the venom wakes before the briefing, so the board can still be set here
+        advance_to(ref, "poison", seat=2)
+        self.assertEqual(ref.knowledge[0], [])
+        ref.grim.mimic_good = True
+        ref.grim.mimic_as = "speaker"
+        ref.submit(2, default_action(ref, ref.pending()))
+        for viewer in (0, 2):
+            texts = [r.text for r in ref.knowledge[viewer]]
+            self.assertIn("Seat 1 is the Mimic.", texts)
+            self.assertNotIn("Seat 1 is the Speaker.", texts)
+            self.assertIn(1, ref.entitled[viewer])
+        self.assertEqual(ref.audit_all(), {})
+
+
 class _Rig:
     """An rng whose coin always lands on the bounce and whose choice is fixed."""
     def __init__(self, pick): self.pick = pick

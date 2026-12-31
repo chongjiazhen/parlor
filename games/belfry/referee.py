@@ -338,7 +338,9 @@ class BelfryReferee:
                     f"These roles are not in play tonight: {names}."))
 
     def _name_reveal(self, seat: int) -> Reveal:
-        role = self.grim.registers_as(seat)
+        # What the seat IS, never what it registers as: a briefing is not an
+        # ability asking a question, and it is always true (RULES.md, The night).
+        role = self.grim.role_of(seat)
         return Reveal(self.day, f"Seat {seat} is the {role.display}.",
                       seats=(seat,), role=role.key, truthful=True)
 

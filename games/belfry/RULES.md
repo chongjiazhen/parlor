@@ -160,7 +160,8 @@ nothing about the sequence, which is what keeps the driver from disagreeing with
 the referee about the rules.
 
 **The evil briefings are always true.** They are not an ability, so nothing that
-switches an ability off touches them. An evil team that could be split by poisoning
+switches an ability off touches them, and an ambiguous minion is named as what it
+is rather than as what it registers as. An evil team that could be split by poisoning
 its own briefing is a different game.
 
 **A seat wrong about itself still wakes at the step of the role it believes it
