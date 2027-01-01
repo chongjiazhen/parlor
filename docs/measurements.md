@@ -2128,3 +2128,32 @@ Round-1 agreement 35/63 = 55.56% [42.67%, 68.85%], round 2 187/286 = 65.38%
 
 The server answered 6215 requests and the record holds 6221 attempts, so no other
 client is visible in the run. The six are unexplained; no call in the record failed.
+
+## changeling turn-taking on Qwen4 - `simultaneous` is NOT SHOWN, READ 2027-01-02
+
+`docs/changeling-turns2-criterion.md`, records `cl-turns2-simul` minus
+`cl-turns2-fixed`, 400 games each, read 2027-01-01T21:48:02Z. Settings match, and the
+pre-launch replay returned the control's three games word for word. Fallback 0.10%
+in both arms, recovered 3.68% against 3.07%.
+
+**Blind villager accuracy 200/412 = 48.54% against 189/412 = 45.87%: +2.67 points,
+Newcombe [-4.13, +9.44], NOT SHOWN.** That rules out neither a small gain nor a small
+loss. Gate #3 HOLDS on the arm, Wilson floor 43.75% against 35.84%.
+
+**The round-1 agreement read does not answer its question.** 4/6 = 66.67%
+[25.00%, 100.00%], chance 18.75%: only 85 of 2000 speeches accused exactly one seat,
+against 178 under `fixed`, and they made six pairs. It is neither a fall nor a hold.
+Round 2, where every seat has read round 1, 71/141 = 50.35% [40.37%, 59.85%] against
+187/286 = 65.38% [57.72%, 73.29%]; the intervals overlap. Seats accusing half as
+often when they cannot hear the round is an observation from this record, not a
+criterion's call.
+
+The other free reads, `simultaneous` then `fixed`, none a verdict:
+
+- Village win rate 44.33%, 43.81%. Speech length in characters: round 1 263, 265;
+  round 2 277, 277.
+- `false` stratum 48.81%, 52.98%; belief diverged 38.71%, 42.28%; belief held 49.02%,
+  49.54%; believed pack but held village 35.10%, 37.50%.
+- Dominated votes, `eval.changeling_audit`: a seat shown as village 81/315 = 25.71%,
+  94/315 = 29.84%, random 25.77%; the told packmate 11/344 = 3.20%, 23/344 = 6.69%,
+  random 24.19%.

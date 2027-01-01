@@ -222,13 +222,12 @@ weights left the box 2026-11-20. Every successor criterion below names
 first, and runs on that model. Kindred re-bars against it (`docs/decisions.md`
 2026-09-02).
 
-- [ ] **Turn-taking is two arms; the control is read, `simultaneous` is next.**
-      Criterion `docs/changeling-turns2-criterion.md`, 400 games a run on Qwen4,
-      ~6.5 h each, one per launch: `eval\runs\changeling-turns2.cmd simultaneous`,
-      then `random-active`. Control 189/412 = 45.87% (`docs/measurements.md`). `simultaneous` withholds a round until it closes;
-      `random-active` draws the floor and offers an idle `listen`. **Expected NOT
-      SHOWN on both**: under five points against a 6.7-point half-width. What the
-      card buys is `simultaneous`'s round-1 agreement read.
+- [ ] **Turn-taking: `simultaneous` read NOT SHOWN, `random-active` is left.**
+      Criterion `docs/changeling-turns2-criterion.md`, 400 games on Qwen4, ~6.7 h:
+      `eval\runs\changeling-turns2.cmd random-active`, which draws the floor and
+      offers an idle `listen`. **Expected NOT SHOWN**: under five points against a
+      6.7-point half-width. `simultaneous` minus control +2.67 [-4.13, +9.44], and
+      its round-1 agreement had six pairs, too few to read (`docs/measurements.md`).
       Both are playable at the console. Cabal's own `--simultaneous`
       stays built and unmeasured - two rungs, two criteria, never one. Free with
       this row: **the salience line has no measured benefit anywhere and is a
