@@ -1,15 +1,12 @@
 """Is the server playing the model the control was played on?
 
-    py -3 -m eval.same_play eval/records/cl-base2.json <probe>.json
+    py -3 -m eval.same_play <control>.json <probe>.json
 
 An alias proves nothing: the same name can serve other weights, another quant or
-another server build. A local run is a function of its seed
-(`docs/reproducibility.md`), so replaying the control's first games on its own
+another server build. A local run is a function of its seed on a server that honours it
+(`docs/reproducibility.md`; Basalt needs `--reproducible` AND a fresh start), so replaying the control's first games on its own
 settings must return its own words. This compares every utterance, vote, thought
 and refusal, and exits 1 on any difference or when no game could be compared.
-
-A game the control fell back in is left out: fallbacks drew from the deal's random
-stream until 2026-12-31 and draw from their own now.
 """
 
 from __future__ import annotations
@@ -32,7 +29,7 @@ def compare(control: list[dict], probe: list[dict]
     seen, differ = [], []
     for g in probe:
         then = by.get(g["game"])
-        if then is None or then["fallbacks"]:
+        if then is None:
             continue
         seen.append(g["game"])
         a, b = _play(then), _play(g)

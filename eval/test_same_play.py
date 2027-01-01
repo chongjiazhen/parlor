@@ -32,9 +32,8 @@ class TestTheServedModelIsTheControls(unittest.TestCase):
         probe["uat"] = None
         self.assertEqual(compare([game(0)], [probe]), ([0], []))
 
-    def test_a_game_the_control_fell_back_in_is_not_compared(self):
-        """Its fallback drew from the deal's stream, which `policy_rng` left."""
-        self.assertEqual(compare([game(0, fallbacks=1)], [game(0)]), ([], []))
+    def test_a_probe_sharing_no_game_compares_nothing(self):
+        self.assertEqual(compare([game(0)], [game(1)]), ([], []))
 
 
 if __name__ == "__main__":

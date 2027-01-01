@@ -1,7 +1,7 @@
 """The changeling turn-taking arms, scored as their criterion promised.
 
-``py -3 -m eval.turns_pair_verdict [records-dir]`` reads ``cl-base2`` as the FIXED
-control and ``eval/runs/changeling-turns2.cmd``'s two records as the live arms, and
+``py -3 -m eval.turns_pair_verdict [records-dir]`` reads the three records
+``eval/runs/changeling-turns2.cmd`` writes, the ``fixed`` one as the control, and
 prints the read ``docs/changeling-turns2-criterion.md`` pre-committed. The
 arithmetic is ``eval.skin_pair_verdict``'s, unchanged: S2's blind villager accuracy
 per arm, the difference under a Newcombe interval, a paired game bootstrap beside
@@ -41,9 +41,8 @@ from eval.skin_pair_verdict import (
 from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
                                       TURNS_SIMULTANEOUS)
 
-#: Arm name -> the record stem it is scored off. The control is reused rather than
-#: replayed: it already exists on the same seeds.
-STEMS = {"fixed": "cl-base2", "simultaneous": "cl-turns2-simul",
+#: Arm name -> the record stem it is scored off.
+STEMS = {"fixed": "cl-turns2-fixed", "simultaneous": "cl-turns2-simul",
          "random-active": "cl-turns2-randact"}
 #: (hits, votes) of 4000 random games on the arms' own deck, rounds and theme, the
 #: criterion's one chance control (``docs/measurements.md``, "changeling random
@@ -60,8 +59,8 @@ LIVE_ARMS = tuple(a for a in ARMS if a != CONTROL)
 #: `turns` and in nothing else - a test holds that, so no pair can quietly grow
 #: a second variable here.
 _COMMON = {"arm": "llm", "theme": "folk", "seats": 5, "seed": 5000, "rounds": 2,
-           "no_thinking": True, "temperature": 0.8, "model": "qwen36-35b-a3b-iq3",
-           "games": 200, "backend": "local", "register": "character",
+           "no_thinking": True, "temperature": 0.8, "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB",
+           "games": 400, "backend": "local", "register": "character",
            "phrasing": "as-is", "retries": 2, "max_tokens": 1536,
            "timeout": 240.0, "briefing": False, "notebook": False}
 EXPECTED = {

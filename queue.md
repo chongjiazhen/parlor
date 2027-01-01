@@ -216,22 +216,19 @@ the one that goes stale.
       instrument is unbuilt.
 Measured prompt arms - same seeds, one variable, reported beside both fallback
 rates, landed between campaigns rather than into one. Every one is FROZEN and
-unlaunched, **and the control they pair against is `cl-base2`**, TERMINAL and
-read 2026-09-11, `docs/changeling-base2-control-criterion.md` and
-`docs/measurements.md`. `cl-rounds2` and the mixed pair are pre-merge records and
-pair with nothing played now, so every successor criterion below names `cl-base2`
-and never them. Kindred re-bars against it (`docs/decisions.md` 2026-09-02).
+unlaunched, **and none has a control it can be played against**: `cl-base2`'s
+weights left the box 2026-11-20. Every successor criterion below names
+`cl-turns2-fixed`, the Qwen4 control `docs/changeling-turns2-criterion.md` plays
+first, and runs on that model. Kindred re-bars against it (`docs/decisions.md`
+2026-09-02).
 
-- [ ] **Turn-taking is two arms, both ready for the card.** Criterion
-      `docs/changeling-turns2-criterion.md` (2027-01-01, supersedes the void
-      `changeling-turns` one), control `cl-base2`, ~4.7 h an arm, one arm per
-      launch: `eval\runs\changeling-turns2.cmd simultaneous`, then
-      `random-active`. `simultaneous` withholds a round until it closes;
+- [ ] **Turn-taking is two arms; the control runs first.** Criterion
+      `docs/changeling-turns2-criterion.md`, 400 games a run on Qwen4, ~7 h each,
+      one per launch: `eval\runs\changeling-turns2.cmd fixed`, then `simultaneous`,
+      then `random-active`. `simultaneous` withholds a round until it closes;
       `random-active` draws the floor and offers an idle `listen`. **Expected NOT
-      SHOWN on both**: under five points against a 9.7-point threshold. What the
-      card buys is `simultaneous`'s round-1 agreement read, so that one goes
-      first and `random-active` ranks behind any arm expected to clear its own
-      threshold. Both are playable at the console. Cabal's own `--simultaneous`
+      SHOWN on both**: under five points against a 6.7-point half-width. What the
+      card buys is `simultaneous`'s round-1 agreement read. Both are playable at the console. Cabal's own `--simultaneous`
       stays built and unmeasured - two rungs, two criteria, never one. Free with
       this row: **the salience line has no measured benefit anywhere and is a
       removal candidate**, on cabal, its own arm.

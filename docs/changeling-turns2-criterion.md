@@ -1,14 +1,16 @@
-# Changeling turn-taking on the merged rules - `simultaneous` and `random-active`, each against `cl-base2`
+# Changeling turn-taking on Qwen4 - `simultaneous` and `random-active`, each against a fresh `fixed` control
 
-Created: 2026-12-31T23:29:57Z. Not editable after the first launch. Unlaunched.
-Amended before launch, 2027-01-01: the served-model gate.
+Created: 2026-12-31T23:29:57Z. Rebound to a new model and control 2027-01-01T01:00:49Z, before
+any launch. Not editable after the first launch, the control's included.
 Verdict tool `eval.turns_pair_verdict`, recipe `eval/runs/changeling-turns2.cmd`.
 
 Supersedes `docs/changeling-turns-criterion.md`, which was never launched and is
-void by its own clause: it paired against `cl-rounds2`, and the source-rules merge
-of 2026-09-10 landed first. That file still holds the design of the two modes, the
-opposed mechanisms, and the payload delta of each arm. **This one binds the
-control, the bar, the power, the settings and the voids.**
+void by its own clause. That file still holds the design of the two modes, the
+opposed mechanisms, and the payload delta of each arm. **This one binds the model,
+the control, the bar, the power, the settings and the voids.**
+
+**Why not `cl-base2`**, which this file first named: its weights left the box on
+2026-11-20, so no arm can be played on its model. Nothing below pairs with it.
 
 ## The question
 
@@ -24,32 +26,39 @@ no arm-vs-arm read and none may be added: the two move different variables. No
 multiplicity correction is applied, so a reader joining the two calls into one
 claim is reading something this file did not write.
 
-## The control is `cl-base2`, already played
+## The model, and the server that makes it repeat
 
-200 games, seeds 5000..5199, 197 scored, fallback 0.77%, blind accuracy
-**86/207 = 41.55%** [35.05%, 48.35%]. It is reused, not replayed.
+`Qwen4-35B-A3B-STQ-2.750bpw-12GB` on Basalt v0.8.0, thinking off. Pack sha256
+`67dd7dce59991038cd34e52a46a12ef51cebe9f1c5863a7328b127237de2518b`, `basalt.exe`
+sha256 `ffe8d7317161e25120dbf016fb1603dc4bf2b211e9ad26a517b44179c8f3b057`, plus
+the operator's tool-call patch, which no parlor request reaches. Server flags:
+`--max-context 262144` `--kv nvfp4` `--ple-io direct` `--reasoning-effort none`
+`--expert-cache 4400` `--vision dynamic` `--reproducible`. The driver sends a
+temperature and no other sampler field, so the server's top-p 0.95 and top-k 20 apply.
 
-- **Its gate #3 HOLDS is withdrawn** (`docs/measurements.md`, 2027-01-01) and that
-  does not touch these pairs: a pair is a difference on identical deals and the bar
-  cancels out of it.
-- **It pairs with today's code, checked and not assumed.** `eval.replay_prompts`
-  plays its recorded moves back through the referee: 200/200 dawn truths match, and
-  2769/2769 prompts match in length (231 more carried a refusal and were skipped).
-  The recipe runs that check before every launch and refuses on a mismatch.
-- **The served model must play the control's games, not only carry its name.** A
-  local run is a function of its seed, so before each arm the recipe replays seeds
-  5000..5002 with `--games 3` `--turns fixed` into `<record>-probe.json`, and
-  `eval.same_play` requires every utterance, vote and thought to equal
-  `cl-base2`'s. The control's weights are
-  `Qwen3.6-35B-A3B-Claude-4.7-Opus-Reasoning-Distilled-APEX-I-Mini.gguf`, sha256
-  `ce6f5471...d952c3`, on llama.cpp b10342.
-- One difference is known and accepted: its 23 fallback decisions drew from the
-  deal's own random stream, and a live arm's now draw from their own.
+**A seed repeats only from a fresh server.** Measured 2027-01-01 on seeds
+5000..5002: with `--reproducible`, a restarted server returned the same three games
+word for word, and the same server asked twice returned none. So every run starts
+its own server, and nothing else may send it a request: it listens on a private
+port, outside the shared router.
+
+## The control is played first, by this recipe
+
+`fixed`, 400 games, seeds 5000..5399. It is a control and not an arm: its gate #3 is
+reported, and its blind accuracy is what both pairs subtract. **No live arm launches
+before it is terminal.** Before each live arm the recipe checks two things and
+refuses on either:
+
+- **The code still writes the control's games**: `eval.replay_prompts` plays its
+  moves back and compares every dawn truth and every prompt length.
+- **The served model still plays them**: seeds 5000..5002 with `--games 3` and
+  `--turns fixed` on a fresh server must equal the control's in every utterance, vote
+  and thought (`eval.same_play`). The arm then gets a fresh server of its own.
 
 ## The statistic
 
 - **Primary, per pair: blind villager accuracy**, the `none` stratum under S10's
-  told-based rule, live arm minus `cl-base2`. Newcombe 95% interval over pooled
+  told-based rule, live arm minus the control. Newcombe 95% interval over pooled
   votes; a paired game bootstrap prints beside it and never decides. **INFORMS if
   the Newcombe interval excludes zero in either direction, NOT SHOWN otherwise.**
 - **Read the fallback rate FIRST, per arm**, and report a rise as its own finding.
@@ -63,31 +72,32 @@ claim is reading something this file did not write.
 
 ## Power, and the effect EXPECTED
 
-Same deals, so each arm holds 207 blind votes. Against 86/207 a live arm INFORMS at
-106/207 (51.21%) or above, or at 66/207 (31.88%) or below: **a gap of 9.7 points
-either way**. Simulated on two independent arms of 207:
+`eval.deal_census` on this block: 412 blind-eligible votes over seeds 5000..5399, in
+every arm. **The Newcombe half-width is about 6.7 points** if the control lands near
+40%. Simulated on two independent arms of 415 from a true 41.55%, the last model's
+rate, since this one's is unknown:
 
-| true gap | 0 | 3 | 5 | 10 | 13 | 15 |
+| true gap | 0 | 3 | 5 | 7 | 10 | 13 |
 |---|---|---|---|---|---|---|
-| chance of INFORMS | 5% | 10% | 19% | 55% | 79% | 87% |
+| chance of INFORMS | 5% | 15% | 30% | 53% | 81% | 96% |
 
-**Expected: under five points on both pairs, so NOT SHOWN on both.** The changeling
-prompt pairs read so far landed between one and four points (skin +1.2, notebook
--3.6, rounds under three). Turn order is a bigger change than a wording, which is
-an argument and not a measurement. **NOT SHOWN here means "no gap of about ten
-points", never "turn order does not matter"**, and no second pair chases it.
+**Expected: under five points on both pairs, so NOT SHOWN is likelier than not on
+each.** The changeling prompt pairs read so far landed between one and four points,
+on another model. **NOT SHOWN here means "no gap of about seven points", never "turn
+order does not matter"**, and no second pair chases it.
 
 What the card buys beyond that is the round-1 agreement read below, which is why
 `simultaneous` goes first.
 
 ## Settings - binding, from this file and nowhere else, in FLAG form
 
-Arm A: `py -3 -m eval.run_changeling --games 200 --arm llm --backend local
---model qwen36-35b-a3b-iq3 --no-thinking --seats 5 --theme folk --rounds 2
---turns simultaneous --seed 5000 --timeout 240
---out eval/records/cl-turns2-simul.json`.
+Control: `py -3 -m eval.run_changeling --games 400 --arm llm --backend local
+--model Qwen4-35B-A3B-STQ-2.750bpw-12GB --no-thinking --seats 5 --theme folk
+--rounds 2 --turns fixed --seed 5000 --timeout 240
+--out eval/records/cl-turns2-fixed.json`.
 
-Arm B: the same command with `--turns random-active` and
+Arm A: the same command with `--turns simultaneous` and
+`--out eval/records/cl-turns2-simul.json`. Arm B: `--turns random-active` and
 `--out eval/records/cl-turns2-randact.json`.
 
 Driver defaults otherwise, each PINNED at its value: `--register character`
@@ -96,17 +106,17 @@ Driver defaults otherwise, each PINNED at its value: `--register character`
 against each record's own `args` before the arithmetic, and an absent key is a
 disagreement, never "off".
 
-**Price**: `cl-base2` ran 16910 s (4.70 h) at the same call count, so about 4.7 h
-an arm. A listened turn still costs its call.
+**Price**: 57 to 66 s a game over nine games with `--reproducible`, so 6.3 to 7.3 h
+a run.
 
 ## What voids it, decided in advance
 
-- **`cl-base2` no longer pairs with the code at launch**: `eval.replay_prompts`
-  exits nonzero. That arm is not launched, and a rules or prompt change between the
-  two arms voids only the later one.
-- **The served model does not reproduce the control's three games**: that arm is
-  not launched.
-- **Fallback above 10% on a live arm** voids its pair. Recovered above 25% is
+- **The control no longer pairs with the code, or the served model no longer plays
+  its games**: that arm is not launched. A rules or prompt change between the two
+  arms voids only the later one.
+- **Another client reached the server during a run, or the run was resumed or
+  restarted partway**: that run is void and is played again from a fresh server.
+- **Fallback above 10%** on a live arm voids its pair, and on the control both. Recovered above 25% is
   flagged, not a void.
 - **A blind stratum under 150 votes** makes that pair REFUSED.
 - **A settings disagreement or an absent pinned key** voids every pair that record
@@ -117,14 +127,13 @@ an arm. A listened turn still costs its call.
 
 - **Round-1 agreement, REQUIRED for `simultaneous`**, `eval.round_agreement`. Of
   two seats that each accuse exactly one seat in the same round, how often is it the
-  same one? The rule is in that module's docstring and was fixed before any live arm
-  played. The control reads round 1 **41/116 = 35.34%** [26.26%, 45.16%] and round
-  2 213/508 = 41.93% [37.04%, 46.95%], against 18.75% by chance. Under
+  same one? The rule is in that module's docstring and was fixed before any run here.
+  Chance is 18.75%, and the last model's `fixed` record read 41/116 = 35.34% in round
+  1. Under
   `simultaneous` no seat has read the round it is in, so **a fall toward 18.75%
   says the shipped order's round-1 agreement was seats repeating each other;
-  holding near 35% says it came from the night.** The matcher reads only 203 of the
-  control's 1000 round-1 speeches, so this resolves a collapse and not a dip, and
-  the count of speeches that entered is reported beside the rate.
+  holding at the control's own rate says it came from the night.** The matcher is
+  narrow, so the count of speeches that entered is reported beside the rate.
 - **`random-active`**: how often a seat listens, and whether seats left unasked in a
   round held night facts.
 - Both: speech length per round, village win rate, S2's three (`false` vs `none`,

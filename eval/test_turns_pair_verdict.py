@@ -29,8 +29,8 @@ from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
 def args(**over) -> dict:
     base = {"arm": "llm", "rounds": 2, "theme": "folk", "seats": 5, "seed": 5000,
             "no_thinking": True, "temperature": 0.8,
-            "model": "qwen36-35b-a3b-iq3", "turns": TURNS_FIXED,
-            "games": 200, "backend": "local", "register": "character",
+            "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB", "turns": TURNS_FIXED,
+            "games": 400, "backend": "local", "register": "character",
             "phrasing": "as-is", "retries": 2, "max_tokens": 1536,
             "timeout": 240.0, "briefing": False, "notebook": False}
     base.update(over)
@@ -63,8 +63,8 @@ class TestSettingsPin(unittest.TestCase):
             moved = {k for k in control if control[k] != arm[k]}
             self.assertEqual(moved, {"turns"}, name)
 
-    def test_the_control_is_the_post_merge_record(self):
-        self.assertEqual(STEMS["fixed"], "cl-base2")
+    def test_the_control_is_this_criterions_own_run(self):
+        self.assertEqual(STEMS["fixed"], "cl-turns2-fixed")
 
     def test_a_matching_record_raises_no_void(self):
         self.assertEqual(settings_voids("fixed", args()), [])
