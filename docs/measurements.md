@@ -2111,3 +2111,20 @@ blamed, which is what the instrument prints.
 `eval.rule_errors` scores its own fixed 2026-08-27/28 record pair and takes no
 `--record`, so it says nothing about `cl-base2`. `eval.derivable` is cabal's
 denominator (hunts and mission votes) and does not read this rung.
+
+## changeling Qwen4 `fixed` CONTROL - gate #3 HOLDS, READ 2027-01-01
+
+`docs/changeling-turns2-criterion.md`, record `cl-turns2-fixed`, 400 games on seeds
+5000..5399, read 2027-01-01T07:37:27Z. Settings match the criterion. Fallback 0.10%,
+recovered 3.07%, 388 games scored, 23136 s.
+
+**Blind villager accuracy 189/412 = 45.87%** [41.12%, 50.70%], bootstrap by game
+[40.57%, 51.49%], against a 35.84% bar. This is what both live arms subtract. It is
+not compared with `cl-base2`: another model, another server, twice the games.
+
+Round-1 agreement 35/63 = 55.56% [42.67%, 68.85%], round 2 187/286 = 65.38%
+[57.72%, 73.29%], chance 18.75%. Only 178 of 2000 round-1 speeches entered, so
+`simultaneous`'s read has 63 pairs behind its control. Pack win rate 56.19%.
+
+The server answered 6215 requests and the record holds 6221 attempts, so no other
+client is visible in the run. The six are unexplained; no call in the record failed.
