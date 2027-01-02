@@ -61,10 +61,10 @@ def rounds(game: dict) -> list[list[tuple[int, str]]]:
     return out
 
 
-def pairs(speech: list[tuple[int, str]]) -> tuple[int, int, int]:
+def pairs(speech: list[tuple[int, str]], rule=accused) -> tuple[int, int, int]:
     """(agreeing pairs, pairs, speeches that entered) for one round."""
     entered = [(s, next(iter(a))) for s, t in speech
-               if len(a := accused(t, s)) == 1]
+               if len(a := rule(t, s)) == 1]
     agree = total = 0
     for i, (s, a) in enumerate(entered):
         for r, b in entered[:i]:
@@ -78,12 +78,12 @@ def chance(seats: int) -> float:
     return (seats - 2) / (seats - 1) ** 2
 
 
-def report(name: str, games: list[dict]) -> list[str]:
+def report(name: str, games: list[dict], rule=accused) -> list[str]:
     seats = len(games[0]["truth"])
     split = [rounds(g) for g in games]
     out = [f"{name}: {len(games)} games, chance {chance(seats):.2%}"]
     for r in range(max(map(len, split))):
-        per = [(*pairs(g[r]), len(g[r])) for g in split if len(g) > r]
+        per = [(*pairs(g[r], rule), len(g[r])) for g in split if len(g) > r]
         agree, total, entered, spoke = (sum(c) for c in zip(*per))
         ci = bootstrap_ci(per, lambda s: (
             sum(x[0] for x in s) / k if (k := sum(x[1] for x in s)) else None))

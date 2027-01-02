@@ -222,6 +222,13 @@ weights left the box 2026-11-20. Every successor criterion below names
 first, and runs on that model. Kindred re-bars against it (`docs/decisions.md`
 2026-09-02).
 
+- [ ] **Qwen4's changeling speeches run into the 280-character cap**: 6214 of 8000
+      (78%) are cut there, and the prompt already states the limit. Decide whether
+      to raise it, or have the seat shorten and resend; either one changes the game,
+      so it needs a new control (`docs/measurements.md`, 2027-01-02).
+- [ ] **Do seats repeat each other? Exploratory yes, unconfirmed.** Under
+      `eval.accusations` round-1 agreement is 49.3% `fixed`, 29.8% `simultaneous`
+      on 47 pairs. Confirming it takes fresh seeds and its own criterion.
 - [ ] **Turn-taking: `simultaneous` read NOT SHOWN, `random-active` is left.**
       Criterion `docs/changeling-turns2-criterion.md`, 400 games on Qwen4, ~6.7 h:
       `eval\runs\changeling-turns2.cmd random-active`, which draws the floor and

@@ -2157,3 +2157,36 @@ The other free reads, `simultaneous` then `fixed`, none a verdict:
 - Dominated votes, `eval.changeling_audit`: a seat shown as village 81/315 = 25.71%,
   94/315 = 29.84%, random 25.77%; the told packmate 11/344 = 3.20%, 23/344 = 6.69%,
   random 24.19%.
+
+## changeling round agreement under a BROADER matcher - exploratory, 2027-01-02
+
+`eval.accusations` on the two Qwen4 records above, written 2027-01-02T00:44:54Z, after
+both had been read. **Nothing here is a verdict, and the criterion's own read stays
+the one in the section above.** `eval.round_agreement`'s rule is unchanged.
+
+**How often the matcher is right**, `--labels eval/accusation_labels.json`, on 100
+speeches from odd games, drawn after the rules were frozen and labelled before its
+calls were seen. One model labelled them, with no second reader:
+
+| rule | seats named rightly | labelled seats found | speeches entered, right |
+|---|---|---|---|
+| narrow (the criterion's) | 11/16 | 11/83 | 8/14 |
+| broad | 50/63 = 79% | 50/83 = 60% | 27/36 = 75% |
+
+So one entering speech in four is wrong, and not evenly: 14 of 22 right under
+`fixed`, 13 of 14 under `simultaneous`. Too few to call a difference, but a matcher
+that errs more on one arm can move the gap below in a direction nobody has measured.
+
+| round | `fixed` | `simultaneous` | difference, bootstrap by game |
+|---|---|---|---|
+| 1 | 136/276 = 49.28% | 14/47 = 29.79% | -19.5 [-33.4, -3.7] |
+| 2 | 477/1011 = 47.18% | 308/865 = 35.61% | -11.6 [-16.8, -6.5] |
+
+Chance 18.75%. Seats agree less when they cannot hear the round, which is what
+repeating each other would look like. Round 1 rests on 47 pairs, and 218 of 2000
+round-1 speeches enter against 490. A claim needs fresh seeds and a criterion.
+
+**Most speeches are cut off.** 6214 of the 8000 (78%) are exactly 280 characters
+long, the referee's `MAX_UTTERANCE_CHARS`, and many stop mid-word. The table hears
+the cut text too, so a closing "vote seat 2" is often heard by nobody. Both arms
+share it, so the pair stands.
