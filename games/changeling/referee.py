@@ -52,6 +52,14 @@ class IllegalAction(Exception):
 #: Same cap as `cabal`. A seat that rambles pays for everyone's context.
 MAX_UTTERANCE_CHARS = 280
 
+#: What happens to a speech past that cap. `cut` publishes its first characters and
+#: is what every recorded number was played under. `resend` hands the speech back to
+#: the seat that wrote it, inside the policy's attempts, and cuts only what is still
+#: too long when they run out. Neither one moves a byte of the first ask.
+OVERLONG_CUT = "cut"
+OVERLONG_RESEND = "resend"
+OVERLONG_MODES = (OVERLONG_CUT, OVERLONG_RESEND)
+
 #: The public record is re-sent on every call, so an unbounded one turns a long day
 #: into a quadratic context bill. A one-night game never reaches this; the bound is
 #: here so a longer variant cannot silently acquire the problem.
@@ -125,6 +133,8 @@ class ChangelingReferee:
     votes: dict[int, int] = field(default_factory=dict)
     #: Which turn-taking mode this game is played under; one of ``TURN_MODES``.
     turn_mode: str = TURNS_FIXED
+    #: What a speech past the cap meets; one of ``OVERLONG_MODES``.
+    overlong: str = OVERLONG_CUT
     #: The seed the turn schedule derives from. Its OWN stream, never the deal's:
     #: ``resolve_night`` consumes an unknown number of draws, so a shared stream
     #: would make the turn mode move the deal and the pair would not be a pair.
@@ -169,6 +179,10 @@ class ChangelingReferee:
             raise ValueError(
                 f"unknown turn mode {self.turn_mode!r}; choose from "
                 f"{list(TURN_MODES)}")
+        if self.overlong not in OVERLONG_MODES:
+            raise ValueError(
+                f"unknown overlong mode {self.overlong!r}; choose from "
+                f"{list(OVERLONG_MODES)}")
         # The frame is furniture a seat holds from its first turn, so it must not
         # describe a day the referee is not running. Refused here rather than at
         # render time: a run that cannot brief its seats should die before the
@@ -221,7 +235,8 @@ class ChangelingReferee:
             choose=None, dealt=None, centre=None,
             turn_mode: str = TURNS_FIXED,
             transcript_path: str | Path | None = None,
-            phrasing: Phrasing = AS_IS) -> "ChangelingReferee":
+            phrasing: Phrasing = AS_IS,
+            overlong: str = OVERLONG_CUT) -> "ChangelingReferee":
         """``dealt``/``centre`` pin the deal, forwarded to ``resolve_night``. They
         exist so a caller that needs a NAMED deal still comes through this one
         constructor: the alternative is building a referee by hand, which silently
@@ -231,7 +246,7 @@ class ChangelingReferee:
         night = resolve_night(setup, rng, choose, dealt=dealt, centre=centre)
         ref = cls(setup=setup, night=night, theme=theme, phrasing=phrasing,
                   discussion_rounds=discussion_rounds, briefing=briefing,
-                  turn_mode=turn_mode, turn_seed=seed,
+                  turn_mode=turn_mode, turn_seed=seed, overlong=overlong,
                   transcript_path=transcript_path)
         for line in night.log:
             ref._log(line)

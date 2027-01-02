@@ -35,7 +35,9 @@ from core import callcost
 from core.backends import Backend
 from core.replies import ParseError, parse_index, read_reply
 from games.changeling.audit import assert_no_leak
-from games.changeling.referee import (TURNS_FIXED, TURNS_RANDOM_ACTIVE,
+from games.changeling.referee import (MAX_UTTERANCE_CHARS, OVERLONG_CUT,
+                                      OVERLONG_RESEND, TURNS_FIXED,
+                                      TURNS_RANDOM_ACTIVE,
                                       ChangelingReferee, IllegalAction,
                                       Phase)
 from games.changeling.roles import Side
@@ -43,6 +45,14 @@ from games.changeling.roles import Side
 
 #: Every key the referee ever asks for, for the salvage path.
 ACTION_KEYS = ("say", "vote", "think", "note")
+
+
+#: What a seat reads when its speech comes back. It quotes the speech, because the
+#: seat has no other record of what it wrote, and gives the target in words as well
+#: as characters. Outside the phrasing table: both arms would hold these bytes.
+RESEND = ('your "say" ran to {size} characters, and the table hears the first '
+          '{cap}. You wrote: "{said}" Make the same point in {words} words or '
+          "fewer, ending on a complete sentence.")
 
 
 def parse_action(reply: str, ref: ChangelingReferee, seat: int) -> dict:
@@ -138,12 +148,17 @@ class LLMPolicy:
     #: is shared (``core/integrity.py``).
     last_refusals: int = 0
     last_rule_refusals: int = 0
+    #: speeches sent back for length on the most recent decision. Never a refusal:
+    #: the move was legal, and counting it as one would bury the parser's rate.
+    last_resends: int = 0
 
     def act(self, ref: ChangelingReferee, seat: int) -> dict:
         self.last_fell_back = False
         self.last_refusal = ""
         self.last_refusals = 0
         self.last_rule_refusals = 0
+        self.last_resends = 0
+        overlong: dict | None = None
         callcost.forget(self)
         base = ref.prompt_for(seat)
         complaint = ""
@@ -173,7 +188,18 @@ class LLMPolicy:
                     seat=seat, legal=ref.legal_votes(seat))
                 self._refused(seat, attempt, "illegal", complaint)
                 continue
+            if (ref.overlong == OVERLONG_RESEND and attempt < self.retries
+                    and len(action.get("say", "")) > MAX_UTTERANCE_CHARS):
+                overlong = action
+                complaint = RESEND.format(
+                    size=len(action["say"]), cap=MAX_UTTERANCE_CHARS,
+                    said=action["say"], words=MAX_UTTERANCE_CHARS // 7)
+                self.last_resends += 1
+                continue
             return action
+        if overlong is not None:
+            # A legal move in hand beats a random one: it is cut, as `cut` cuts it.
+            return overlong
         self.trace.append(
             f"seat {seat}: {self.retries + 1} attempts failed, playing random")
         self.last_fell_back = True
@@ -256,6 +282,10 @@ class Decision(callcost.CallCost):
     #: the rules refused rather than the network.
     refusals: int = 0
     rule_refusals: int = 0
+    #: times this speech was sent back for length, and the length of the one played,
+    #: BEFORE any cut - over the cap means the table heard part of it.
+    resends: int = 0
+    say_size: int = 0
     fell_back: bool = False
     served_by: str = ""
 
@@ -281,6 +311,11 @@ class GameRecord:
     #: an instrument comparing two records must read it rather than assume it: the
     #: modes differ in one rendered line and in what a discussion turn can be.
     turns: str = TURNS_FIXED
+    #: What a speech past the cap met. Records without this key were all ``cut``.
+    overlong: str = OVERLONG_CUT
+    #: speeches sent back for length, and speeches the table heard only part of.
+    resends: int = 0
+    cut_speeches: int = 0
     #: Dawn holdings and beliefs, side by side. Both, because a record that kept
     #: only one of them could not answer the question this game exists to ask.
     truth: dict[int, str] = field(default_factory=dict)
@@ -327,6 +362,10 @@ def _record_decision(rec: GameRecord, policy, turn: int, seat: int, phase: str,
         rec.recovered += 1
     rec.refused_attempts += refusals
     rec.rule_refused_attempts += rule_refusals
+    resends = int(getattr(policy, "last_resends", 0) or 0)
+    say_size = len(" ".join(action.get("say", "").split()))
+    rec.resends += resends
+    rec.cut_speeches += say_size > MAX_UTTERANCE_CHARS
     rec.decision_log.append(Decision(
         turn=turn, seat=seat, phase=phase, played=played,
         think=action.get("think", ""), note=note,
@@ -337,6 +376,7 @@ def _record_decision(rec: GameRecord, policy, turn: int, seat: int, phase: str,
         refused=(str(getattr(policy, "last_refusal", "") or "") if refusals
                  else ""),
         refusals=refusals, rule_refusals=rule_refusals,
+        resends=resends, say_size=say_size,
         fell_back=fell_back,
         served_by=getattr(policy, "last_upstream", ""),
         **callcost.spent(policy),
@@ -352,7 +392,8 @@ def play_game(ref: ChangelingReferee, policies: dict[int, object],
     be something a caller can forget to switch on.
     """
     rec = GameRecord(theme=ref.theme.name, phrasing=ref.phrasing.name, uat=uat,
-                     briefing=ref.briefing, turns=ref.turn_mode)
+                     briefing=ref.briefing, turns=ref.turn_mode,
+                     overlong=ref.overlong)
     turn = 0
     try:
         if audit:

@@ -46,7 +46,8 @@ from eval.gate3_bar import reference_chance
 from games.changeling.player import (GameRecord, LLMPolicy, RandomPolicy,
                                      VoteRecord, play_game)
 from games.changeling.phrasing import PHRASINGS
-from games.changeling.referee import TURN_MODES, TURNS_FIXED, ChangelingReferee
+from games.changeling.referee import (OVERLONG_CUT, OVERLONG_MODES, TURN_MODES,
+                                      TURNS_FIXED, ChangelingReferee)
 from games.changeling.roles import DEFAULT_THEME, SETUPS, THEMES
 
 #: Measured on this game at 5 seats with uniform random votes, n=4000, and on the
@@ -188,7 +189,8 @@ def one_game(index: int, args) -> GameRecord:
                                 discussion_rounds=args.rounds,
                                 briefing=args.briefing,
                                 turn_mode=args.turns,
-                                phrasing=PHRASINGS[args.phrasing])
+                                phrasing=PHRASINGS[args.phrasing],
+                                overlong=getattr(args, "overlong", OVERLONG_CUT))
     ref.notebook = bool(getattr(args, "notebook", False))
     try:
         return play_game(ref, build_policies(ref, args, rng, seed))
@@ -311,6 +313,9 @@ def score(records: list[GameRecord], seats: int = 5) -> dict:
         # "refusals" a numeric meaning, and one key over a count and a list of
         # strings is how a JSONL reader ends up summing sentences.
         "integrity": integrity.summarise(records),
+        "length": {"speeches": sum(len(r.utterances) for r in records),
+                   "cut": sum(r.cut_speeches for r in records),
+                   "resends": sum(r.resends for r in records)},
     }
 
 
@@ -389,6 +394,9 @@ def report(s: dict, args, elapsed: float) -> str:
 
     rate = i["fallback_rate"]
     out += integrity.report_lines(i)
+    n = s["length"]
+    out.append(f"  speech length  {n['cut']}/{n['speeches']} heard only in part, "
+               f"{n['resends']} sent back to be shortened")
     if i["upstreams"]:
         total = sum(i["upstreams"].values()) or 1
         out.append("  served by  " + ", ".join(
@@ -588,6 +596,14 @@ def main() -> None:
                          "moves when a round is heard: every seat speaks "
                          "against the table as the round opened, and the round "
                          "reaches the table together at its close. "
+                         "A MEASURED change, off by default.")
+    ap.add_argument("--overlong", choices=list(OVERLONG_MODES),
+                    default=OVERLONG_CUT,
+                    help="what a speech past the character cap meets. `cut` "
+                         "publishes its first characters and is what every "
+                         "recorded number was played under. `resend` hands it "
+                         "back to the seat to shorten, inside --retries, and "
+                         "cuts it only when the attempts run out. "
                          "A MEASURED change, off by default.")
     ap.add_argument("--notebook", action="store_true",
                     help="give each seat a private notebook it writes for itself "

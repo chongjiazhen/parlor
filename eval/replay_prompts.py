@@ -11,7 +11,8 @@ current referee and compares, on every decision, the prompt's length against the
 
 A length is not the bytes: a same-length rewrite passes. What it catches is any
 line added, removed or resized, and any change to the deal. A decision whose first
-attempt was refused carries the complaint in its size and is skipped and counted.
+attempt was refused, or sent back for length, carries the complaint in its size and
+is skipped and counted.
 Exits 0 when everything matches and 1 otherwise, so a recipe can gate on it.
 """
 
@@ -22,7 +23,8 @@ import sys
 from pathlib import Path
 
 from games.changeling.phrasing import PHRASINGS
-from games.changeling.referee import ChangelingReferee
+from games.changeling.referee import (OVERLONG_CUT, TURNS_SIMULTANEOUS,
+                                      ChangelingReferee)
 from games.changeling.roles import DEFAULT_THEME, THEMES
 
 
@@ -35,7 +37,8 @@ def replay(args: dict, games: list[dict]) -> dict:
             args["seats"], seed=args["seed"] + index,
             theme=THEMES[args["theme"]] if args["theme"] else DEFAULT_THEME,
             discussion_rounds=args["rounds"], briefing=args["briefing"],
-            turn_mode=args["turns"], phrasing=PHRASINGS[args["phrasing"]])
+            turn_mode=args["turns"], phrasing=PHRASINGS[args["phrasing"]],
+            overlong=args.get("overlong", OVERLONG_CUT))
         ref.notebook = bool(args.get("notebook"))
         if {str(s): ref.holds(s).key for s in range(ref.n)} != game["truth"]:
             out["deals_moved"].append(index)
@@ -45,10 +48,11 @@ def replay(args: dict, games: list[dict]) -> dict:
         turns = 0
         # `speak` strips before it truncates, so a line cut at the cap on a space
         # was published with it and loses it on the way back in.
-        lost = 0
+        # Counted when the line is PUBLISHED, which `simultaneous` holds to the close.
+        lost = held = 0
         for d in game["decision_log"]:
             seat = d["seat"]
-            if d["refusals"]:
+            if d["refusals"] or d.get("resends"):
                 out["skipped"] += 1
             else:
                 out["compared"] += 1
@@ -64,7 +68,9 @@ def replay(args: dict, games: list[dict]) -> dict:
                 ref.listen(seat)
             else:
                 said = next(spoken)
-                lost += len(said) - len(ref.speak(seat, said))
+                held += len(said) - len(ref.speak(seat, said))
+            if ref.turn_mode != TURNS_SIMULTANEOUS or (turns + 1) % ref.n == 0:
+                lost, held = lost + held, 0
             turns += 1
             if turns % ref.n == 0:
                 ref.close_round()
@@ -80,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     r = replay(args, games)
     ok = bool(r["compared"]) and not r["mismatched"] and not r["deals_moved"]
     print(f"{path}: {len(games)} games, {r['compared']} prompts compared, "
-          f"{r['skipped']} skipped as refused first")
+          f"{r['skipped']} skipped as retried first")
     print(f"   deals moved {len(r['deals_moved'])}, prompt lengths moved "
           f"{len(r['mismatched'])}")
     for index, turn, now, then in r["mismatched"][:5]:

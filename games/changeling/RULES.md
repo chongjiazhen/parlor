@@ -548,7 +548,8 @@ data-only. In rough order of value per unit of engine surgery:
 `NIGHT -> DISCUSS -> VOTE -> DONE`
 
 1. **Discuss.** Round-robin from seat 0, `discussion_rounds` passes. One utterance
-   each, same 280-character cap as `cabal`. Only the nominated `say` string is
+   each, same 280-character cap as `cabal`. Past it, `--overlong cut` (the default)
+   publishes the first 280 characters; `resend` has the seat shorten it first. Only the nominated `say` string is
    published; a seat's private `think` reaches no one.
 2. **Vote.** Every seat names exactly one OTHER seat. Simultaneous - no seat sees
    another's vote before casting. Naming yourself is refused, not coerced.

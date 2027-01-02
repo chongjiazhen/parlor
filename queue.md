@@ -222,10 +222,11 @@ weights left the box 2026-11-20. Every successor criterion below names
 first, and runs on that model. Kindred re-bars against it (`docs/decisions.md`
 2026-09-02).
 
-- [ ] **Qwen4's changeling speeches run into the 280-character cap**: 6214 of 8000
-      (78%) are cut there, and the prompt already states the limit. Decide whether
-      to raise it, or have the seat shorten and resend; either one changes the game,
-      so it needs a new control (`docs/measurements.md`, 2027-01-02).
+- [ ] **`--overlong resend` is built and needs its own control.** 78% of Qwen4's
+      changeling speeches are cut at 280 characters (`docs/measurements.md`,
+      2027-01-02). Sent back, 36 of 50 in a five-game trial came back short enough
+      on the first try and none was cut. Off by default, so `cl-turns2-fixed` still
+      pairs. About 83 s a game against 58, so ~9 h for 400. Needs a criterion.
 - [ ] **Do seats repeat each other? Exploratory yes, unconfirmed.** Under
       `eval.accusations` round-1 agreement is 49.3% `fixed`, 29.8% `simultaneous`
       on 47 pairs. Confirming it takes fresh seeds and its own criterion.
