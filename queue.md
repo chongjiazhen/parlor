@@ -222,14 +222,13 @@ weights left the box 2026-11-20. Every successor criterion below names
 first, and runs on that model. Kindred re-bars against it (`docs/decisions.md`
 2026-09-02).
 
-- [ ] **`--overlong resend` is built and needs its own control.** 78% of Qwen4's
-      changeling speeches are cut at 280 characters (`docs/measurements.md`,
-      2027-01-02). Sent back, 36 of 50 in a five-game trial came back short enough
-      on the first try and none was cut. Off by default, so `cl-turns2-fixed` still
-      pairs. About 83 s a game against 58, so ~9 h for 400. Needs a criterion.
-- [ ] **Do seats repeat each other? Exploratory yes, unconfirmed.** Under
-      `eval.accusations` round-1 agreement is 49.3% `fixed`, 29.8% `simultaneous`
-      on 47 pairs. Confirming it takes fresh seeds and its own criterion.
+- [ ] **Do seats repeat each other? Two runs, the control first.** Criterion
+      `docs/changeling-repeat-criterion.md`, 300 games a run on Qwen4, ~7 h each,
+      one per launch: `eval\runs\changeling-repeat.cmd fixed`, then
+      `simultaneous`. Both play `--overlong resend`, so neither pairs with
+      `cl-turns2-*`. Then label the 300 speeches `eval.repeat_verdict --draw`
+      prints; the verdict withholds its rates until they exist. Exploratory on
+      seeds 5000..5399: 35.3% against 47.6% (`docs/measurements.md`, 2027-01-02).
 - [ ] **Turn-taking: `simultaneous` read NOT SHOWN, `random-active` is left.**
       Criterion `docs/changeling-turns2-criterion.md`, 400 games on Qwen4, ~6.7 h:
       `eval\runs\changeling-turns2.cmd random-active`, which draws the floor and
